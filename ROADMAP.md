@@ -7,19 +7,16 @@ What the kit doesn't have yet. An item leaves the list in the release that adds 
 - **`ng add`,** which installs the package and its peers and adds the stylesheet lines.
 - **`ng update` that makes the renames for you.** Today the changelog tells you what to change.
 - **A starter project** to try the kit online, and to start a bug report from.
-- **A website for the documentation,** with every example live.
-- **Proof of where each release came from:** the source and the build behind it.
 
 ## Components
 
 - **New options typed into a multi-select,** known as a tags input in other libraries.
-- **Removing a chip from a multi-select's trigger** with one click. Today users uncheck it in the list.
 - **Vertical tabs,** down the side of a page.
 - **Breadcrumbs that collapse in the middle** when they are longer than the line.
 - **Tables that fold on a phone.** Today a wide table scrolls sideways in its box.
-- **Toasts in another corner,** and a limit on how many show at once.
-- **A slider with two handles, and a number input as a component.** Both are under consideration; the
-  [number input](docs/components/forms/input.md#number-input) is an example today.
+- **A limit on how many toasts show at once.**
+- **A side panel that users can resize.** Today it has four fixed widths.
+- **A slider with two handles.** Under consideration.
 - **An example of a sign-in page.**
 - **The kit's text in other languages.** Today it comes in English, and [you add the rest](docs/guide/customize/translate.md).
 
@@ -46,3 +43,5 @@ What the kit doesn't have yet. An item leaves the list in the release that adds 
 - **A record of every `data-part`.** One whose name is computed at runtime is not compared between releases.
 - **Test harnesses on the CDK's `ComponentHarness`,** alongside the functions of the
   [testing entry](docs/components/utilities/testing.md). Under consideration.
+- **Helpers for end-to-end tests,** alongside the ones for unit tests. Today [Testing](docs/guide/usage/testing.md) says what to
+  find and what to wait for.

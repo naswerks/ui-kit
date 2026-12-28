@@ -5,7 +5,44 @@ release with a **Breaking** line, an addition is a minor release, and a fix is a
 
 ## Unreleased
 
+Everything you can drag also moves with a click, a field's label can stand beside its control, toasts can show in another corner, and
+a new guide shows how to match a design system.
+
+### Breaking
+
+- **`NasWords`:** the `reorder` group gains `moveUp`, `moveDown`, `moveToTop`, `moveToBottom`, `moveLeft`, `moveRight`, `moveToStart`
+  and `moveToEnd`; `bulletList` gains `handle`; `splitter` gains `moveLeft`, `moveRight`, `moveUp` and `moveDown`; `table` gains
+  `narrower` and `wider`. If you write the whole `NasWords` object, add them.
+- **`NasBehavior`:** it gains `toastPosition`. If you write the whole object, add it.
+
+### Added
+
+- **Reorder list and bullet list:** a click on a handle opens a menu that moves the item up, down, to the top or to the bottom.
+- **Reorder tabs:** a right-click on a tab, Shift+F10, or a finger held on it opens a menu that moves the tab left, right, to the start
+  or to the end.
+- **Splitter:** a click on the divider opens a menu that moves it a step at a time. `presets` adds sizes with a name to that menu,
+  and `collapsed` hides one panel so the other fills the space.
+- **Column resize:** a click on the handle opens a menu that makes the column narrower or wider.
+- **Toast:** `provideUiKit({ behavior: { toastPosition } })` shows the toasts at the top or the bottom of the screen, at its start, its
+  center or its end.
+- **Field:** `orientation="horizontal"` puts the label beside the control, at the width of `--nas-field-label-width`. The field's box
+  has `data-required`, `data-empty` and `data-invalid`, for your stylesheet.
+- **Wizard frame:** the `[frame-moves]` slot takes your own footer in place of Back and Next, with `back()` and `next()` to move the steps.
+- **Detail list and sidebar:** the list, its labels and values, and a sidebar group's name each have a `data-part`.
+- **Guides:** "Your design system" shows where colors, shapes, sizes and your own rules go. Testing says what a test waits for while a
+  table or a page loads, and Recipes shows a panel beside every page.
+
+### Changed
+
+- **Toast:** a toast with an `action`, a `link` or `press` stays until it's closed, as an error does. It closed after 5 seconds. Set
+  `closeAfterMs` to close it after a time of your own.
+- **Bullet list:** an item's handle is a button named "Move item 2". It was an element a screen reader skipped.
+- **Splitter and column resize:** a click with no drag reports no new size. It reported the size that was already there.
+- **Page layouts and leave guard:** they're no longer marked experimental.
+
 ### Fixed
+
+- **Field:** the loading placeholder is as tall as the control. It was 4 pixels tall.
 
 - **A press beside an open list, menu or popover:** it closes that one alone, also right after another was closed the same way. A
   press about a second after the last could close the dialog around it too.
