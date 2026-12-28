@@ -39,6 +39,8 @@ parts:
     desc: 'The dock at the bottom of the screen on phones.'
   - name: 'shell-icon'
     desc: 'The icon of an item.'
+  - name: 'nav-group-heading'
+    desc: 'The name of a group that does not open and close.'
   - name: 'nav-group-toggle'
     desc: 'The button that opens and closes a group.'
   - name: 'nav-group-icon'

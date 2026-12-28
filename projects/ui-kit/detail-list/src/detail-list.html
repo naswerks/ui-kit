@@ -1,13 +1,13 @@
 <!-- In a container narrower than @sm the list is one column and every row spans it, its own rows and the ones a page
      projects, so each label sits over its value -->
-<dl class="grid grid-cols-[max-content_1fr] @max-sm:grid-cols-1 @max-sm:*:col-span-1 divide-y divide-base-content/10 text-sm" [nasTestId]="testId()">
+<dl class="grid grid-cols-[max-content_1fr] @max-sm:grid-cols-1 @max-sm:*:col-span-1 divide-y divide-base-content/10 text-sm" [nasTestId]="testId()" data-part="detail-list">
   @for (item of items(); track item.label) {
     <div class="col-span-2 grid grid-cols-subgrid items-center gap-x-6 py-1.5">
-      <dt class="font-medium nas-text-primary">{{ item.label }}</dt>
+      <dt class="font-medium nas-text-primary" data-part="detail-label">{{ item.label }}</dt>
       @if (item.kind) {
-        <dd class="min-w-0" [nasTooltip]="item.title ?? null"><nas-value [kind]="item.kind" [value]="item.value" [unit]="item.unit ?? null" /></dd>
+        <dd class="min-w-0" [nasTooltip]="item.title ?? null" data-part="detail-value"><nas-value [kind]="item.kind" [value]="item.value" [unit]="item.unit ?? null" /></dd>
       } @else {
-        <dd class="min-w-0 break-words" [class.font-mono]="item.mono" [class.text-xs]="item.mono" [nasTooltip]="item.title ?? null">
+        <dd class="min-w-0 break-words" [class.font-mono]="item.mono" [class.text-xs]="item.mono" [nasTooltip]="item.title ?? null" data-part="detail-value">
           {{ isAbsent(item.value) ? absent : item.value }}
         </dd>
       }

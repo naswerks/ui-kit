@@ -23,9 +23,11 @@
             />
           </button>
         } @else if (group.icon) {
-          <div [class]="headingClass(group)"><ng-container *ngTemplateOutlet="groupName; context: { $implicit: group }" /></div>
+          <div [class]="headingClass(group)" data-part="nav-group-heading">
+            <ng-container *ngTemplateOutlet="groupName; context: { $implicit: group }" />
+          </div>
         } @else {
-          <div [class]="look().heading">{{ group.label }}</div>
+          <div [class]="look().heading" data-part="nav-group-heading">{{ group.label }}</div>
         }
       }
       @if (!group.section || collapsed() || isOpen(group.section)) {
