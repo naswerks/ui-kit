@@ -32,7 +32,8 @@ export interface NasWizardStep {
  * Next
  * waits while `canNext` is false, its reason on its tooltip (`nextReason`), and is busy while `busy`; on the last step it reads
  * Finish and emits `finished`. Each move puts focus on the body, which is named by its step, so a screen reader hears where the
- * person is. The page guards its leaving with `injectLeaveGuard`.
+ * person is. A page that wants another footer projects its own as `[frame-moves]` and calls `back()` and `next()` from it. The
+ * page guards its leaving with `injectLeaveGuard`.
  */
 @Component({
   selector: 'nas-wizard-frame',
@@ -82,12 +83,14 @@ export class NasWizardFrame {
   }));
   protected readonly waits = computed(() => !this.canNext() || this.busy());
 
-  protected goBack(): void {
+  /** Goes back one step. Does nothing on the first step. */
+  back(): void {
     if (this.step() === 0) return;
     this.move(this.step() - 1);
   }
 
-  protected goOn(): void {
+  /** Goes to the next step, or emits `finished` on the last one. Does nothing while `canNext` is false or `busy` is true. */
+  next(): void {
     if (this.waits()) return;
     if (this.last()) {
       this.finished.emit();

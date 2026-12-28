@@ -5,15 +5,18 @@
          data-part="frame-body">
   <ng-content />
 </section>
-<div class="flex items-center justify-between gap-2" data-part="frame-moves">
-  <button type="button" class="btn btn-outline btn-primary nas-btn-ink" [disabled]="step() === 0" [nasTestId]="ids().back" (click)="goBack()">
-    {{ words.back }}
-  </button>
-  <button type="button" class="btn btn-primary" [attr.aria-disabled]="waits() || null" [attr.aria-busy]="busy() || null"
-          [nasTooltip]="!canNext() ? nextReason() : null" [nasTestId]="ids().next" (click)="goOn()">
-    @if (busy()) {
-      <span class="loading loading-spinner loading-xs" aria-hidden="true"></span>
-    }
-    {{ last() ? words.finish : words.next }}
-  </button>
-</div>
+<!-- The page's own footer takes the place of Back and Next: it moves the steps through back() and next() -->
+<ng-content select="[frame-moves]">
+  <div class="flex items-center justify-between gap-2" data-part="frame-moves">
+    <button type="button" class="btn btn-outline btn-primary nas-btn-ink" [disabled]="step() === 0" [nasTestId]="ids().back" (click)="back()">
+      {{ words.back }}
+    </button>
+    <button type="button" class="btn btn-primary" [attr.aria-disabled]="waits() || null" [attr.aria-busy]="busy() || null"
+            [nasTooltip]="!canNext() ? nextReason() : null" [nasTestId]="ids().next" (click)="next()">
+      @if (busy()) {
+        <span class="loading loading-spinner loading-xs" aria-hidden="true"></span>
+      }
+      {{ last() ? words.finish : words.next }}
+    </button>
+  </div>
+</ng-content>
