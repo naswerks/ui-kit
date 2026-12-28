@@ -123,7 +123,6 @@
    that, so the reader would see it empty and shrink first. The box goes at once and the backdrop fades. */
 :is(nas-dialog, nas-record-view) > .modal:not([open]) > .modal-box {
   visibility: hidden;
-  transition: none;
 }
 
 /* Windows high contrast (forced colors) replaces every background with the system's, so a tint that marks the keyboard's place, or the
