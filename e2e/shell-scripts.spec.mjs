@@ -45,6 +45,35 @@ test.describe("a routed page in the shell's scroll area", () => {
   });
 });
 
+for (const engine of ['chromium', 'firefox', 'webkit']) {
+  test(`a jump to a line moves the page's area alone, in ${engine}: the bar stays, with text for a screen reader far down the page`, async ({
+    playwright,
+  }) => {
+    const browser = await playwright[engine].launch();
+    const page = await browser.newPage();
+    await openLab(page, 'long');
+    // Hidden text is placed by the nearest positioned box, which is the frame: it reaches past the frame's end.
+    const jumped = await page.evaluate(() => {
+      const content = document.querySelector('[data-part="shell-content"]');
+      const hidden = document.createElement('span');
+      hidden.className = 'sr-only';
+      hidden.textContent = 'Copied';
+      content.querySelector('[data-line="120"]').after(hidden);
+      const before = content.getBoundingClientRect().top;
+      const line = content.querySelector('[data-line="60"]');
+      line.scrollIntoView({ block: 'start' });
+      return {
+        placedBy: hidden.offsetParent?.getAttribute('data-part'),
+        moved: content.getBoundingClientRect().top - before,
+        frame: document.querySelector('[data-part="shell-frame"]').scrollTop,
+        line: Math.abs(Math.round(line.getBoundingClientRect().top - before)),
+      };
+    });
+    expect(jumped).toEqual({ placedBy: 'shell-frame', moved: 0, frame: 0, line: 0 });
+    await browser.close();
+  });
+}
+
 test('a long page in the shell prints whole, with no menu, dock or skip link over it', async ({ page }) => {
   await openLab(page, 'long');
   // A4's width at 96 dots an inch, where Tailwind's md is not reached: the dock's own width.

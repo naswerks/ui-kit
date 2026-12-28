@@ -580,7 +580,7 @@ describe('the frame', () => {
   it("the anti-bleed chain is the frame's own: a clamped frame, a column that may shrink, one scroll area", async () => {
     const { el } = await mount(ShellHost);
     const classes = (part: string) => el.querySelector(`[data-part="${part}"]`)!.className.split(' ');
-    expect(classes('shell-frame')).toEqual(expect.arrayContaining(['h-dvh', 'overflow-hidden', 'relative']));
+    expect(classes('shell-frame')).toEqual(expect.arrayContaining(['h-dvh', 'overflow-clip', 'relative']));
     expect(classes('shell-column')).toContain('min-w-0');
     expect(classes('shell-content')).toContain('overflow-auto');
   });

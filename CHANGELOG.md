@@ -3,6 +3,13 @@
 Every change a host can see is listed here, under the version that ships it. Under `0.x`, a removed or changed name is a minor
 release with a **Breaking** line, an addition is a minor release, and a fix is a patch.
 
+## 0.9.3 — 2026-12-28
+
+### Fixed
+
+- **App shell:** a link to a heading keeps the top bar in view. On a page with hidden text for screen readers, such as a copy
+  button's, the jump scrolled the whole shell and pushed the bar off the screen.
+
 ## 0.9.2 — 2026-12-28
 
 ### Fixed
