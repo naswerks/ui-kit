@@ -39,15 +39,47 @@ export type NasFieldState = 'editable' | 'loading' | 'preview' | 'read-only';
 /** The size of a field: `md` for forms or `sm` for small spaces. */
 export type NasFieldSize = 'md' | 'sm';
 
-/** The pieces' classes by size: whole literals, so the stylesheet build sees every one. */
-const LOOK: Readonly<Record<NasFieldSize, { box: string; label: string; hint: string; error: string; text: string }>> = {
-  md: { box: 'fieldset', label: 'fieldset-legend', hint: 'fieldset-label', error: 'text-xs', text: 'min-h-10 py-2' },
+/** Where the label stands: above the control (`vertical`) or beside it (`horizontal`). */
+export type NasFieldOrientation = 'vertical' | 'horizontal';
+
+/**
+ * The pieces' classes by size: whole literals, so the stylesheet build sees every one. The loading placeholder is a control's
+ * height, which daisyUI makes from `--size-field`: ten of it at `md`, eight at `sm`.
+ */
+const LOOK: Readonly<Record<NasFieldSize, { box: string; label: string; hint: string; error: string; text: string; loading: string }>> = {
+  md: {
+    box: 'fieldset',
+    label: 'fieldset-legend',
+    hint: 'fieldset-label',
+    error: 'text-xs',
+    text: 'min-h-10 py-2',
+    loading: 'h-[calc(var(--size-field,0.25rem)*10)]',
+  },
   sm: {
     box: 'flex flex-col gap-1',
     label: 'text-xs font-medium',
     hint: 'text-xs text-base-content/70',
     error: 'text-xs',
     text: 'min-h-8 py-1 text-sm',
+    loading: 'h-[calc(var(--size-field,0.25rem)*8)]',
+  },
+};
+
+/**
+ * The label beside the control, from the `sm` breakpoint up: two columns, the label in the first at the width
+ * `--nas-field-label-width` gives (10rem unless set), the control, the hint and the error in the second. The label is as tall as a
+ * control's first line, so its words stand level with the control's. Narrower than `sm`, the label is above, as it is in `vertical`.
+ */
+const BESIDE: Readonly<Record<NasFieldSize, { box: string; label: string; rest: string }>> = {
+  md: {
+    box: 'sm:grid-cols-[var(--nas-field-label-width,10rem)_minmax(0,1fr)] sm:items-start sm:gap-x-4',
+    label: 'sm:col-start-1 sm:row-start-1 sm:mb-0 sm:min-h-10 sm:justify-start sm:py-0',
+    rest: 'sm:col-start-2',
+  },
+  sm: {
+    box: 'sm:grid sm:grid-cols-[var(--nas-field-label-width,10rem)_minmax(0,1fr)] sm:items-start sm:gap-x-4',
+    label: 'sm:col-start-1 sm:row-start-1 sm:flex sm:min-h-8 sm:items-center',
+    rest: 'sm:col-start-2',
   },
 };
 
@@ -112,6 +144,8 @@ export class NasField implements NasFieldFrame, AfterViewChecked {
   readonly clearable = input(false, { transform: booleanAttribute });
   /** The size. @default 'md' */
   readonly size = input<NasFieldSize>('md');
+  /** Puts the label above the control (`vertical`) or beside it (`horizontal`). @default 'vertical' */
+  readonly orientation = input<NasFieldOrientation>('vertical');
   /** The test ID. The clear button is `{id}-clear` and the error is `{id}-error`. @default null */
   readonly testId = input<string | null>(null);
 
@@ -133,6 +167,8 @@ export class NasField implements NasFieldFrame, AfterViewChecked {
   protected readonly reasonsId = `${this.base}-reasons`;
 
   protected readonly look = computed(() => LOOK[this.size()]);
+  /** The classes that put the label beside the control; none while it stands above. */
+  protected readonly beside = computed(() => (this.orientation() === 'horizontal' ? BESIDE[this.size()] : null));
   protected readonly status = computed(() => this.control()?.fieldStatus() ?? null);
   /** The id of the element the label names with `for`; null where it names a list, a tree or a group instead. */
   protected readonly controlId = signal<string | null>(null);
@@ -158,6 +194,11 @@ export class NasField implements NasFieldFrame, AfterViewChecked {
     return status?.disabled && status.disabledReasons.length > 0 ? status.disabledReasons.join(' ') : null;
   });
   protected readonly text = computed(() => this.status()?.displayText ?? '');
+  /** The control holds no value: a mark for a stylesheet, with the required mark and the invalid one. */
+  protected readonly empty = computed(() => {
+    const status = this.status();
+    return !!status && !status.displayText;
+  });
   protected readonly canClear = computed(() => {
     const status = this.status();
     return (

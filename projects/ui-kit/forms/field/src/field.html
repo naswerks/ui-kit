@@ -1,12 +1,14 @@
-<div [class]="look().box" [attr.data-state]="state()" data-part="field">
+<div [class]="[look().box, beside()?.box ?? '']" [attr.data-state]="state()" [attr.data-orientation]="orientation()"
+     [attr.data-required]="status()?.required ? '' : null" [attr.data-empty]="empty() ? '' : null" [attr.data-invalid]="errorShown() ? '' : null"
+     data-part="field">
   <!-- eslint-disable-next-line @angular-eslint/template/click-events-have-key-events, @angular-eslint/template/interactive-supports-focus -- a press on a label is the pointer's way to its control; the keyboard reaches the control itself -->
-  <label [class]="look().label" [class.text-base-content/70]="state() === 'read-only'" [id]="labelId" [attr.for]="controlId()" data-part="field-label" (click)="onLabel($event)">{{ label() }}@if (showRequired()) {<span class="ms-0.5 nas-text-error" aria-hidden="true" data-part="field-required">*</span>}<ng-content select="[field-badges]" /></label>
+  <label [class]="[look().label, beside()?.label ?? '']" [class.text-base-content/70]="state() === 'read-only'" [id]="labelId" [attr.for]="controlId()" data-part="field-label" (click)="onLabel($event)">{{ label() }}@if (showRequired()) {<span class="ms-0.5 nas-text-error" aria-hidden="true" data-part="field-required">*</span>}<ng-content select="[field-badges]" /></label>
   @if (state() === 'loading') {
-    <div class="skeleton h-[var(--size-field,2.5rem)] w-full" aria-busy="true" data-part="field-loading"></div>
+    <div class="skeleton w-full" [class]="[look().loading, beside()?.rest ?? '']" aria-busy="true" data-part="field-loading"></div>
   } @else if (state() === 'preview' || state() === 'read-only') {
-    <p class="m-0 break-words" [class]="look().text" [nasLabelledBy]="labelId" data-part="field-text">{{ text() }}</p>
+    <p class="m-0 break-words" [class]="[look().text, beside()?.rest ?? '']" [nasLabelledBy]="labelId" data-part="field-text">{{ text() }}</p>
   }
-  <div class="flex items-center gap-2" [class.hidden]="state() !== 'editable'" data-part="field-control">
+  <div class="flex items-center gap-2" [class]="beside()?.rest ?? ''" [class.hidden]="state() !== 'editable'" data-part="field-control">
     <span class="inline-flex shrink-0 empty:hidden" data-part="field-leading"><ng-content select="[field-leading]" /></span>
     <div #content class="min-w-0 flex-1" [attr.role]="radios() ? 'radiogroup' : null" [attr.aria-required]="(radios() && status()?.required) || null"
          [attr.aria-invalid]="(radios() && errorShown()) || null"><ng-content /></div>
@@ -16,12 +18,12 @@
     }
   </div>
   @if (hint() && state() === 'editable') {
-    <p class="m-0" [class]="look().hint" [id]="hintId" data-part="field-hint">{{ hint() }}</p>
+    <p class="m-0" [class]="[look().hint, beside()?.rest ?? '']" [id]="hintId" data-part="field-hint">{{ hint() }}</p>
   }
   @if (reasons(); as because) {
-    <p class="m-0" [class]="look().hint" [id]="reasonsId" data-part="field-reasons">{{ words.disabledBecause }} {{ because }}</p>
+    <p class="m-0" [class]="[look().hint, beside()?.rest ?? '']" [id]="reasonsId" data-part="field-reasons">{{ words.disabledBecause }} {{ because }}</p>
   }
   @if (error(); as message) {
-    <p class="m-0 nas-text-error" [class]="look().error" [id]="errorId" [nasTestId]="errorTestId()" data-part="field-error">{{ message }}</p>
+    <p class="m-0 nas-text-error" [class]="[look().error, beside()?.rest ?? '']" [id]="errorId" [nasTestId]="errorTestId()" data-part="field-error">{{ message }}</p>
   }
 </div>
