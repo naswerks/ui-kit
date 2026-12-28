@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, afterNextRender, inject, input } from '@angular/core';
-import { NasGlyph, NasTestId, testIdOf, ɵinjectWords as injectWords } from '@naswerks/ui-kit/core';
+import { NAS_UI_KIT, NasGlyph, NasTestId, testIdOf, ɵinjectWords as injectWords, type NasToastPosition } from '@naswerks/ui-kit/core';
 import { NasFloating, NasLiveRegion } from '@naswerks/ui-kit/floating';
 import { NasToast, TOAST_WORDS, type NasShownToast, type NasToastKind } from './toast';
 
@@ -13,11 +13,28 @@ const KIND_CLASS: Readonly<Record<NasToastKind, string>> = {
 };
 
 /**
+ * Where the stack stands, by the kit's setting: whole literals, so the stylesheet build sees every one. At the bottom, below md and
+ * while a dock is on the page, the stack sits above the dock's height (daisyUI's 4rem and the safe area) and its own 1rem.
+ */
+const STACK_CLASS: Readonly<Record<NasToastPosition, string>> = {
+  'top-start': 'toast-top toast-start',
+  'top-center': 'toast-top toast-center',
+  'top-end': 'toast-top toast-end',
+  'bottom-start': 'toast-bottom toast-start max-md:[:root:has(.dock)_&]:bottom-[calc(5rem+env(safe-area-inset-bottom))]',
+  'bottom-center': 'toast-bottom toast-center max-md:[:root:has(.dock)_&]:bottom-[calc(5rem+env(safe-area-inset-bottom))]',
+  'bottom-end': 'toast-bottom toast-end max-md:[:root:has(.dock)_&]:bottom-[calc(5rem+env(safe-area-inset-bottom))]',
+};
+
+/** A toast comes in from the edge its stack stands at: up from the bottom, down from the top. */
+const ENTER_CLASS = { top: 'starting:-translate-y-2', bottom: 'starting:translate-y-2' } as const;
+
+/**
  * Shows the toasts. Add it once to your app, unless you use the app shell.
  *
  * Placed once in the page from the application's start (the kit's
  * shell draws it). While a modal dialog is open it sits inside the topmost one, so a toast there can be pressed, hovered, focused
- * and read; its words are said through that dialog's live region, else its own.
+ * and read; its words are said through that dialog's live region, else its own. The stack stands where
+ * `provideUiKit({ behavior: { toastPosition } })` says: the bottom end of the screen unless set.
  */
 @Component({
   selector: 'nas-toast-host',
@@ -32,6 +49,9 @@ export class NasToastHost {
 
   protected readonly service = inject(NasToast);
   protected readonly words = injectWords('toast', TOAST_WORDS);
+  private readonly position = inject(NAS_UI_KIT).behavior.toastPosition;
+  protected readonly stackClass = STACK_CLASS[this.position];
+  protected readonly enterClass = ENTER_CLASS[this.position.startsWith('top') ? 'top' : 'bottom'];
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   private readonly floating = inject(NasFloating);
   /** What is on each toast: the pointer, focus, or both. Its time runs again only once neither is. */

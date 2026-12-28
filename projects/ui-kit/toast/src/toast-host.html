@@ -1,12 +1,10 @@
 <nas-live-region />
 @if (service.toasts().length > 0) {
-  <!-- On the stacking scale above the dock and level with the menus, so a tooltip on a toast's button still draws over it. Below md,
-       while a dock is on the page, the stack sits above the dock's height (daisyUI's 4rem and the safe area) and its own 1rem. -->
-  <div class="toast toast-end toast-bottom z-(--nas-z-menu) max-md:[:root:has(.dock)_&]:bottom-[calc(5rem+env(safe-area-inset-bottom))]"
-       [nasTestId]="testId()" data-part="toast-stack">
+  <!-- On the stacking scale above the dock and level with the menus, so a tooltip on a toast's button still draws over it -->
+  <div class="toast z-(--nas-z-menu)" [class]="stackClass" [nasTestId]="testId()" data-part="toast-stack">
     @for (toast of service.toasts(); track toast.id) {
-      <div class="alert shadow-lg transition duration-200 ease-out starting:translate-y-2 starting:opacity-0 motion-reduce:transition-none"
-           [class]="kindClass(toast)" [attr.data-kind]="toast.kind" [nasTestId]="toast.testId ?? null" data-part="toast"
+      <div class="alert shadow-lg transition duration-200 ease-out starting:opacity-0 motion-reduce:transition-none"
+           [class]="[kindClass(toast), enterClass]" [attr.data-kind]="toast.kind" [nasTestId]="toast.testId ?? null" data-part="toast"
            (mouseenter)="hold(toast, $event, 'pointer', true)" (mouseleave)="hold(toast, $event, 'pointer', false)"
            (focusin)="hold(toast, $event, 'focus', true)" (focusout)="onFocusOut(toast, $event)">
         <div class="flex min-w-0 flex-col gap-1">

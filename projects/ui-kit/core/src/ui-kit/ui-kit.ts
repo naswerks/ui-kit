@@ -23,16 +23,21 @@ export interface NasBehavior {
   readonly tooltipDelayMs: number;
   /** How long a copy button says "Copied", in milliseconds. */
   readonly copiedMs: number;
-  /** How long a toast stays open, in milliseconds. Errors stay until they're closed. */
+  /** How long a toast stays open, in milliseconds. An error, and a toast with an action, a link or clickable text, stay until they're closed. */
   readonly toastCloseAfterMs: number;
   /** The shortest time a `waiting` toast stays open, in milliseconds. */
   readonly toastMinimumMs: number;
   /** How long a search waits after the last key, in milliseconds. */
   readonly suggestDelayMs: number;
+  /** The corner or edge of the screen the toasts show at. */
+  readonly toastPosition: NasToastPosition;
 }
 
 /** The types of tooltip. */
 export type NasTooltipMode = 'bubble' | 'title';
+
+/** Where the toasts show: the top or the bottom of the screen, at its start, its center or its end. */
+export type NasToastPosition = 'top-start' | 'top-center' | 'top-end' | 'bottom-start' | 'bottom-center' | 'bottom-end';
 
 /** Every text the components show. Text with a number or name in it is a function. */
 export interface NasWords {
@@ -409,6 +414,7 @@ export function uiKitDefaults(locale: string, timezone?: string): NasUiKit {
       toastCloseAfterMs: 5000,
       toastMinimumMs: 3000,
       suggestDelayMs: 250,
+      toastPosition: 'bottom-end',
     },
     words: {},
     formats: {

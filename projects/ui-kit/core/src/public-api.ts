@@ -15,6 +15,7 @@ export {
   type NasGlyphPath,
   type NasGlyphValue,
   type NasLooks,
+  type NasToastPosition,
   type NasTooltipMode,
   type NasUiKit,
   type NasUiKitOptions,
