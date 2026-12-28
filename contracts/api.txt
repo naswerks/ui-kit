@@ -396,6 +396,7 @@ class NasBulletList extends NasControlState implements FormValueControl<readonly
   input disabled: boolean from unknown
   input disabledReasons: readonly WithOptionalFieldTree<DisabledReason>[]
   input errors: readonly WithOptionalFieldTree<ValidationError>[]
+  input handles: boolean from unknown
   input hidden: boolean from unknown
   input invalid: boolean from unknown
   input label: string | null
