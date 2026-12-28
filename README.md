@@ -55,14 +55,14 @@ export class Plan {
   [combobox](docs/components/forms/combobox.md), [date and time](docs/components/forms/date-and-time.md),
   [money input](docs/components/forms/money-input.md) and a [field](docs/components/forms/field.md) for labels, hints and errors.
 - **Tables:** [sorting, filters, selection, paging and virtual scrolling](docs/guide/usage/tables.md) for your own `<table>`.
-- **Overlays:** [dialog](docs/components/overlays/dialog.md#dialog), [confirmation](docs/components/feedback/confirmation.md),
+- **Overlays:** [dialog](docs/components/overlays/dialog.md), [confirmation](docs/components/feedback/confirmation.md),
   [side panel](docs/components/overlays/side-panel.md), [menu](docs/components/actions/menu.md),
-  [popover](docs/components/overlays/popover.md), [tooltip](docs/components/actions/tooltip.md#tooltip) and
+  [popover](docs/components/overlays/popover.md), [tooltip](docs/components/actions/tooltip.md) and
   [toast](docs/components/feedback/toast.md).
 - **Page components:** [page header](docs/components/navigation/page-header.md), [tabs](docs/components/navigation/tabs.md),
   [steps](docs/components/data/steps.md), [file upload](docs/components/forms/file-upload.md), [tree](docs/components/data/tree.md) and
   more.
-- **Layouts:** an [app shell](docs/components/layout/app-shell.md#app-shell) and page layouts for lists, settings, reports, editors, dashboards and
+- **Layouts:** an [app shell](docs/components/layout/app-shell.md) and page layouts for lists, settings, reports, editors, dashboards and
   wizards.
 - **Theming:** any daisyUI theme, or [your own](docs/guide/customize/themes.md) with light and dark modes.
 

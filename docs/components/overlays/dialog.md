@@ -71,9 +71,7 @@ card:
   example: 'modal-band-act'
 ---
 
-## Dialog
-
-A modal dialog with a heading, scrolling content and buttons.
+## Usage
 
 Open it with `show()`. Add `dialog-actions` to each button that should go at the bottom.
 
@@ -92,7 +90,7 @@ dialog-rename
 
 The header of a dialog, with an icon, a title and a close button.
 
-The kit's [dialog](#dialog) and [record view](record-view.md) already have this header. Use it when you build your own `<dialog>`. It also
+The kit's [dialog](#usage) and [record view](record-view.md) already have this header. Use it when you build your own `<dialog>`. It also
 gives your dialog its name for screen readers, unless you set an `aria-label` yourself.
 
 ### Action
@@ -111,7 +109,7 @@ modal-band-record
 
 ## Modal class
 
-A native `<dialog>` with daisyUI's `modal` class. In most cases the [dialog](#dialog) component is easier to use.
+A native `<dialog>` with daisyUI's `modal` class. In most cases the [dialog](#usage) component is easier to use.
 
 Open it in a narrow window to see the phone version.
 

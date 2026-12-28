@@ -29,16 +29,12 @@ card:
   scale: 0.85
 ---
 
-## Stat
-
-A few key numbers in a row, with daisyUI's `stats` class.
-
 ```example
 class-stat-figures
 ```
 
 Use a `<dl>` with a `<dt>` for each title and a `<dd>` for each number, so screen readers read them together. Format the numbers with
-[value](value.md#value).
+[value](value.md).
 
 [daisyUI's stat](https://daisyui.com/components/stat/) lists every class. With `refinements.css`, the title and description are easier to
 read.

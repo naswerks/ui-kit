@@ -291,7 +291,7 @@ the route's `title`.
 
 ## Command palette
 
-A [combobox](../../components/forms/combobox.md) in a [dialog](../../components/overlays/dialog.md#dialog) that opens with Ctrl+K, or
+A [combobox](../../components/forms/combobox.md) in a [dialog](../../components/overlays/dialog.md) that opens with Ctrl+K, or
 Command+K on a Mac:
 
 ```ts

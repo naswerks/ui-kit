@@ -1457,7 +1457,7 @@ export const NAS_EXAMPLES: readonly NasExampleEntry[] = [
         name: 'frame',
         caption: 'The button at the top collapses it to a narrow rail.',
         component: NasExampleSidebarFrame,
-        poster: { kind: 'frame', height: '20rem' },
+        poster: { kind: 'frame', height: '24rem' },
         source: SOURCES['sidebar-frame']!,
       },
     ],

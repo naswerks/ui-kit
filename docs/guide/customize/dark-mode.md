@@ -20,7 +20,7 @@ stays in sync between tabs.
 First [register your themes](themes.md#register-the-theme). Modes only work with themes made with the theme engine. To switch between daisyUI's
 `light` and `dark`, call `setTheme('dark')`.
 
-The [theme menu](../../components/layout/theme-menu.md#theme-menu) lets users pick a theme and a mode. To build your own button, use `NasThemeState`:
+The [theme menu](../../components/layout/theme-menu.md) lets users pick a theme and a mode. To build your own button, use `NasThemeState`:
 
 ```ts
 import { Component, inject } from '@angular/core';

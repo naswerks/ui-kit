@@ -24,7 +24,7 @@ card:
 grow-notes
 ```
 
-A textarea that keeps its height needs only daisyUI's `textarea` class, as [Input](input.md#input) shows.
+A textarea that keeps its height needs only daisyUI's `textarea` class, as [Input](input.md) shows.
 
 ## With a minimum height
 

@@ -1,6 +1,6 @@
 ---
 title: 'Theme menu'
-description: 'Lets users choose a theme, and changes it from code.'
+description: 'Lets users choose a theme and switch between light and dark.'
 order: 4
 keywords:
   - 'theme picker'
@@ -85,9 +85,7 @@ card:
   example: 'theme-menu-rows'
 ---
 
-## Theme menu
-
-Lets users choose a theme and switch between light and dark.
+## Usage
 
 It lists the themes you registered with [`provideThemes`](#providethemes). To build your own switch, see
 [Dark mode](../../guide/customize/dark-mode.md).

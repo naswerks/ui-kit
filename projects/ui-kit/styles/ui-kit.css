@@ -8,7 +8,7 @@
  * It registers the classes the kit's templates and class strings use (classes.txt beside it, a reviewed list), so a host never
  * scans the package; it names the stacking scale the floating parts read; it draws the one state daisyUI leaves unstyled on a
  * plain control, the error look of `aria-invalid`; it gives the parts their roles' text inks (`nas-text-{role}`, `nas-btn-ink`);
- * it keeps the keyboard's place visible in Windows high contrast; and it keeps the kit's own parts whole in print. It restyles no
+ * it closes the kit's dialogs in one step; it keeps the keyboard's place visible in Windows high contrast; and it keeps the kit's own parts whole in print. It restyles no
  * daisyUI class.
  * The kit's one prefixed class, `nas-float`, is a hook on every part that floats (a list panel, a popover, a tooltip's bubble,
  * a menu's panel): a host may style it.
@@ -117,6 +117,12 @@
       outline-color: color-mix(in oklch, var(--color-error) 40%, transparent);
     }
   }
+}
+
+/* A dialog closes in one step. What it holds may go the moment it closes (an `@if` on `open()`), and daisyUI fades the box out after
+   that, so the reader would see it empty and shrink first. The box goes at once and the backdrop fades. */
+:is(nas-dialog, nas-record-view) > .modal:not([open]) > .modal-box {
+  visibility: hidden;
 }
 
 /* Windows high contrast (forced colors) replaces every background with the system's, so a tint that marks the keyboard's place, or the

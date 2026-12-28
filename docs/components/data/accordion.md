@@ -31,10 +31,6 @@ card:
   scale: 0.85
 ---
 
-## Accordion
-
-Sections that open and close. Each one is a native `<details>` with daisyUI's `collapse` class.
-
 ```example
 class-accordion-faq
 ```

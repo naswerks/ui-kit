@@ -45,7 +45,7 @@ since: '0.2.0'
 ---
 
 > [!IMPORTANT]
-> Toasts need `<nas-toast-host />` on the page. The [app shell](../layout/app-shell.md#app-shell) already has it. Without the shell, add it once to your root
+> Toasts need `<nas-toast-host />` on the page. The [app shell](../layout/app-shell.md) already has it. Without the shell, add it once to your root
 > component.
 
 ```ts

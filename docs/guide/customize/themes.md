@@ -118,7 +118,7 @@ daisyUI only includes `light` and `dark` unless you ask for more, so turn on eve
 }
 ```
 
-Add the [theme menu](../../components/layout/theme-menu.md#theme-menu) to let users pick one.
+Add the [theme menu](../../components/layout/theme-menu.md) to let users pick one.
 
 ## Change the shape
 

@@ -26,10 +26,6 @@ card:
   scale: 0.85
 ---
 
-## Badge
-
-A short label with daisyUI's `badge` class.
-
 ```example
 class-badge-roles
 ```

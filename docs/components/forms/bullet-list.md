@@ -48,9 +48,7 @@ card:
   scale: 0.9
 ---
 
-## Bullet list
-
-Lets users write a list, with one text box per item.
+## Usage
 
 The value is an array of texts. To store it as HTML, use [`listToHtml` and `htmlToList`](#list-to-html). Set `maxLength` to limit the
 number of items. Pasting can still add more, so check it in your form too.
@@ -93,7 +91,7 @@ bullet-list-notes
 Converts a list of texts to HTML and back.
 
 `listToHtml` turns an array of texts into a `<ul>`, and `htmlToList` turns HTML back into an array. Use them to store the value of a
-[bullet list](#bullet-list).
+[bullet list](#usage).
 
 ```ts
 import { htmlToList, listToHtml } from '@naswerks/ui-kit/forms/bullet-list';

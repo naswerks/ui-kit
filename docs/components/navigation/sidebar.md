@@ -72,9 +72,7 @@ card:
   scale: 0.55
 ---
 
-## Sidebar
-
-A sidebar with your logo, navigation and a dark mode switch.
+## Usage
 
 Put it in the shell's `[shell-sidebar]` slot. Set the logo, name and links with [`provideNasShell`](../layout/app-shell.md#providenasshell).
 
@@ -131,7 +129,7 @@ The switch at the bottom of the sidebar shows up when the current theme was made
 
 The links in the sidebar and mobile menu, with groups and sections.
 
-The [sidebar](#sidebar) and [mobile menu](../layout/app-shell.md#mobile-menu) already include it. Set your links once with
+The [sidebar](#usage) and [mobile menu](../layout/app-shell.md#mobile-menu) already include it. Set your links once with
 [`provideNasShell`](../layout/app-shell.md#providenasshell).
 
 ### Sidebar and mobile

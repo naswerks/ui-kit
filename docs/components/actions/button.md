@@ -47,9 +47,7 @@ card:
   scale: 0.85
 ---
 
-## Button
-
-A native `<button>` with daisyUI's `btn` class.
+## Usage
 
 ```example
 class-button-roles

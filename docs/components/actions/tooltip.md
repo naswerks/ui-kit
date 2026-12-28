@@ -32,9 +32,7 @@ card:
   example: 'tooltip-badge'
 ---
 
-## Tooltip
-
-Shows a short explanation when the user hovers, focuses or taps an element.
+## Usage
 
 Tooltips open after half a second on hover, and right away with the keyboard or a tap. You can change the delay, or use the browser's own
 tooltips instead, with [`provideUiKit`](../../guide/customize/customize.md#behavior). On a button or link, touch users press and hold to see it.
@@ -52,7 +50,7 @@ To show a tooltip only when the text is cut off, set `nasTooltipWhen="cut"`. A t
 
 A small help button that shows extra information when clicked.
 
-Use it instead of a [tooltip](#tooltip) when the information isn't shown anywhere else, because users can always reach it with the
+Use it instead of a [tooltip](#usage) when the information isn't shown anywhere else, because users can always reach it with the
 keyboard.
 
 ```example

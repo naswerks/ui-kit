@@ -45,9 +45,7 @@ card:
   example: 'class-input-password'
 ---
 
-## Input
-
-A native `<input>`, `<textarea>` or `<select>` with daisyUI's `input`, `textarea` or `select` class.
+## Usage
 
 The second one is invalid.
 

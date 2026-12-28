@@ -81,7 +81,8 @@ export function deltaE(a: NasOklch, b: NasOklch, rendering: NasRendering): numbe
   return distance(linearToOklab(rendered(a, rendering)), linearToOklab(rendered(b, rendering)));
 }
 
-/** The values used to simulate color blindness (Machado, Oliveira and Fernandes, 2009). */
+// From "A Physiologically-based Model for Simulation of Color Vision Deficiency" (Machado, Oliveira and Fernandes, 2009), at full severity.
+/** The numbers used to work out how a color looks to someone who is color-blind. */
 export const NAS_CVD: Readonly<Record<'protan' | 'deutan', readonly NasTriple[]>> = {
   protan: [
     [0.152286, 1.052583, -0.204868],
