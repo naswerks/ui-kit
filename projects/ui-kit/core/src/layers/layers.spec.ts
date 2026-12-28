@@ -108,7 +108,7 @@ describe('the open layers', () => {
   });
 
   it('the wait for one click never ends the next press: two layers closed by moving focus inside a second each take their own', () => {
-    vi.useFakeTimers();
+    vi.useFakeTimers({ toFake: ['setTimeout'] });
     onTestFinished(() => void vi.useRealTimers());
     document.body.insertAdjacentHTML(
       'beforeend',
@@ -129,7 +129,7 @@ describe('the open layers', () => {
   });
 
   it('a press that brings no click is waited for once, and then the page is let go', () => {
-    vi.useFakeTimers();
+    vi.useFakeTimers({ toFake: ['setTimeout'] });
     onTestFinished(() => void vi.useRealTimers());
     const list = part('list');
     send(at('words'), 'pointerdown');
