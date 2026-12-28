@@ -1,7 +1,7 @@
 ---
 title: 'Bullet list'
 description: 'Lets users write a list, with one text box per item.'
-order: 11
+order: 12
 keywords:
   - 'bullet list'
   - 'list editor'

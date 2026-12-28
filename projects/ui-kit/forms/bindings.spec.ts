@@ -19,6 +19,7 @@ import { NasControlState, type NasOption } from '@naswerks/ui-kit/forms/common';
 import { NasConfigField, type NasConfigFieldModel, type NasConfigValue } from '@naswerks/ui-kit/forms/config-field';
 import { NasDateRange, type NasDateRangeValue } from '@naswerks/ui-kit/forms/date-range';
 import { NasMoneyBox } from '@naswerks/ui-kit/forms/money-box';
+import { NasNumberBox } from '@naswerks/ui-kit/forms/number-box';
 import { NasMultiSelect } from '@naswerks/ui-kit/forms/multi-select';
 import { NasSelect } from '@naswerks/ui-kit/forms/select';
 import { NasTree, type NasTreeNode } from '@naswerks/ui-kit/lists/tree';
@@ -760,6 +761,97 @@ class ReactiveMoneyBox extends ReactiveBase {
 }
 
 @Component({
+  imports: [NasNumberBox, FormField, ReactiveFormsModule, FormsModule],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: ` <div data-binding="formField">
+      <nas-number-box
+        label="Pick"
+        [formField]="f.v"
+        (committed)="counts.note('formField', 'committed')"
+        (typing)="counts.note('formField', 'typing')"
+        (touch)="counts.note('formField', 'touch')"
+      />
+    </div>
+    <div data-binding="formControl">
+      <nas-number-box
+        label="Pick"
+        [formControl]="reactive"
+        (committed)="counts.note('formControl', 'committed')"
+        (typing)="counts.note('formControl', 'typing')"
+        (touch)="counts.note('formControl', 'touch')"
+      />
+    </div>
+    <div data-binding="ngModel">
+      <nas-number-box
+        label="Pick"
+        [(ngModel)]="plain"
+        (committed)="counts.note('ngModel', 'committed')"
+        (typing)="counts.note('ngModel', 'typing')"
+        (touch)="counts.note('ngModel', 'touch')"
+      />
+    </div>
+    <div data-binding="value">
+      <nas-number-box
+        label="Pick"
+        [(value)]="bound"
+        (committed)="counts.note('value', 'committed')"
+        (typing)="counts.note('value', 'typing')"
+        (touch)="counts.note('value', 'touch')"
+      />
+    </div>`,
+})
+class FourNumberBox extends FourBase<number | null> {
+  constructor() {
+    super(null);
+  }
+}
+
+@Component({
+  imports: [NasNumberBox, FormField],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `<div data-binding="formField"><nas-number-box label="Pick" [formField]="f.v" (touch)="touches = touches + 1" /></div>`,
+})
+class RulesNumberBox extends RulesBase<number | null> {
+  constructor() {
+    super(null);
+  }
+}
+
+@Component({
+  imports: [NasNumberBox, ReactiveFormsModule],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: ` <form [formGroup]="group">
+    <div data-binding="group">
+      <nas-number-box
+        label="Pick"
+        formControlName="v"
+        (committed)="note('group', 'committed')"
+        (typing)="note('group', 'typing')"
+        (touch)="note('group', 'touch')"
+      />
+    </div>
+    <div formArrayName="list">
+      @for (item of list.controls; track item; let i = $index) {
+        <div [attr.data-binding]="'array' + i">
+          <nas-number-box
+            label="Pick"
+            [formControlName]="i"
+            (committed)="note('array' + i, 'committed')"
+            (typing)="note('array' + i, 'typing')"
+            (touch)="note('array' + i, 'touch')"
+          />
+        </div>
+      }
+    </div>
+  </form>`,
+})
+class ReactiveNumberBox extends ReactiveBase {
+  constructor() {
+    super(null);
+  }
+}
+
+@Component({
   imports: [NasBulletList, FormField, ReactiveFormsModule, FormsModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: ` <div data-binding="formField">
@@ -1167,6 +1259,7 @@ class ReactiveCalendarRange extends ReactiveBase {
     NasConfigField,
     NasDateRange,
     NasMoneyBox,
+    NasNumberBox,
     NasBulletList,
     NasTree,
     NasCalendar,
@@ -1179,6 +1272,7 @@ class ReactiveCalendarRange extends ReactiveBase {
     <nas-config-field [field]="mode" required disabled />
     <nas-date-range label="Pick" required disabled />
     <nas-money-box label="Pick" required disabled />
+    <nas-number-box label="Pick" required disabled />
     <nas-bullet-list label="Pick" required disabled />
     <nas-tree checkable label="Pick" [nodes]="nodes" required disabled />
     <nas-calendar label="Pick" required disabled />
@@ -1319,6 +1413,27 @@ const CASES: Case[] = [
     picked: 42,
     valueOf: (c) => (c as NasMoneyBox).value(),
     used: part('money-box'),
+    busy: true,
+    text: '42',
+  },
+  {
+    name: 'NasNumberBox',
+    four: FourNumberBox,
+    rules: RulesNumberBox,
+    reactive: ReactiveNumberBox,
+    program: 12,
+    // A number typed into the box, then the box left.
+    pick: async (scope, fixture) => {
+      const box = part('number-box')(scope) as HTMLInputElement;
+      box.focus();
+      box.value = '42';
+      box.dispatchEvent(new InputEvent('input', { bubbles: true, inputType: 'insertText' }));
+      await settle(fixture);
+      leave(box);
+    },
+    picked: 42,
+    valueOf: (c) => (c as NasNumberBox).value(),
+    used: part('number-box'),
     busy: true,
     text: '42',
   },
@@ -1640,7 +1755,7 @@ describe('every value control takes the state a form gives it', () => {
     const fixture = TestBed.createComponent(PlainAttributes);
     await settle(fixture);
     const controls = fixture.componentInstance.controls();
-    expect(controls.length).toBe(10);
+    expect(controls.length).toBe(11);
     for (const control of controls) expect([control.required(), control.disabled()]).toEqual([true, true]);
   });
 });

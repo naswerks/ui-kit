@@ -11,6 +11,7 @@ import { NasCalendar, NasCalendarRange } from '@naswerks/ui-kit/forms/calendar';
 import { NasField, NasFieldInput } from '@naswerks/ui-kit/forms/field';
 import { NasMoneyBox } from '@naswerks/ui-kit/forms/money-box';
 import { NasMultiSelect } from '@naswerks/ui-kit/forms/multi-select';
+import { NasNumberBox } from '@naswerks/ui-kit/forms/number-box';
 import { NasSelect } from '@naswerks/ui-kit/forms/select';
 import { NasTree } from '@naswerks/ui-kit/lists/tree';
 
@@ -32,6 +33,7 @@ const PARTS = [
   NasFieldInput,
   NasMoneyBox,
   NasMultiSelect,
+  NasNumberBox,
   NasSelect,
   NasTree,
   ReactiveFormsModule,
@@ -90,6 +92,7 @@ const CONTROLS: Readonly<Record<string, (id: string) => string>> = {
   'the multi-select': (id) => `<nas-multi-select data-c="${id}" label="Plans" [options]="options" ${state(id)} />`,
   'the combobox': (id) => `<nas-combobox data-c="${id}" label="Plan" [options]="options" ${state(id)} />`,
   'the money box': (id) => `<nas-money-box data-c="${id}" ${state(id)} />`,
+  'the number box': (id) => `<nas-number-box data-c="${id}" ${state(id)} />`,
   'the date range': (id) => `<nas-date-range data-c="${id}" ${state(id)} />`,
   'the calendar': (id) => `<nas-calendar data-c="${id}" ${state(id)} />`,
   'the calendar range': (id) => `<nas-calendar-range data-c="${id}" ${state(id)} />`,

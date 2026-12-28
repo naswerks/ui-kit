@@ -1,6 +1,6 @@
 ---
 title: 'Input'
-description: "daisyUI's input, textarea and select classes, with a number input, a password input, a one-time code and a slider."
+description: "daisyUI's input, textarea and select classes, with a password input, a one-time code and a slider."
 order: 1
 keywords:
   - 'input'
@@ -10,7 +10,6 @@ keywords:
   - 'field'
   - 'fieldset'
   - 'number input'
-  - 'stepper'
   - 'password'
   - 'otp'
   - 'one-time code'
@@ -61,15 +60,8 @@ as the kit's own form controls. With `touch.css`, phones don't zoom in when an i
 
 ## Number input
 
-A number input with minus and plus buttons.
-
-```example
-class-input-number
-```
-
-The limits are the form's `min` and `max` rules, 1 and 12 here. The buttons are left out of the tab order because the arrow keys already
-change the value, and a click on one leaves the focus where it is. The browser's own arrows are hidden with `hidden`, so the number
-stays in the middle. For prices, use the [money input](money-input.md).
+For a number, use the [number input](number-input.md). It takes digits alone, and the arrow keys or two buttons change the number by a step.
+For prices, use the [money input](money-input.md).
 
 ## Password
 

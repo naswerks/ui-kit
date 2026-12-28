@@ -216,6 +216,12 @@ export interface NasWords {
     /** The name of a range's last day, from the day's own name. */
     readonly end: (day: string) => string;
   };
+  readonly numberBox: {
+    /** The name of the button that takes one step off the number. */
+    readonly decrease: string;
+    /** The name of the button that adds one step to it. */
+    readonly increase: string;
+  };
   readonly bulletList: {
     /** An item's box: its place in the list. */
     readonly item: (place: number, count: number) => string;
