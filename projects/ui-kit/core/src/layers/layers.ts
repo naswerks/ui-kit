@@ -124,8 +124,16 @@ export class Layers {
     if (layer.kind === 'modal') layer.panel.removeAttribute('closedby');
     this.layers = this.layers.filter((each) => each !== layer);
     this.cover();
-    // A press that closed the last layer by moving focus has its click to come, on the backdrop of a dialog of the page's own maybe.
-    if (this.press) setTimeout(() => this.rest(), CLICK_MS);
+    this.wait();
+  }
+
+  /**
+   * Lets the page go, once a press under way has had time to bring its click: one that closed the last layer by moving focus has it still to
+   * come, on the backdrop of a dialog of the page's own maybe. A newer press has its own time.
+   */
+  private wait(): void {
+    const { press } = this;
+    if (press) setTimeout(() => (this.press && this.press !== press ? this.wait() : this.rest()), CLICK_MS);
     else this.rest();
   }
 

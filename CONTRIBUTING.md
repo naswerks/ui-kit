@@ -144,8 +144,8 @@ gh workflow run release.yml --ref <branch> -f version=<x.y.z>
 
 The workflow refuses unless the version is the package's, the branch's one open pull request to `main` is ready and green on the
 dispatched head, and `main` is below that head. It runs no check again: it refuses a commit CI has not passed. Its first job holds
-read access alone; it installs, builds and packs the package, and hands over that one file. Its second job installs nothing, and
-waits for a maintainer's approval (the `release` environment). It merges the pull request as a merge commit, tags the merge commit
+read access alone; it installs, builds and packs the package, and hands over that one file. Its second job installs nothing and asks
+for no approval, so the dispatch is the decision to publish. It merges the pull request as a merge commit, tags the merge commit
 `v<x.y.z>`, publishes the packed file to npm and writes the GitHub release from the changelog's section. It holds no token for npm:
 npm trusts this repository's release workflow (the package's trusted publisher), and each version carries a provenance statement
 that names the commit and the run that built it.
