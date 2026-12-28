@@ -1,3 +1,4 @@
+:is(nas-dialog,nas-record-view)>.modal:not([open])>.modal-box
 :root:not([data-scheme])
 :where(:root)
 :where(:root,[data-theme])
