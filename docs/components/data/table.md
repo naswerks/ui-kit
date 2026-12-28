@@ -78,9 +78,7 @@ card:
   scale: 0.65
 ---
 
-## Table
-
-Connects your own HTML table to a table source.
+## Usage
 
 Write `<table [nasTable]="source">` around your own rows. Features such as sorting and selection then use that source. See
 [Tables](../../guide/usage/tables.md) for a full example.

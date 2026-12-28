@@ -45,9 +45,7 @@ card:
   example: 'value-count'
 ---
 
-## Value
-
-Formats a value, such as a number, date, duration or file size.
+## Usage
 
 Set `kind` to choose the format. If a value can't be read, such as "n/a" for a date, it's shown as it is. You can add your own formats with
 [`provideValueKinds`](#providevaluekinds).
@@ -138,7 +136,7 @@ component.
 
 Functions that format numbers, sizes, durations and ages.
 
-In a template, use [`nas-value`](#value) instead. These are for text you build in code. They return `null` for an empty value.
+In a template, use [`nas-value`](#usage) instead. These are for text you build in code. They return `null` for an empty value.
 
 ```ts
 import { ageOf, formatBytes, formatCount, formatDurationMs, formatMicroseconds, formatMilliseconds, formatPercent } from '@naswerks/ui-kit';

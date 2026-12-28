@@ -179,8 +179,10 @@ const failing = gateContrast(derivePalette(NAS_EXAMPLE_THEME, 'darker'), 'wide')
 | `gateDataViz`    | Chart colors are easy to tell apart.             |
 | `gateMirror`     | The stylesheet matches the theme.                |
 
-`NAS_GATE_FLOORS` has the minimum for each check. `paletteTokens(palette)` returns the colors by CSS variable. `NAS_CVD` has the values used to
-simulate color blindness, from Machado, Oliveira and Fernandes (2009).
+`NAS_GATE_FLOORS` has the minimum for each check. `paletteTokens(palette)` returns the colors by CSS variable.
+
+`NAS_CVD` holds the numbers that `gateColorBlind` uses to work out how a color looks to someone who is color-blind. You only need it to
+write a check of your own.
 
 ## checkPlainTheme
 

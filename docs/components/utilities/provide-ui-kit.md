@@ -63,5 +63,7 @@ export const appConfig = {
 export class ReportTotal {}
 ```
 
+[Translation](../../guide/customize/translate.md) lists every text with its English default.
+
 To read the current settings in your own component, use `inject(NAS_UI_KIT)`. To go back to the defaults in one area, provide `NAS_UI_KIT` again with
 `uiKitDefaults(locale)`.

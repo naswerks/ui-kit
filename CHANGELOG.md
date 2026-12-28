@@ -3,6 +3,16 @@
 Every change a host can see is listed here, under the version that ships it. Under `0.x`, a removed or changed name is a minor
 release with a **Breaking** line, an addition is a minor release, and a fix is a patch.
 
+## 0.9.2 — 2026-12-28
+
+### Fixed
+
+- **Dialog and record view:** closing takes one step. The box went on fading after its content was gone, so it emptied and shrank
+  before it disappeared.
+- **Sidebar:** the collapsed sidebar shows no scrollbar beside its icons. A long menu still scrolls.
+- **The theme menu's page:** its example sits at the end of the row, as in a navbar, so the open menu is in view.
+- **The pages:** a component's page no longer says the same line twice at the top, and its first section is called Usage.
+
 ## 0.9.1 — 2026-12-28
 
 ### Fixed

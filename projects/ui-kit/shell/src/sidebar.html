@@ -34,8 +34,9 @@
     }
   </div>
 
-  <!-- The middle: the menu tree in the sidebar's form; folded, its icon rail, where a section with no page opens the sidebar -->
-  <div class="flex-1 overflow-y-auto">
+  <!-- The middle: the menu tree in the sidebar's form; folded, its icon rail, where a section with no page opens the sidebar. The rail
+       has no room for a scrollbar beside its icons, so a long one scrolls without showing it -->
+  <div class="flex-1 overflow-y-auto" [class]="showSideBar() ? '' : '[scrollbar-width:none]'">
     <nas-nav-tree form="sidebar" [collapsed]="!showSideBar()" [testId]="idOf('tree')" (railSectionPressed)="toggleSidebar()" />
   </div>
 

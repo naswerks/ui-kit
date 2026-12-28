@@ -100,23 +100,23 @@ export const NAS_SOFT_LADDER: Readonly<Record<'light' | 'dark', NasSoftLadder>> 
 export const NAS_GATE_FLOORS = {
   /** Body text on each base. */
   body: 4.5,
-  /** Every ink on each base. */
+  /** Colored text on each base. */
   ink: 4.5,
-  /** Every content color on its fill. */
+  /** Text on a colored background. */
   fill: 4.5,
-  /** Each brand fill apart from each status fill (OKLab ΔE). */
+  /** How different brand colors are from status colors (OKLab ΔE). */
   sep: 0.08,
-  /** The four status fills apart under each color-vision simulation (OKLab ΔE). */
+  /** How different the four status colors are for color-blind users (OKLab ΔE). */
   cvd: 0.05,
-  /** A soft theme's kept edge on base-100. */
+  /** The border of a soft theme on base-100. */
   edge: 3,
-  /** A soft theme's highlight against its shadow. */
+  /** The highlight of a soft theme next to its shadow. */
   softPair: 1.6,
-  /** The eight data-viz colors apart (OKLab ΔE). */
+  /** How different the eight chart colors are (OKLab ΔE). */
   dvPair: 0.08,
-  /** The first five data-viz colors apart under each color-vision simulation (OKLab ΔE). */
+  /** How different the first five chart colors are for color-blind users (OKLab ΔE). */
   dvCvd: 0.04,
-  /** Each data-viz color as a mark on base-100. */
+  /** Each chart color on base-100. */
   dvMark: 3,
 } as const;
 
@@ -129,12 +129,13 @@ export const NAS_CONTENT_DARK = { l: 0.215, c: 0.03 } as const;
 // at most `harmonize` degrees. Lightness separates them: a band per scheme and a rank per slot.
 /** The values used to create the chart colors. */
 export const NAS_DATA_VIZ = {
-  /** Okabe and Ito's seven chromatic hues as OKLCH angles: orange, sky blue, bluish green, yellow, blue, vermillion, reddish purple. */
+  /** The hues of seven colors chosen to be easy to tell apart, also for color-blind users (Okabe and Ito), in degrees. */
   okabeIto: [76.8, 236.2, 165.5, 105.0, 244.1, 47.5, 346.3],
+  /** How far a hue may turn toward the theme's background, in degrees. */
   harmonize: 10,
-  /** Slots 4 to 8's chroma before the scheme's multiplier. */
+  /** How strong chart colors 4 to 8 are, before the mode changes it. */
   chroma: 0.13,
-  /** No brand slot is drawn under this chroma. */
+  /** The weakest chart colors 1 to 3 can be. */
   minChroma: 0.09,
 } as const;
 

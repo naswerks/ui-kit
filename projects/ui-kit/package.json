@@ -1,6 +1,6 @@
 {
   "name": "@naswerks/ui-kit",
-  "version": "0.9.1",
+  "version": "0.9.2",
   "description": "Angular components and directives styled with Tailwind CSS and daisyUI: pickers, form controls, tables, dialogs and page layouts, accessible and server-rendered.",
   "author": "The naswerks authors",
   "license": "MIT",

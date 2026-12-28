@@ -60,11 +60,11 @@ If you need `inject()`, pass a function that returns the options.
 
 ## CSS variables
 
-| Variable                                          | What it does                                                                     |
-| ------------------------------------------------- | -------------------------------------------------------------------------------- |
-| `--nas-sidebar-width`                             | The width of the open [sidebar](../../components/navigation/sidebar.md#sidebar). |
-| `--nas-z-dock`, `--nas-z-menu`, `--nas-z-popover` | The stacking order of the dock, menus and popovers.                              |
-| `--ink-{role}`                                    | The text version of a theme color. See [Colors](themes.md#colors).               |
+| Variable                                          | What it does                                                             |
+| ------------------------------------------------- | ------------------------------------------------------------------------ |
+| `--nas-sidebar-width`                             | The width of the open [sidebar](../../components/navigation/sidebar.md). |
+| `--nas-z-dock`, `--nas-z-menu`, `--nas-z-popover` | The stacking order of the dock, menus and popovers.                      |
+| `--ink-{role}`                                    | The text version of a theme color. See [Colors](themes.md#colors).       |
 
 ## Your own styles
 

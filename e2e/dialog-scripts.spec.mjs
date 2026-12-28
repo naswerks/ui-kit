@@ -88,6 +88,26 @@ const opensOnItsFirstControl = async (page, part) => {
   expect(scrolled, `${part}: nothing scrolled as it opened`).toEqual([0, 0]);
 };
 
+test('a record view closes in one step: its box is gone before the reader could see it empty', async ({ page }) => {
+  await openPart(page, 'record-view');
+  await example(page, 'record-view-closed').getByRole('button', { name: 'View Avery Lane' }).click();
+  await expect(example(page, 'record-view-closed').locator('nas-detail-list')).toBeVisible();
+  const heights = await example(page, 'record-view-closed')
+    .locator('dialog')
+    .evaluate(async (dialog) => {
+      const box = dialog.querySelector('.modal-box');
+      const full = box.offsetHeight;
+      const seen = [];
+      dialog.close();
+      for (let frame = 0; frame < 12; frame++) {
+        await new Promise(requestAnimationFrame);
+        if (getComputedStyle(box).visibility === 'visible') seen.push(box.offsetHeight);
+      }
+      return seen.filter((height) => height !== full);
+    });
+  expect(heights, 'no frame shows the box at another height').toEqual([]);
+});
+
 test('every part on a dialog opens with focus on its first control, by a press', async ({ page }) => {
   await lab(page);
   for (const part of ['dialog', 'panel', 'confirm']) {

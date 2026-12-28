@@ -62,7 +62,7 @@ card:
 ---
 
 > [!NOTE]
-> For a short list of plain options, a native `<select class="select">` is enough: see [Input](input.md#input). Use `nas-select` for a
+> For a short list of plain options, a native `<select class="select">` is enough: see [Input](input.md). Use `nas-select` for a
 > search input, headings, notes, a reason why an option is disabled, or options loaded from a server.
 
 > [!NOTE]

@@ -17,11 +17,7 @@ card:
   example: 'class-card-table'
 ---
 
-## Card
-
-A box around related content, with daisyUI's `card` class.
-
-### With a table
+## With a table
 
 ```example
 class-card-table

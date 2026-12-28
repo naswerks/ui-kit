@@ -129,9 +129,7 @@ card:
   scale: 0.45
 ---
 
-## App shell
-
-The frame of your app, with a sidebar, navbar, footer and scrolling content.
+## Usage
 
 Add [`provideNasShell`](#providenasshell) to your root component's providers, then use the shell as its template:
 
@@ -337,7 +335,7 @@ Links open in a new tab and can have an icon.
 footer-links
 ```
 
-On phones, the links stack above your own text. If your app has a [dock](../navigation/sidebar.md#sidebar), the footer moves into the mobile menu.
+On phones, the links stack above your own text. If your app has a [dock](../navigation/sidebar.md), the footer moves into the mobile menu.
 
 <!-- code
 import type { NasNavGroup } from '@naswerks/ui-kit/shell';
