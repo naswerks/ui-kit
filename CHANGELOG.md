@@ -3,6 +3,13 @@
 Every change a host can see is listed here, under the version that ships it. Under `0.x`, a removed or changed name is a minor
 release with a **Breaking** line, an addition is a minor release, and a fix is a patch.
 
+## Unreleased
+
+### Fixed
+
+- **A press beside an open list, menu or popover:** it closes that one alone, also right after another was closed the same way. A
+  press about a second after the last could close the dialog around it too.
+
 ## 0.9.3 — 2026-12-28
 
 ### Fixed

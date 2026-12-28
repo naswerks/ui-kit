@@ -107,6 +107,41 @@ describe('the open layers', () => {
     expect(press(at('scrim')), 'the next one is its own').toBe(false);
   });
 
+  it('the wait for one click never ends the next press: two layers closed by moving focus inside a second each take their own', () => {
+    vi.useFakeTimers();
+    onTestFinished(() => void vi.useRealTimers());
+    document.body.insertAdjacentHTML(
+      'beforeend',
+      '<dialog open><form class="modal-backdrop"><button type="button" id="scrim"></button></form></dialog>',
+    );
+    const list = part('list');
+    send(at('scrim'), 'pointerdown');
+    list.close();
+    expect(send(at('scrim'), 'click')).toBe(true);
+    vi.advanceTimersByTime(950);
+    const next = part('next');
+    send(at('scrim'), 'pointerdown');
+    next.close();
+    vi.advanceTimersByTime(100);
+    expect(send(at('scrim'), 'click'), "the second list took it: the page's own dialog stays").toBe(true);
+    vi.advanceTimersByTime(0);
+    expect(listening()).toBe(0);
+  });
+
+  it('a press that brings no click is waited for once, and then the page is let go', () => {
+    vi.useFakeTimers();
+    onTestFinished(() => void vi.useRealTimers());
+    const list = part('list');
+    send(at('words'), 'pointerdown');
+    list.close();
+    vi.advanceTimersByTime(500);
+    send(at('words'), 'pointerdown');
+    vi.advanceTimersByTime(500);
+    expect(listening(), 'the newer press has its own second').toBeGreaterThan(0);
+    vi.advanceTimersByTime(1000);
+    expect(listening()).toBe(0);
+  });
+
   it('a modal dialog under another takes no request to close, until it is on top again', () => {
     const dialog = () => document.body.appendChild(document.createElement('dialog'));
     const [lower, upper] = [dialog(), dialog()];
