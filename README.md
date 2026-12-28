@@ -1,3 +1,5 @@
+![UI kit](.github/ui-kit.png)
+
 # @naswerks/ui-kit
 
 Angular components for Tailwind CSS and daisyUI: forms, tables, dialogs, navigation and page layouts that follow your theme.
