@@ -40,6 +40,7 @@ async function settle(fixture: ComponentFixture<unknown>) {
 
 const key = (target: EventTarget, name: string, init: KeyboardEventInit = {}) =>
   target.dispatchEvent(new KeyboardEvent('keydown', { key: name, bubbles: true, cancelable: true, ...init }));
+const by = (id: string) => document.querySelector<HTMLElement>(`[data-testid="${id}"]`);
 
 /** A paste as the browser hands it: the clipboard's HTML and plain text on the event. */
 function paste(target: HTMLTextAreaElement, html: string, text: string) {
@@ -251,6 +252,47 @@ describe('nas-bullet-list', () => {
     await settle(fixture);
     expect(idOf(), 'the one before them removed').toEqual({ A: before['A'], C: before['C'] });
     expect(boxes().map((box) => box.getAttribute('data-testid'))).toEqual(['steps-item-1', 'steps-item-2']);
+    done();
+  });
+
+  it('a handle is a button named for its item and no tab stop; a click opens a menu of moves, and a pick moves the item and goes into its box', async () => {
+    const { fixture, host, el, boxes, done } = await render();
+    host.items.set(['One', 'Two', 'Three']);
+    await settle(fixture);
+    const handles = () => [...el.querySelectorAll<HTMLButtonElement>('[data-part="bullet-handle"]')];
+    expect(handles().map((h) => [h.tagName, h.getAttribute('aria-label'), h.tabIndex])).toEqual([
+      ['BUTTON', 'Move item 1', -1],
+      ['BUTTON', 'Move item 2', -1],
+      ['BUTTON', 'Move item 3', -1],
+    ]);
+    handles()[0]!.click();
+    await vi.dynamicImportSettled();
+    await settle(fixture);
+    const menu = by('steps-moves-panel')!;
+    expect([menu.getAttribute('role'), menu.getAttribute('aria-label')]).toEqual(['menu', 'Move item 1']);
+    const off = (move: string) => by(`steps-moves-option-${move}`)?.getAttribute('aria-disabled') === 'true';
+    expect(['up', 'down', 'top', 'bottom'].map(off)).toEqual([true, false, true, false]);
+    host.told.length = 0;
+    by('steps-moves-option-bottom')!.click();
+    await settle(fixture);
+    expect(host.items()).toEqual(['Two', 'Three', 'One']);
+    expect(host.told, 'a move is committed').toEqual(['committed']);
+    expect(el.querySelector('[data-part="bullet-said"]')?.textContent?.trim()).toBe('Moved to 3 of 3');
+    expect(by('steps-moves-panel')).toBeNull();
+    expect(document.activeElement).toBe(boxes()[2]);
+    done();
+  });
+
+  it('Escape closes the menu of moves and puts focus on the handle', async () => {
+    const { fixture, el, done } = await render();
+    const handle = () => el.querySelector<HTMLButtonElement>('[data-part="bullet-handle"]')!;
+    handle().click();
+    await vi.dynamicImportSettled();
+    await settle(fixture);
+    key(document.activeElement!, 'Escape');
+    await settle(fixture);
+    expect(by('steps-moves-panel')).toBeNull();
+    expect(document.activeElement).toBe(handle());
     done();
   });
 });

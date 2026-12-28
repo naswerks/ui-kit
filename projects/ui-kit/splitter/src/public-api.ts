@@ -1,1 +1,1 @@
-export { NasSplitter } from './splitter';
+export { NasSplitter, type NasSplitterPreset } from './splitter';

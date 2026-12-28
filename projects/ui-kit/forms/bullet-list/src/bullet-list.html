@@ -2,10 +2,13 @@
     [attr.aria-label]="label()" [nasTestId]="testId()" data-part="bullet-list" (cdkDropListDropped)="onDropped($event)">
   @for (row of items(); track row.key; let i = $index) {
     <!-- The handle and the bullet stand at the middle of the item's first line, whatever lines follow it -->
-    <li class="flex items-start gap-1" cdkDrag [cdkDragDisabled]="!handles()" data-part="bullet-item">
+    <li class="flex items-start gap-1" cdkDrag [cdkDragDisabled]="!handles()" data-part="bullet-item" (cdkDragStarted)="onDragStarted()">
       @if (handles()) {
-        <span cdkDragHandle class="mt-1.5 flex h-6 w-6 shrink-0 cursor-grab items-center justify-center rounded-field opacity-70 hover:bg-base-200"
-              aria-hidden="true" data-part="bullet-handle"><nas-glyph name="grip" class="h-4 w-4" /></span>
+        <!-- Not a tab stop: Alt with the arrows moves an item from its box. A click opens the menu of moves -->
+        <button type="button" tabindex="-1" cdkDragHandle
+                class="mt-1.5 flex h-6 w-6 shrink-0 cursor-grab items-center justify-center rounded-field opacity-70 hover:bg-base-200"
+                [disabled]="!changeable()" [attr.aria-label]="words.handle(i + 1)" data-part="bullet-handle" (pointerdown)="onHandleDown()"
+                (click)="onHandleClick(i, $event)"><nas-glyph name="grip" class="h-4 w-4" /></button>
       }
       @if (bullets()) {
         <span class="mt-2.5 shrink-0 leading-none" aria-hidden="true">•</span>

@@ -163,6 +163,10 @@ export interface NasWords {
     readonly clearFilters: string;
     /** Names a column's resize handle. */
     readonly resize: (column: string) => string;
+    /** In the menu a click on a column's resize handle opens: one step narrower. */
+    readonly narrower: string;
+    /** In the menu a click on a column's resize handle opens: one step wider. */
+    readonly wider: string;
     /** Names a cell's error mark when its message is not given. */
     readonly cellError: string;
   };
@@ -183,6 +187,14 @@ export interface NasWords {
   readonly splitter: {
     /** The separator's name when its use gives none. */
     readonly label: string;
+    /** In the menu a click on the divider opens: one step toward the left. */
+    readonly moveLeft: string;
+    /** In the menu a click on the divider opens: one step toward the right. */
+    readonly moveRight: string;
+    /** In the menu a click on a divider between stacked panels opens: one step up. */
+    readonly moveUp: string;
+    /** In the menu a click on a divider between stacked panels opens: one step down. */
+    readonly moveDown: string;
   };
   readonly fileDrop: {
     /** The area's words above its button. */
@@ -223,6 +235,8 @@ export interface NasWords {
     readonly add: string;
     /** Said aloud when an item moves: its new place. */
     readonly moved: (place: number, count: number) => string;
+    /** An item's handle, and the name of the menu of moves it opens. */
+    readonly handle: (place: number) => string;
   };
   readonly tree: {
     /** The search box's accessible name. */
@@ -247,6 +261,22 @@ export interface NasWords {
     readonly moved: (item: string, place: number, count: number) => string;
     /** How to move a tab from the keyboard, which describes every tab. */
     readonly tabInstructions: string;
+    /** In the menu a handle opens: moves the item one place up. */
+    readonly moveUp: string;
+    /** In the menu a handle opens: moves the item one place down. */
+    readonly moveDown: string;
+    /** In the menu a handle opens: moves the item to the top of the list. */
+    readonly moveToTop: string;
+    /** In the menu a handle opens: moves the item to the bottom of the list. */
+    readonly moveToBottom: string;
+    /** In the menu a tab opens: moves the tab one place to the left. */
+    readonly moveLeft: string;
+    /** In the menu a tab opens: moves the tab one place to the right. */
+    readonly moveRight: string;
+    /** In the menu a tab opens: moves the tab to the start of the row. */
+    readonly moveToStart: string;
+    /** In the menu a tab opens: moves the tab to the end of the row. */
+    readonly moveToEnd: string;
   };
   readonly editorFrame: {
     readonly saved: string;
