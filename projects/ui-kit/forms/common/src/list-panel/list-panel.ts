@@ -6,6 +6,7 @@ import { Listbox } from '@angular/aria/listbox';
 import {
   ChangeDetectionStrategy,
   Component,
+  DestroyRef,
   ElementRef,
   Injector,
   TemplateRef,
@@ -41,6 +42,7 @@ import {
   type NasPickerPlacement,
 } from '../option/option';
 import { NasMenuItems } from './menu-items';
+import { followScroll } from './follow-scroll';
 import { NasOptionList, type NasListLead } from './option-list';
 
 /** A point on the page, for a right-click menu. */
@@ -202,8 +204,12 @@ export class NasListPanel<T = unknown> {
   private readonly injector = inject(Injector);
   private readonly document = inject(DOCUMENT);
   protected readonly layer = injectLayer();
+  /** Stops following the page's scrolling: set while the panel is open. */
+  private unfollow: (() => void) | null = null;
 
   constructor() {
+    // A panel destroyed while open is told of no detach: it stops following here.
+    inject(DestroyRef).onDestroy(() => this.unfollow?.());
     // The keyboard's place stays in view as the arrows move through a long list (the trigger keeps focus, so nothing else scrolls).
     afterRenderEffect(() => {
       const list = this.listbox();
@@ -346,9 +352,18 @@ export class NasListPanel<T = unknown> {
         injector: this.injector,
       });
     else if (!this.inPopup) afterNextRender(() => this.listbox()?.element.focus(), { injector: this.injector });
+    this.unfollow?.();
+    this.unfollow = followScroll(
+      this.document,
+      () => this.overlay()?.overlayRef,
+      () => ('nodeType' in at ? (at as Element) : null),
+      () => this.dismiss.emit('outside'),
+    );
   }
 
   protected onDetach(): void {
+    this.unfollow?.();
+    this.unfollow = null;
     this.layer.closed();
     if (this.open()) this.dismiss.emit('detach');
   }
