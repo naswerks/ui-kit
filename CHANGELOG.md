@@ -3,7 +3,10 @@
 Every change a host can see is listed here, under the version that ships it. Under `0.x`, a removed or changed name is a minor
 release with a **Breaking** line, an addition is a minor release, and a fix is a patch.
 
-## Unreleased
+## 0.9.0 — 2026-12-28
+
+The first version on npm. Live examples in the Forms, Tables and Recipes guides, a bullet list whose bullet is an option, and two
+fixes for screen readers.
 
 ### Breaking
 
@@ -19,6 +22,8 @@ release with a **Breaking** line, an addition is a minor release, and a fix is a
 
 - **Bullet list:** an item has no bullet before it unless you set `bullets`. It had one always.
 - **The docs' menu:** Forms is the first group of the Components menu, before Actions.
+- **The package is on npm.** `npm install @naswerks/ui-kit` needs no registry setting and no token, and each version carries a
+  provenance statement that names the commit and the workflow run that built it.
 
 ### Fixed
 
