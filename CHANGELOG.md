@@ -3,6 +3,13 @@
 Every change a host can see is listed here, under the version that ships it. Under `0.x`, a removed or changed name is a minor
 release with a **Breaking** line, an addition is a minor release, and a fix is a patch.
 
+## Unreleased
+
+### Fixed
+
+- **Money input:** an amount a person tabs into is replaced by what they type. The box changed its text just after it took focus,
+  which dropped the selection the browser had made, so the first key was added to the end of the old amount.
+
 ## 0.9.0 — 2026-12-28
 
 The first version on npm. Live examples in the Forms, Tables and Recipes guides, a bullet list whose bullet is an option, and two

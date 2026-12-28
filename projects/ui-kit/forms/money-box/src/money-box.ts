@@ -188,10 +188,24 @@ export class NasMoneyBox extends NasControlState implements FormValueControl<num
 
   protected onFocusIn(): void {
     if (!this.editing()) {
-      this.typed.set(this.raw(this.value()));
+      const text = this.raw(this.value());
+      this.typed.set(text);
       this.editing.set(true);
+      this.showNow(text);
     }
     this.noteEntered();
+  }
+
+  /**
+   * Puts the text to edit in the box as a person enters, and not at the next draw. A browser selects the text of a box a person
+   * tabs into, and a text that replaced it afterwards would drop that selection: the next key would add to the old amount.
+   */
+  private showNow(text: string): void {
+    const box = this.box().nativeElement;
+    if (box.value === text) return;
+    const whole = box.value.length > 0 && box.selectionStart === 0 && box.selectionEnd === box.value.length;
+    box.value = text;
+    if (whole) box.setSelectionRange?.(0, text.length);
   }
 
   /** A keystroke or a paste: kept when the text is still an amount being typed, put back when it is not. */
