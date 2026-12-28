@@ -275,6 +275,7 @@ export const words: NasWords = {
     search: 'Search',
     selectAll: 'Select all',
     selected: (count) => `${count} selected`,
+    remove: (label) => `Remove ${label}`,
   },
   pageHeader: {
     breadcrumbs: 'Breadcrumb',

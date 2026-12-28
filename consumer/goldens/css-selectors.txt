@@ -93,6 +93,8 @@
 @layer theme | :host
 @layer theme | :root
 @layer utilities | .-end-1
+@layer utilities | .-me-1
+@layer utilities | .-ms-1
 @layer utilities | .-ms-2
 @layer utilities | .-rotate-90
 @layer utilities | .-top-1
@@ -106,6 +108,8 @@
 @layer utilities | .\[scrollbar-width\:none\]
 @layer utilities | .\[text-transform\:inherit\]
 @layer utilities | .absolute
+@layer utilities | .after\:-inset-1:after
+@layer utilities | .after\:absolute:after
 @layer utilities | .alert
 @layer utilities | .align-middle
 @layer utilities | .animate-pulse
@@ -938,6 +942,7 @@
 @layer utilities | @media (hover:hover) | .hover\:bg-base-200:hover
 @layer utilities | @media (hover:hover) | .hover\:bg-base-content\/5:hover
 @layer utilities | @media (hover:hover) | .hover\:bg-current\/10:hover
+@layer utilities | @media (hover:hover) | .hover\:bg-current\/20:hover
 @layer utilities | @media (hover:hover) | .hover\:bg-primary\/10:hover
 @layer utilities | @media (hover:hover) | .hover\:bg-primary\/30:hover
 @layer utilities | @media (hover:hover) | .hover\:nas-text-primary:hover
@@ -948,6 +953,7 @@
 @layer utilities | @media (hover:hover) | @supports (color: color-mix(in lab,red,red)) | .enabled\:hover\:bg-primary\/10:enabled:hover
 @layer utilities | @media (hover:hover) | @supports (color: color-mix(in lab,red,red)) | .hover\:bg-base-content\/5:hover
 @layer utilities | @media (hover:hover) | @supports (color: color-mix(in lab,red,red)) | .hover\:bg-current\/10:hover
+@layer utilities | @media (hover:hover) | @supports (color: color-mix(in lab,red,red)) | .hover\:bg-current\/20:hover
 @layer utilities | @media (hover:hover) | @supports (color: color-mix(in lab,red,red)) | .hover\:bg-primary\/10:hover
 @layer utilities | @media (hover:hover) | @supports (color: color-mix(in lab,red,red)) | .hover\:bg-primary\/30:hover
 @layer utilities | @media (hover:hover) | @supports (color: color-mix(in lab,red,red)) | .hover\:nas-text-primary:hover
