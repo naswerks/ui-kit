@@ -14,6 +14,7 @@ import { NasSplitter, type NasSplitterPreset } from './splitter';
       [minEnd]="200"
       [step]="5"
       [presets]="presets()"
+      [collapsed]="collapsed()"
       [(size)]="size"
       (resized)="told.push($event)"
     >
@@ -27,6 +28,7 @@ class Host {
   readonly dir = signal<'ltr' | 'rtl'>('ltr');
   readonly told: number[] = [];
   readonly presets = signal<readonly NasSplitterPreset[]>([]);
+  readonly collapsed = signal<'start' | 'end' | null>(null);
 }
 
 async function settle(fixture: ComponentFixture<unknown>) {
@@ -202,5 +204,24 @@ describe('nas-splitter', () => {
     pointer('pointerup', 601);
     await settle(fixture);
     expect(host.told, 'a press with no drag').toEqual([]);
+  });
+
+  it('collapsed, one pane and the separator are not drawn and the other has the whole box; shown again, the size is as it was', async () => {
+    const { fixture, host, separator } = await render();
+    const box = (fixture.nativeElement as HTMLElement).querySelector<HTMLElement>('nas-splitter')!;
+    const hidden = (part: string) => box.querySelector(`[data-part="${part}"]`)!.classList.contains('hidden');
+    host.size.set(30);
+    host.collapsed.set('end');
+    await settle(fixture);
+    expect([hidden('split-start'), hidden('splitter'), hidden('split-end')]).toEqual([false, true, true]);
+    expect(box.style.gridTemplateColumns).toBe('minmax(0, 1fr)');
+    expect(box.querySelector('[split-end]'), 'what the hidden pane holds stays in the page').not.toBeNull();
+    host.collapsed.set('start');
+    await settle(fixture);
+    expect([hidden('split-start'), hidden('splitter'), hidden('split-end')]).toEqual([true, true, false]);
+    host.collapsed.set(null);
+    await settle(fixture);
+    expect([hidden('split-start'), hidden('splitter'), hidden('split-end')]).toEqual([false, false, false]);
+    expect(separator.getAttribute('aria-valuenow')).toBe('30');
   });
 });

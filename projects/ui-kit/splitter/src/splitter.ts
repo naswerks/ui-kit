@@ -41,6 +41,8 @@ export interface NasSplitterPreset {
  * the arrows move it by `step` (toward the line's start and end in the reading direction, or up and down), Home and End to the least
  * sizes. A click on it, with no drag, opens a menu: the host's `presets` by name, then one `step` each way, which stays open so
  * several steps are several clicks. Its panes are the host's: `[split-start]` and `[split-end]`, each scrolling inside its own box.
+ * With `collapsed`, one pane and the separator are not drawn and the other pane has the whole box; what the hidden pane holds stays
+ * in the page.
  */
 @Component({
   selector: 'nas-splitter',
@@ -68,6 +70,8 @@ export class NasSplitter {
   readonly storageKey = input<string | null>(null);
   /** Sizes with a name, such as Narrow and Wide. A click on the divider opens a menu of them. @default [] */
   readonly presets = input<readonly NasSplitterPreset[]>([]);
+  /** Hides one panel and the divider, so the other panel fills the space. The size is kept for when it shows again. @default null */
+  readonly collapsed = input<'start' | 'end' | null>(null);
   /** A name for the divider, for screen readers. @default null */
   readonly label = input<string | null>(null);
   /** The test ID of the divider. The menu a click opens is `{id}-moves-panel`, and an item is `{id}-moves-option-{item}`. @default null */
@@ -109,7 +113,10 @@ export class NasSplitter {
   protected readonly now = computed(() => Math.round(this.shown()));
   protected readonly least = computed(() => Math.round(this.floor()));
   protected readonly most = computed(() => Math.round(this.ceiling()));
-  protected readonly tracks = computed(() => `calc(${this.shown()}% - ${SEPARATOR_PX / 2}px) ${SEPARATOR_PX}px minmax(0, 1fr)`);
+  /** The box's tracks: both panes and the separator between them, or one track for the pane that is left. */
+  protected readonly tracks = computed(() =>
+    this.collapsed() ? 'minmax(0, 1fr)' : `calc(${this.shown()}% - ${SEPARATOR_PX / 2}px) ${SEPARATOR_PX}px minmax(0, 1fr)`,
+  );
   private drag: { pointer: number; from: number; at: number } | null = null;
   /** The pointer that is down has moved the divider: the click that ends it opens no menu. */
   private dragged = false;

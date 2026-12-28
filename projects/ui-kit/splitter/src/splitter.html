@@ -1,8 +1,11 @@
-<div class="min-h-0 min-w-0 overflow-auto" [id]="startId" data-part="split-start"><ng-content select="[split-start]" /></div>
+<div class="min-h-0 min-w-0 overflow-auto" [class.hidden]="collapsed() === 'start'" [id]="startId" data-part="split-start">
+  <ng-content select="[split-start]" />
+</div>
 <div
   role="separator"
   tabindex="0"
   class="group flex touch-none select-none items-center justify-center focus-visible:outline-none"
+  [class.hidden]="collapsed() !== null"
   [class.cursor-col-resize]="horizontal()"
   [class.cursor-row-resize]="!horizontal()"
   [attr.aria-orientation]="horizontal() ? 'vertical' : 'horizontal'"
@@ -22,4 +25,4 @@
 >
   <div class="rounded-full bg-base-300 group-hover:bg-primary group-focus-visible:bg-primary" [class]="horizontal() ? 'h-full w-0.5' : 'h-0.5 w-full'"></div>
 </div>
-<div class="min-h-0 min-w-0 overflow-auto" data-part="split-end"><ng-content select="[split-end]" /></div>
+<div class="min-h-0 min-w-0 overflow-auto" [class.hidden]="collapsed() === 'end'" data-part="split-end"><ng-content select="[split-end]" /></div>
