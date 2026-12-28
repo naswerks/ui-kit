@@ -12,9 +12,9 @@
 # hands over one file; `send` merges, tags and publishes that file, and installs nothing. No check runs here: `plan` refuses a
 # commit CI has not passed.
 #
-# `send` runs in the `release` environment, which waits for a maintainer's approval. It publishes to npm as this workflow, with no
-# stored token: npm trusts this repository, this file and that environment (the package's trusted publisher), and writes a
-# provenance statement that names the commit and the run.
+# `send` runs in the `release` environment and publishes to npm as this workflow, with no stored token: npm trusts this repository,
+# this file and that environment (the package's trusted publisher), and writes a provenance statement that names the commit and the
+# run. The environment asks for no approval: a dispatch with a version releases.
 name: Release
 
 on:
