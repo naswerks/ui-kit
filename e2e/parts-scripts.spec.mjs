@@ -34,6 +34,27 @@ test.describe('on a touch screen, a row of tabs a person may reorder', () => {
       .getByRole('tab')
       .evaluateAll((tabs) => tabs.map((tab) => tab.dataset.tab));
 
+  /**
+   * Waits until the page has stopped scrolling, and answers where. A swipe goes on by itself after the finger lifts: a finger that
+   * lands while the page still moves is taken as more of that scroll, wherever it goes.
+   */
+  const atRest = (page) =>
+    page.evaluate(
+      () =>
+        new Promise((done) => {
+          let last = document.scrollingElement.scrollTop;
+          let still = 0;
+          const look = () => {
+            const now = document.scrollingElement.scrollTop;
+            still = now === last ? still + 1 : 0;
+            last = now;
+            if (still >= 10) done(now);
+            else requestAnimationFrame(look);
+          };
+          requestAnimationFrame(look);
+        }),
+    );
+
   test('a swipe along the row scrolls it, a swipe up scrolls the page, and neither moves a tab', async ({ page }) => {
     const { row, x, y, cdp } = await openRow(page);
     /** A finger that goes down on the tab and moves at once, as a swipe does. */
@@ -50,7 +71,9 @@ test.describe('on a touch screen, a row of tabs a person may reorder', () => {
     const before = await top();
     await swipe(0, before > 0 ? 90 : -90);
     await expect.poll(async () => Math.abs((await top()) - before), { message: 'the page scrolled' }).toBeGreaterThan(20);
+    await atRest(page);
     await page.evaluate((to) => (document.scrollingElement.scrollTop = to), before);
+    expect(Math.abs((await atRest(page)) - before), 'the page is back where the row was measured, and still').toBeLessThan(1);
     await swipe(-60, 0);
     await expect.poll(() => row.evaluate((element) => element.scrollLeft), { message: 'the row scrolled' }).toBeGreaterThan(10);
     expect(await order(page)).toEqual(['budget', 'roadmap', 'pricing', 'hiring']);
