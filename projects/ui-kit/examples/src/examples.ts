@@ -860,7 +860,7 @@ export const NAS_EXAMPLES: readonly NasExampleEntry[] = [
         name: 'notes',
         caption: 'The number moves to the item you are in. Under the list, the HTML it would save.',
         component: NasExampleBulletListNotes,
-        poster: { kind: 'frame', height: '16.5rem' },
+        poster: { kind: 'frame', height: '17.5rem' },
         source: SOURCES['bullet-list-notes']!,
       },
     ],
