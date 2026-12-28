@@ -131,6 +131,10 @@ nav-group-toggle
 nav-tag
 navbar-center
 navbar-end
+number-box
+number-box-decrease
+number-box-group
+number-box-increase
 option-check
 option-label
 option-note
@@ -504,6 +508,7 @@ clear
 close
 content
 day-{key}
+decrease
 denied
 dock
 empty
@@ -513,6 +518,7 @@ fix
 footer
 from
 handle-{key}
+increase
 input
 item-{key}
 kept

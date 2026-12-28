@@ -276,6 +276,10 @@ export const words: NasWords = {
     selectAll: 'Select all',
     selected: (count) => `${count} selected`,
   },
+  numberBox: {
+    decrease: 'Decrease',
+    increase: 'Increase',
+  },
   pageHeader: {
     breadcrumbs: 'Breadcrumb',
     backTo: (parent) => `Back to ${parent}`,
