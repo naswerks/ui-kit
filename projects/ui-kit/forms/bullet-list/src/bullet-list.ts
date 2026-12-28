@@ -91,6 +91,8 @@ export class NasBulletList extends NasControlState implements FormValueControl<r
   readonly label = input<string | null>(null);
   /** Shows a bullet before each item. @default false */
   readonly bullets = input(false, { transform: booleanAttribute });
+  /** Shows a drag handle before each item. Without one, Alt with the arrow keys still moves an item. @default true */
+  readonly handles = input(true, { transform: booleanAttribute });
   /** The most rows a text box grows to before it scrolls. @default 4 */
   readonly rows = input<number>(4);
   /** The most items allowed. @default undefined */

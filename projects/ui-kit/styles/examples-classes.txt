@@ -50,6 +50,8 @@ max-w-xl
 max-w-xs
 md:h-96
 md:w-48
+mt-2
+mt-3
 otp
 p-4
 radio

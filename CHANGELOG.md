@@ -14,7 +14,7 @@ fixes for screen readers.
 
 ### Added
 
-- **Bullet list:** `bullets` shows a bullet before each item.
+- **Bullet list:** `bullets` shows a bullet before each item, and `handles` set to `false` hides the drag handles.
 - **Guides:** the Forms, Tables and Recipes guides show fourteen of their code samples as live examples, each with a preview and its
   code. The examples are in `@naswerks/ui-kit/examples` under `guide-forms`, `guide-tables` and `guide-recipes`.
 
@@ -30,6 +30,7 @@ fixes for screen readers.
 - **Select, multi-select, combobox, menu and popover:** an open list or panel stays at its trigger when the page scrolls inside an
   element, such as the app shell's content area, and closes once the trigger has left the view. It followed the window's scrolling
   alone.
+- **Bullet list:** the drag handle stands at the middle of its item's first line. It stood two pixels low.
 - **Refinements:** a field in a join keeps both its edges. A button after it drew over the field's edge.
 - **Refinements:** a label around a checkbox, a radio or a switch shows the pointer over its words too. The examples' labels are as
   wide as the box and its words, so the empty space beside them no longer toggles the box.

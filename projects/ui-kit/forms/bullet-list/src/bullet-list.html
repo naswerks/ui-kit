@@ -1,9 +1,12 @@
 <ul #list class="m-0 flex list-none flex-col gap-1 p-0" cdkDropList [id]="listId" cdkDropListLockAxis="y" [cdkDropListDisabled]="!changeable()"
     [attr.aria-label]="label()" [nasTestId]="testId()" data-part="bullet-list" (cdkDropListDropped)="onDropped($event)">
   @for (row of items(); track row.key; let i = $index) {
-    <li class="flex items-start gap-1" cdkDrag data-part="bullet-item">
-      <span cdkDragHandle class="mt-2 flex h-6 w-6 shrink-0 cursor-grab items-center justify-center rounded-field opacity-70 hover:bg-base-200"
-            aria-hidden="true" data-part="bullet-handle"><nas-glyph name="grip" class="h-4 w-4" /></span>
+    <!-- The handle and the bullet stand at the middle of the item's first line, whatever lines follow it -->
+    <li class="flex items-start gap-1" cdkDrag [cdkDragDisabled]="!handles()" data-part="bullet-item">
+      @if (handles()) {
+        <span cdkDragHandle class="mt-1.5 flex h-6 w-6 shrink-0 cursor-grab items-center justify-center rounded-field opacity-70 hover:bg-base-200"
+              aria-hidden="true" data-part="bullet-handle"><nas-glyph name="grip" class="h-4 w-4" /></span>
+      }
       @if (bullets()) {
         <span class="mt-2.5 shrink-0 leading-none" aria-hidden="true">•</span>
       }

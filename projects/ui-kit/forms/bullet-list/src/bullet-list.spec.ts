@@ -12,6 +12,7 @@ import { NasBulletList, NasBulletSlot } from './bullet-list';
       [maxLength]="most()"
       [(value)]="items"
       [bullets]="marks()"
+      [handles]="grips()"
       (committed)="told.push('committed')"
       (typing)="told.push('typing')"
     >
@@ -25,6 +26,7 @@ class Host {
   readonly items = signal<readonly string[]>(['Open the report', 'Press Export']);
   readonly most = signal<number | undefined>(undefined);
   readonly marks = signal(false);
+  readonly grips = signal(true);
   readonly told: string[] = [];
 }
 
@@ -71,6 +73,19 @@ describe('nas-bullet-list', () => {
     host.marks.set(true);
     await settle(fixture);
     expect(marks().map((mark) => mark.getAttribute('aria-hidden'))).toEqual(['true', 'true']);
+    done();
+  });
+
+  it('each item has a drag handle until `handles` is off; then none, and no item can be dragged', async () => {
+    const { fixture, host, el, done } = await render();
+    const handles = () => el.querySelectorAll('[data-part="bullet-handle"]').length;
+    const dragOff = () => [...el.querySelectorAll('[data-part="bullet-item"]')].map((item) => item.classList.contains('cdk-drag-disabled'));
+    expect(handles()).toBe(2);
+    expect(dragOff()).toEqual([false, false]);
+    host.grips.set(false);
+    await settle(fixture);
+    expect(handles()).toBe(0);
+    expect(dragOff()).toEqual([true, true]);
     done();
   });
 

@@ -298,7 +298,7 @@ ms-5
 ms-auto
 mt-0
 mt-1
-mt-2
+mt-1.5
 mt-2.5
 mt-4
 mx-1

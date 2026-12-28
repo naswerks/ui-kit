@@ -71,9 +71,18 @@ Set `bullets` to show a bullet before each item.
 bullet-list-bullets
 ```
 
+### Without handles
+
+Set `handles` to `false` to hide the drag handles. Alt with the arrow keys still moves an item.
+
+```example
+bullet-list-plain
+```
+
 ### With your own content
 
-This example shows a character count next to the current item, and the HTML it would save.
+This example shows a character count next to the current item. Under the list it prints the HTML it would save, from
+[`listToHtml`](#list-to-html).
 
 ```example
 bullet-list-notes
