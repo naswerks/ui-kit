@@ -11,6 +11,10 @@
 # Two jobs, so no package's install script runs beside a token that can write: `pack` installs and builds with read access and
 # hands over one file; `send` merges, tags and publishes that file, and installs nothing. No check runs here: `plan` refuses a
 # commit CI has not passed.
+#
+# `send` runs in the `release` environment, which waits for a maintainer's approval. It publishes to npm as this workflow, with no
+# stored token: npm trusts this repository, this file and that environment (the package's trusted publisher), and writes a
+# provenance statement that names the commit and the run.
 name: Release
 
 on:
@@ -38,7 +42,6 @@ jobs:
       contents: read
       pull-requests: read # the branch's pull request and its files
       actions: read # CI's run on the commit
-      packages: read # whether the registry holds the version
     outputs:
       version: ${{ steps.plan.outputs.version }}
       pr: ${{ steps.plan.outputs.pr }}
@@ -55,15 +58,12 @@ jobs:
         with:
           node-version-file: .nvmrc
           cache: npm
-          registry-url: https://npm.pkg.github.com
-          scope: '@naswerks'
       - name: What this run does, its refusals first
         id: plan
         run: node scripts/release.mjs plan
         env:
           VERSION: ${{ inputs.version }}
           GH_TOKEN: ${{ github.token }}
-          NODE_AUTH_TOKEN: ${{ github.token }}
       - name: The release's notes, from the CHANGELOG
         if: steps.plan.outputs.build == 'true' || steps.plan.outputs.release == 'true'
         run: |
@@ -98,10 +98,11 @@ jobs:
       needs.pack.outputs.publish == 'true' || needs.pack.outputs.release == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    environment: release
     permissions:
       contents: write # the merge, the tag and the GitHub release
       pull-requests: write # the merge
-      packages: write # the package
+      id-token: write # the identity npm trusts to publish, and the provenance statement
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -109,8 +110,7 @@ jobs:
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version-file: .nvmrc
-          registry-url: https://npm.pkg.github.com
-          scope: '@naswerks'
+          registry-url: https://registry.npmjs.org
       - name: The packed file and its notes
         if: needs.pack.outputs.publish == 'true' || needs.pack.outputs.release == 'true'
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
@@ -135,7 +135,6 @@ jobs:
         run: npm publish "./packed/naswerks-ui-kit-$VERSION.tgz" --ignore-scripts
         env:
           VERSION: ${{ needs.pack.outputs.version }}
-          NODE_AUTH_TOKEN: ${{ github.token }}
       - name: The GitHub release
         if: needs.pack.outputs.release == 'true'
         run: gh release create "v$VERSION" --title "v$VERSION" --notes-file packed/release-notes.md --verify-tag

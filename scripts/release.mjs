@@ -30,7 +30,7 @@ import { runTool } from './cli.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const PACKAGE = '@naswerks/ui-kit';
-const REGISTRY = 'https://npm.pkg.github.com';
+const REGISTRY = 'https://registry.npmjs.org';
 const WORKFLOWS = '.github/workflows/';
 
 /** The steps a run may take, each on or off. */

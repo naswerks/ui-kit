@@ -93,8 +93,13 @@ require_(
   'sideEffects must name the stylesheets and nothing else',
 );
 require_(
-  manifest.publishConfig?.registry === 'https://npm.pkg.github.com',
+  manifest.publishConfig?.registry === 'https://registry.npmjs.org',
   'publishConfig.registry must name the registry the package releases to',
+);
+require_(manifest.publishConfig?.access === 'public', 'publishConfig.access must be public: a scoped package is private unless it says so');
+require_(
+  manifest.repository?.url === 'git+https://github.com/naswerks/ui-kit.git',
+  'repository.url must name this repository: the registry checks a release against it',
 );
 
 // The tarball holds the package's files and nothing private.

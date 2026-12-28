@@ -13,16 +13,17 @@
     "signal-forms",
     "accessibility"
   ],
-  "homepage": "https://github.com/naswerks/ui-kit-private#readme",
+  "homepage": "https://github.com/naswerks/ui-kit#readme",
   "bugs": {
-    "url": "https://github.com/naswerks/ui-kit-private/issues"
+    "url": "https://github.com/naswerks/ui-kit/issues"
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/naswerks/ui-kit-private.git"
+    "url": "git+https://github.com/naswerks/ui-kit.git"
   },
   "publishConfig": {
-    "registry": "https://npm.pkg.github.com"
+    "registry": "https://registry.npmjs.org",
+    "access": "public"
   },
   "files": [
     "fesm2022/*.mjs",

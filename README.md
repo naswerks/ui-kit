@@ -80,7 +80,7 @@ The docs are included in the package as Markdown. A coding agent starts at `node
 
 ## Help and contributing
 
-For questions, bugs and ideas, [open an issue](https://github.com/naswerks/ui-kit-private/issues/new/choose). Report security problems
+For questions, bugs and ideas, [open an issue](https://github.com/naswerks/ui-kit/issues/new/choose). Report security problems
 [privately](SECURITY.md). To work on the kit, read [Contributing](CONTRIBUTING.md) and the [Roadmap](ROADMAP.md).
 
 [MIT](LICENSE)
