@@ -322,6 +322,7 @@ opacity-70
 order-1
 outline-none
 overflow-auto
+overflow-clip
 overflow-hidden
 overflow-x-auto
 overflow-y-auto
