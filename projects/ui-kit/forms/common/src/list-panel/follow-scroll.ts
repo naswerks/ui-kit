@@ -22,7 +22,7 @@ export function followScroll(
     if (at && !scrolled.contains(at)) return;
     if (at && outOfView(doc, at, scrolled)) left();
     // The window's own scrolling is the overlay's to follow: it places the panel itself.
-    else if (scrolled !== doc) ref.updatePosition();
+    else if ((scrolled as Node) !== doc) ref.updatePosition();
   };
   doc.addEventListener('scroll', onScroll, { capture: true, passive: true });
   return () => doc.removeEventListener('scroll', onScroll, { capture: true });
