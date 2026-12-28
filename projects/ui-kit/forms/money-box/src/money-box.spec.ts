@@ -66,6 +66,38 @@ describe('nas-money-box', () => {
     done();
   });
 
+  it('entered, the box holds the text to edit before the next draw, so the text a browser selects on Tab stays selected', async () => {
+    const { fixture, box, done } = await render();
+    // A browser that selects after the box has focus: the selection is of the text to edit, and the draw that follows keeps it.
+    box.focus();
+    expect(box.value).toBe('1234.5');
+    box.select();
+    await settle(fixture);
+    expect([box.value, box.selectionStart, box.selectionEnd]).toEqual(['1234.5', 0, 6]);
+    done();
+  });
+
+  it('a text selected whole before the box has focus is selected whole once it has', async () => {
+    const { fixture, box, done } = await render();
+    box.select();
+    expect([box.selectionStart, box.selectionEnd]).toEqual([0, 8]);
+    box.focus();
+    expect([box.value, box.selectionStart, box.selectionEnd]).toEqual(['1234.5', 0, 6]);
+    await settle(fixture);
+    expect([box.value, box.selectionStart, box.selectionEnd]).toEqual(['1234.5', 0, 6]);
+    done();
+  });
+
+  it('a caret a person placed is not turned into a selection', async () => {
+    const { fixture, box, done } = await render();
+    box.setSelectionRange(3, 3);
+    box.focus();
+    await settle(fixture);
+    expect(box.value).toBe('1234.5');
+    expect(box.selectionStart).toBe(box.selectionEnd);
+    done();
+  });
+
   it("the host's format, where it gives one", async () => {
     const { fixture, host, box, done } = await render();
     host.format.set((value, decimals) => `EUR ${value.toFixed(decimals)}`);
