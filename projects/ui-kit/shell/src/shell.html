@@ -9,9 +9,10 @@
   (click)="skipToContent($event)"
   >{{ words.skip }}</a
 >
-<!-- The frame: the viewport's height, clipped, padded for the safe areas; the sidebar beside the column -->
+<!-- The frame: the viewport's height, padded for the safe areas; the sidebar beside the column.
+     `overflow-clip` and not `hidden`: a hidden box still scrolls when a link brings a heading into view, and the top bar goes with it -->
 <div
-  class="relative flex h-dvh w-full overflow-hidden pt-[env(safe-area-inset-top)] ps-[env(safe-area-inset-left)] pe-[env(safe-area-inset-right)] rtl:ps-[env(safe-area-inset-right)] rtl:pe-[env(safe-area-inset-left)]"
+  class="relative flex h-dvh w-full overflow-clip pt-[env(safe-area-inset-top)] ps-[env(safe-area-inset-left)] pe-[env(safe-area-inset-right)] rtl:ps-[env(safe-area-inset-right)] rtl:pe-[env(safe-area-inset-left)]"
   data-part="shell-frame"
   [nasTestId]="testId()"
 >

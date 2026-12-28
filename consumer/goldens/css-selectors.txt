@@ -310,6 +310,7 @@
 @layer utilities | .order-1
 @layer utilities | .outline-none
 @layer utilities | .overflow-auto
+@layer utilities | .overflow-clip
 @layer utilities | .overflow-hidden
 @layer utilities | .overflow-x-auto
 @layer utilities | .overflow-y-auto
