@@ -3,7 +3,7 @@
 Every change a host can see is listed here, under the version that ships it. Under `0.x`, a removed or changed name is a minor
 release with a **Breaking** line, an addition is a minor release, and a fix is a patch.
 
-## Unreleased
+## 0.9.1 — 2026-12-28
 
 ### Fixed
 
