@@ -166,9 +166,21 @@ export class NasField implements NasFieldFrame, AfterViewChecked {
   protected readonly errorId = `${this.base}-error`;
   protected readonly reasonsId = `${this.base}-reasons`;
 
-  protected readonly look = computed(() => LOOK[this.size()]);
-  /** The classes that put the label beside the control; none while it stands above. */
-  protected readonly beside = computed(() => (this.orientation() === 'horizontal' ? BESIDE[this.size()] : null));
+  /** Each piece's classes, as one string: its size's, and those that put the label beside the control while it stands there. */
+  protected readonly look = computed(() => {
+    const look = LOOK[this.size()];
+    const beside = this.orientation() === 'horizontal' ? BESIDE[this.size()] : null;
+    const rest = beside ? ` ${beside.rest}` : '';
+    return {
+      box: beside ? `${look.box} ${beside.box}` : look.box,
+      label: beside ? `${look.label} ${beside.label}` : look.label,
+      control: beside?.rest ?? '',
+      hint: look.hint + rest,
+      error: look.error + rest,
+      text: look.text + rest,
+      loading: look.loading + rest,
+    };
+  });
   protected readonly status = computed(() => this.control()?.fieldStatus() ?? null);
   /** The id of the element the label names with `for`; null where it names a list, a tree or a group instead. */
   protected readonly controlId = signal<string | null>(null);

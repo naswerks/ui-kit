@@ -4,7 +4,7 @@
   <div class="toast z-(--nas-z-menu)" [class]="stackClass" [nasTestId]="testId()" data-part="toast-stack">
     @for (toast of service.toasts(); track toast.id) {
       <div class="alert shadow-lg transition duration-200 ease-out starting:opacity-0 motion-reduce:transition-none"
-           [class]="[kindClass(toast), enterClass]" [attr.data-kind]="toast.kind" [nasTestId]="toast.testId ?? null" data-part="toast"
+           [class]="kindClass(toast)" [attr.data-kind]="toast.kind" [nasTestId]="toast.testId ?? null" data-part="toast"
            (mouseenter)="hold(toast, $event, 'pointer', true)" (mouseleave)="hold(toast, $event, 'pointer', false)"
            (focusin)="hold(toast, $event, 'focus', true)" (focusout)="onFocusOut(toast, $event)">
         <div class="flex min-w-0 flex-col gap-1">

@@ -51,7 +51,7 @@ export class NasToastHost {
   protected readonly words = injectWords('toast', TOAST_WORDS);
   private readonly position = inject(NAS_UI_KIT).behavior.toastPosition;
   protected readonly stackClass = STACK_CLASS[this.position];
-  protected readonly enterClass = ENTER_CLASS[this.position.startsWith('top') ? 'top' : 'bottom'];
+  private readonly enterClass = ENTER_CLASS[this.position.startsWith('top') ? 'top' : 'bottom'];
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   private readonly floating = inject(NasFloating);
   /** What is on each toast: the pointer, focus, or both. Its time runs again only once neither is. */
@@ -70,8 +70,9 @@ export class NasToastHost {
     });
   }
 
+  /** A toast's color by its kind, and the edge it comes in from. */
   protected kindClass(toast: NasShownToast): string {
-    return KIND_CLASS[toast.kind];
+    return `${KIND_CLASS[toast.kind]} ${this.enterClass}`;
   }
 
   protected idOf(toast: NasShownToast, piece: string): string | null {

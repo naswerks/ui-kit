@@ -322,6 +322,11 @@ describe('nas-field', () => {
     fixture.componentInstance.state.set('loading');
     await settle(fixture);
     expect(piece('beside', 'field').classList.contains('sm:grid'), 'a small field is a grid from the breakpoint up').toBe(true);
+    expect(
+      ['flex', 'flex-col', 'gap-1'].every((name) => piece('beside', 'field').classList.contains(name)),
+      'and keeps its own classes',
+    ).toBe(true);
+    expect(piece('beside', 'field-label').classList.contains('font-medium')).toBe(true);
     expect(second('beside', 'field-loading')).toBe(true);
     done();
   });
