@@ -1,0 +1,9 @@
+<nas-field label="Plan" hint="Change it at any time" [submitted]="submitted()">
+  @for (plan of plans; track plan.id) {
+    <label class="flex items-center gap-2 py-1">
+      <input nasFieldInput type="radio" class="radio radio-primary" [value]="plan.id" [formField]="order.plan" />
+      {{ plan.name }}
+    </label>
+  }
+</nas-field>
+<button type="button" class="btn btn-primary" (click)="submitted.set(true)">Continue</button>

@@ -12,6 +12,8 @@ release with a **Breaking** line, an addition is a minor release, and a fix is a
 ### Added
 
 - **Bullet list:** `bullets` shows a bullet before each item.
+- **Guides:** the Forms, Tables and Recipes guides show fourteen of their code samples as live examples, each with a preview and its
+  code. The examples are in `@naswerks/ui-kit/examples` under `guide-forms`, `guide-tables` and `guide-recipes`.
 
 ### Changed
 

@@ -1,0 +1,8 @@
+<nas-dialog heading="Invite a person" [context]="team()" size="sm" (closed)="settled.emit(answer)">
+  <div class="fieldset">
+    <label class="fieldset-legend" for="invite-name">Name</label>
+    <input #box id="invite-name" type="text" class="input w-full" [value]="name()" (input)="name.set(box.value)" />
+  </div>
+  <button dialog-actions type="button" class="btn btn-primary" (click)="invite()">Invite</button>
+  <button dialog-actions type="button" class="btn btn-outline" (click)="dialog().close()">Cancel</button>
+</nas-dialog>

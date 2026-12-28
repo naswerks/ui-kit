@@ -1,0 +1,9 @@
+<form class="flex max-w-md flex-col gap-2" [formRoot]="booking" (submit)="submitted.set(true)">
+  <nas-field label="Email" [submitted]="submitted()">
+    <input nasFieldInput type="email" class="input w-full" [formField]="booking.email" />
+  </nas-field>
+  <nas-field label="Stay" [submitted]="submitted()">
+    <nas-date-range [formField]="booking.stay" />
+  </nas-field>
+  <button type="submit" class="btn btn-primary self-start" [disabled]="booking().submitting()">Book</button>
+</form>

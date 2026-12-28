@@ -1,0 +1,6 @@
+<nas-field label="Name" hint="As it prints on the invoice">
+  <input nasFieldInput type="text" class="input w-full" [formField]="profile.name" />
+</nas-field>
+<nas-field label="Country">
+  <nas-select [options]="countries" [formField]="profile.country" />
+</nas-field>

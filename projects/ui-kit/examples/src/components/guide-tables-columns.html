@@ -1,0 +1,36 @@
+<fieldset class="m-0 flex flex-wrap gap-4 border-0 p-0 text-sm">
+  <legend class="sr-only">Columns shown</legend>
+  @for (column of columns; track column.key) {
+    <label class="flex items-center gap-2">
+      <input type="checkbox" class="checkbox checkbox-sm" [checked]="shows(column.key)" (change)="toggle(column.key)" />
+      {{ column.label }}
+    </label>
+  }
+</fieldset>
+<table class="table" [nasTable]="list">
+  <thead>
+    <tr>
+      <th>Country</th>
+      @if (shows('capital')) {
+        <th>Capital</th>
+      }
+      @if (shows('continent')) {
+        <th>Continent</th>
+      }
+    </tr>
+  </thead>
+  <tbody>
+    @for (row of list.rows(); track row.id) {
+      <tr>
+        <td>{{ row.name }}</td>
+        @if (shows('capital')) {
+          <td>{{ row.capital }}</td>
+        }
+        @if (shows('continent')) {
+          <td>{{ row.continent }}</td>
+        }
+      </tr>
+    }
+  </tbody>
+  <tbody nasTableState></tbody>
+</table>

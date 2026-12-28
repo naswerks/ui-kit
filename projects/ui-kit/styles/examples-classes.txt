@@ -83,4 +83,5 @@ w-36
 w-40
 w-64
 w-[64rem]
+w-auto
 whitespace-pre-wrap

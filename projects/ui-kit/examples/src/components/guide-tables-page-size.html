@@ -1,0 +1,29 @@
+<table class="table table-fixed w-full" [nasTable]="list">
+  <thead>
+    <tr>
+      <th class="w-1/2">Country</th>
+      <th class="w-1/2">Capital</th>
+    </tr>
+  </thead>
+  <tbody>
+    @for (row of list.rows(); track row.id) {
+      <tr>
+        <td>{{ row.name }}</td>
+        <td>{{ row.capital }}</td>
+      </tr>
+    }
+  </tbody>
+  <tbody nasTableState></tbody>
+</table>
+<div class="flex flex-wrap items-center justify-between gap-2 py-2">
+  <p class="m-0 text-sm" role="status">{{ range() }}</p>
+  <label class="flex items-center gap-2 text-sm">
+    Rows per page
+    <select #size class="select select-sm w-auto" (change)="list.setPageSize(+size.value)">
+      @for (each of sizes; track each) {
+        <option [value]="each" [selected]="each === list.pageSize()">{{ each }}</option>
+      }
+    </select>
+  </label>
+  <nas-pagination [currentPage]="list.page()" [totalPages]="list.pages() ?? 1" (pageChange)="list.setPage($event)" />
+</div>

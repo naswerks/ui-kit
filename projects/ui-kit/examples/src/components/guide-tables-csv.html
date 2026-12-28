@@ -1,0 +1,20 @@
+<button type="button" class="btn btn-sm" [disabled]="list.rows().length === 0" (click)="download()">Export to CSV</button>
+<table class="table" [nasTable]="list">
+  <thead>
+    <tr>
+      <th>Payee</th>
+      <th>Note</th>
+      <th class="text-end">Amount</th>
+    </tr>
+  </thead>
+  <tbody>
+    @for (row of list.rows(); track row.id) {
+      <tr>
+        <td>{{ row.payee }}</td>
+        <td>{{ row.note }}</td>
+        <td class="text-end tabular-nums">{{ row.amount }}</td>
+      </tr>
+    }
+  </tbody>
+  <tbody nasTableState></tbody>
+</table>

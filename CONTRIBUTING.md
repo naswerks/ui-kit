@@ -35,7 +35,8 @@ Node 24 (`.nvmrc`). `npm ci` installs everything; the browser lane needs Playwri
 
 `npm run demo`, then open `http://localhost:4200`. The demo draws the kit's own source and has a page for each component, with every example of
 it and a menu of themes. A saved change shows at once; a class no component used before shows after `npm run classes`. An example is a small
-component in `projects/ui-kit/examples`: a new one is listed in its `examples.ts`, and the component's page names it.
+component in `projects/ui-kit/examples`: a new one is listed in its `examples.ts`, and the page that shows it names it. A guide's examples are
+listed under the guide's own entry (`guide-forms`), and stay small: every row of a table that opens is one more stop for the keyboard.
 
 ## Write a page
 
