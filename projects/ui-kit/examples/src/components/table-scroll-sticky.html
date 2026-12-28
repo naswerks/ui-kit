@@ -1,0 +1,12 @@
+<div class="h-64 rounded-box border border-base-300 bg-base-100" nasTableScroll [nasTableScrollFill]="false" tabindex="0" aria-label="Readings">
+  <table class="table table-fixed w-full" [nasTable]="readings">
+    <thead nasStickyHeader>
+      <tr><th class="w-1/2">Hour</th><th class="w-1/2 text-end">Level</th></tr>
+    </thead>
+    <tbody>
+      @for (row of readings.rows(); track row.id) {
+        <tr><td>{{ row.hour }}</td><td class="text-end tabular-nums">{{ row.level }}</td></tr>
+      }
+    </tbody>
+  </table>
+</div>

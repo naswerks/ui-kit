@@ -1,0 +1,18 @@
+@if (chips().length > 0) {
+  <ul class="flex flex-wrap items-center gap-2" [attr.aria-label]="words.filters" data-part="filter-chips-list">
+    @for (chip of chips(); track chip.key; let at = $index) {
+      <li class="badge badge-outline h-auto min-h-6 gap-1 pe-0.5" data-part="filter-chip" [attr.data-key]="chip.key">
+        <span>{{ chip.words }}</span>
+        <button type="button" class="btn btn-ghost btn-xs btn-circle" data-part="filter-chip-remove" [attr.aria-label]="words.removeFilter(chip.words)"
+                [nasTestId]="removeId(chip.key)" (click)="remove(at)">
+          <nas-glyph name="close" class="h-3 w-3" />
+        </button>
+      </li>
+    }
+    <li>
+      <button type="button" class="btn btn-ghost btn-xs" data-part="filter-chips-clear" [nasTestId]="clearId()" (click)="clear()">
+        {{ words.clearFilters }}
+      </button>
+    </li>
+  </ul>
+}

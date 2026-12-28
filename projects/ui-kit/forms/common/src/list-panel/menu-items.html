@@ -1,0 +1,87 @@
+@for (run of runs(); track $index; let lastRun = $last) {
+  @if (run.name; as name) {
+    <div role="group" [attr.aria-label]="name" data-part="menu-group">
+      <div [class]="headingClass" aria-hidden="true">{{ name }}</div>
+      <ng-container *ngTemplateOutlet="rows; context: { $implicit: run.rows }" />
+    </div>
+  } @else {
+    <ng-container *ngTemplateOutlet="rows; context: { $implicit: run.rows }" />
+  }
+  @if (!lastRun && run.rows.at(-1)?.separator) {
+    <ng-container *ngTemplateOutlet="rule" />
+  }
+}
+
+<!-- The items of one run; the rule after its last is the run's, outside its group -->
+<ng-template #rows let-items>
+  @for (action of items; track action.id; let last = $last) {
+    @if (action.items?.length) {
+      <!-- An item that opens a submenu: the arrow toward the line's end, a press, Enter or a resting pointer opens it -->
+      <button type="button" ngMenuItem #item="ngMenuItem" [value]="action.id" [searchTerm]="action.label" [disabled]="!!action.disabled" [submenu]="sub"
+              [class]="rowClass" [attr.data-action]="action.id" [nasTestId]="itemId(action)" (keydown)="handOff($event, sub, item)">
+        <ng-container *ngTemplateOutlet="inside; context: { $implicit: action }" />
+        <nas-glyph name="next" class="ms-auto h-4 w-4 shrink-0 opacity-70" />
+      </button>
+      <div ngMenu #sub="ngMenu" popover="manual" [nasSubmenuFor]="item" [class]="submenuClass()" [attr.aria-label]="action.label" data-part="menu-submenu"
+           [nasTestId]="subId(action)">
+        <nas-menu-items [items]="action.items ?? []" [testId]="testId()" [row]="row()" [panelClass]="panelClass()" [parentItem]="item"
+                        (ticked)="ticked.emit($event)" />
+      </div>
+    } @else if (action.route) {
+      <!-- A page of the application: a link, so a modified click or a middle click opens it in a tab of its own -->
+      <a ngMenuItem [value]="action.id" [searchTerm]="action.label" [disabled]="!!action.disabled" [routerLink]="action.disabled ? null : pages().get(action.route)"
+         [class]="rowClass" [class.nas-text-error]="action.danger" [attr.data-action]="action.id" [nasTestId]="itemId(action)">
+        <ng-container *ngTemplateOutlet="inside; context: { $implicit: action }" />
+      </a>
+    } @else if (action.href) {
+      <a ngMenuItem [value]="action.id" [searchTerm]="action.label" [disabled]="!!action.disabled" [attr.href]="action.disabled ? null : action.href"
+         [class]="rowClass" [class.nas-text-error]="action.danger" [attr.data-action]="action.id" [nasTestId]="itemId(action)">
+        <ng-container *ngTemplateOutlet="inside; context: { $implicit: action }" />
+      </a>
+    } @else {
+      <button type="button" ngMenuItem [role]="roleOf(action)" [value]="action.id" [searchTerm]="action.label" [disabled]="!!action.disabled"
+              [attr.aria-checked]="action.mark ? !!action.checked : null" [class]="rowClass" [class.nas-text-error]="action.danger"
+              [attr.data-action]="action.id" [nasTestId]="itemId(action)">
+        <ng-container *ngTemplateOutlet="inside; context: { $implicit: action }" />
+      </button>
+    }
+    @if (action.separator && !last) {
+      <ng-container *ngTemplateOutlet="rule" />
+    }
+  }
+</ng-template>
+
+<ng-template #rule>
+  <div role="separator" class="mx-1 my-1 border-t border-base-300" data-part="menu-separator"></div>
+</ng-template>
+
+<!-- An item's inside: the host's row template, or its mark, its icon, its label and its note -->
+<ng-template #inside let-action>
+  @if (row(); as template) {
+    <ng-container *ngTemplateOutlet="template; context: { $implicit: action, selected: !!action.checked }" />
+  } @else {
+    @switch (action.mark) {
+      @case ('checkbox') {
+        <!-- The item is the checkbox; its box only draws the state, so it is inert: never a control inside a control -->
+        <input type="checkbox" class="checkbox checkbox-primary checkbox-sm pointer-events-none" tabindex="-1" aria-hidden="true" inert
+               [checked]="!!action.checked" [disabled]="!!action.disabled" />
+      }
+      @case ('radio') {
+        <span class="flex h-4 w-4 shrink-0 items-center justify-center nas-text-primary" aria-hidden="true" data-part="menu-check">
+          @if (action.checked) {
+            <nas-glyph name="check" class="h-4 w-4" />
+          }
+        </span>
+      }
+    }
+    @if (glyphOf(action); as glyph) {
+      <nas-glyph [name]="glyph" class="h-4 w-4 shrink-0" data-part="menu-icon" />
+    } @else if (iconOf(action); as icon) {
+      <span class="inline-flex h-4 w-4 shrink-0 items-center justify-center" aria-hidden="true" data-part="menu-icon"><ng-container *ngTemplateOutlet="icon" /></span>
+    }
+    <span class="min-w-0 flex-1 truncate">{{ action.label }}</span>
+    @if (action.note; as note) {
+      <span class="max-w-[50%] shrink-0 truncate text-xs text-base-content/70" data-part="option-note">{{ note }}</span>
+    }
+  }
+</ng-template>

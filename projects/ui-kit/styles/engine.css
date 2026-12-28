@@ -1,0 +1,335 @@
+/*
+ * @naswerks/ui-kit — the theme engine's stylesheet, for a host that registers its themes as roles (`provideThemes`). Import it
+ * after the required sheet, then each theme's seed, then the opt-in sheets:
+ *
+ *   @import "tailwindcss";
+ *   @plugin "daisyui";                      (daisyUI's stock themes stay beside the engine's)
+ *   @import "@naswerks/ui-kit/styles/ui-kit.css";
+ *   @import "@naswerks/ui-kit/styles/engine.css";
+ *   @import "./theme-seeds.css";            (the host's own seeds, written by themeSeedCss)
+ *   @import "@naswerks/ui-kit/styles/touch.css";
+ *
+ * A host whose every theme is on the engine turns daisyUI's stock themes off: `@plugin "daisyui" { themes: false; }`.
+ *
+ * Pure CSS: one composition derives daisyUI's twenty colors, the seven inks and the eight data-viz colors of every theme whose
+ * `data-theme` begins `nas-`, from the theme's seed (`--nas-t-*`) and the scheme's anchors. Two attributes say what is drawn:
+ * `data-theme`, which theme, and `data-scheme` (`light`, `dark` or `darker`), absent while the person follows the system, when
+ * Light's anchors apply and Dark's again inside a `prefers-color-scheme: dark` query, so a first paint follows the system before
+ * any script runs.
+ *
+ * It also gives every theme scope an ink per role, a plain daisyUI theme's included (a block a host offers beside its own, or a
+ * region in one): the role mixed toward the body text in OKLab, the role keeping `--nas-ink-share-{role}` of the mix, 25 % by
+ * default. An engine theme's own ink takes its place. And it points Tailwind's `text-{role}` and `decoration-{role}` at the inks,
+ * and gives the data-viz colors their utilities (`bg-dv-1` … `stroke-dv-8`).
+ *
+ * The composition and the anchors are unlayered: an unlayered declaration beats every layered one, daisyUI's included. A theme's
+ * scheme sets `color-scheme` only under an engine theme, so under a plain theme the theme's own scheme holds for native controls
+ * and the scrollbar. The anchors (`--nas-sa-*`) and the composition's steps (`--nas-e-*`) are private; the seeds, the inks, the
+ * share tokens, the data-viz colors and the soft ladder's three tokens are public.
+ */
+
+/* ----- The scheme anchors ----- */
+:root:not([data-scheme]),
+[data-scheme='light'] {
+  --nas-sa-scheme: light;
+  --nas-sa-b1: 0.988;
+  --nas-sa-b2: 0.967;
+  --nas-sa-b3: 0.934;
+  --nas-sa-bc: 0.255;
+  --nas-sa-fill: 0.53;
+  --nas-sa-info: 0.53;
+  --nas-sa-success: 0.72;
+  --nas-sa-warning: 0.8;
+  --nas-sa-error: 0.52;
+  --nas-sa-cmul: 1;
+  --nas-sa-gmul: 1;
+  --nas-sa-ink: 0.47;
+  --nas-sa-n: 0.3;
+  --nas-sa-nc: 0.965;
+  --nas-sa-dl: 1;
+  --nas-sa-on: 1;
+  --nas-sa-dv-lo: 0.36;
+  --nas-sa-dv-hi: 0.62;
+  --nas-sa-dv-c: 0.13;
+  --nas-sa-dv-cmin: 0.09;
+  --nas-sa-soft-b1: 0.905;
+  --nas-sa-soft-b2: 0.89;
+  --nas-sa-soft-b3: 0.905;
+  --nas-sa-soft-bc: 0.24;
+  --nas-sa-soft-ink: 0.44;
+  --nas-sa-soft-dv-lo: 0.34;
+  --nas-sa-soft-dv-hi: 0.58;
+  --nas-sa-soft-hi: 0.985;
+  --nas-sa-soft-lo: 0.79;
+  --nas-sa-soft-edge: 0.58;
+}
+
+[data-scheme='dark'] {
+  --nas-sa-scheme: dark;
+  --nas-sa-b1: 0.292;
+  --nas-sa-b2: 0.262;
+  --nas-sa-b3: 0.232;
+  --nas-sa-bc: 0.935;
+  --nas-sa-fill: 0.72;
+  --nas-sa-info: 0.74;
+  --nas-sa-success: 0.79;
+  --nas-sa-warning: 0.87;
+  --nas-sa-error: 0.64;
+  --nas-sa-cmul: 0.86;
+  --nas-sa-gmul: 1.25;
+  --nas-sa-ink: 0.8;
+  --nas-sa-n: 0.4;
+  --nas-sa-nc: 0.95;
+  --nas-sa-dl: 0.5;
+  --nas-sa-on: 0;
+  --nas-sa-dv-lo: 0.6;
+  --nas-sa-dv-hi: 0.9;
+  --nas-sa-dv-c: 0.13;
+  --nas-sa-dv-cmin: 0.09;
+  --nas-sa-soft-b1: 0.315;
+  --nas-sa-soft-b2: 0.295;
+  --nas-sa-soft-b3: 0.315;
+  --nas-sa-soft-bc: 0.94;
+  --nas-sa-soft-ink: 0.82;
+  --nas-sa-soft-dv-lo: 0.62;
+  --nas-sa-soft-dv-hi: 0.9;
+  --nas-sa-soft-hi: 0.385;
+  --nas-sa-soft-lo: 0.215;
+  --nas-sa-soft-edge: 0.61;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-scheme]) {
+    --nas-sa-scheme: dark;
+    --nas-sa-b1: 0.292;
+    --nas-sa-b2: 0.262;
+    --nas-sa-b3: 0.232;
+    --nas-sa-bc: 0.935;
+    --nas-sa-fill: 0.72;
+    --nas-sa-info: 0.74;
+    --nas-sa-success: 0.79;
+    --nas-sa-warning: 0.87;
+    --nas-sa-error: 0.64;
+    --nas-sa-cmul: 0.86;
+    --nas-sa-gmul: 1.25;
+    --nas-sa-ink: 0.8;
+    --nas-sa-n: 0.4;
+    --nas-sa-nc: 0.95;
+    --nas-sa-dl: 0.5;
+    --nas-sa-on: 0;
+    --nas-sa-dv-lo: 0.6;
+    --nas-sa-dv-hi: 0.9;
+    --nas-sa-dv-c: 0.13;
+    --nas-sa-dv-cmin: 0.09;
+    --nas-sa-soft-b1: 0.315;
+    --nas-sa-soft-b2: 0.295;
+    --nas-sa-soft-b3: 0.315;
+    --nas-sa-soft-bc: 0.94;
+    --nas-sa-soft-ink: 0.82;
+    --nas-sa-soft-dv-lo: 0.62;
+    --nas-sa-soft-dv-hi: 0.9;
+    --nas-sa-soft-hi: 0.385;
+    --nas-sa-soft-lo: 0.215;
+    --nas-sa-soft-edge: 0.61;
+  }
+}
+
+/* Darker has no soft ladder: a soft theme renders Dark there. */
+[data-scheme='darker'] {
+  --nas-sa-scheme: dark;
+  --nas-sa-b1: 0.222;
+  --nas-sa-b2: 0.198;
+  --nas-sa-b3: 0.172;
+  --nas-sa-bc: 0.925;
+  --nas-sa-fill: 0.7;
+  --nas-sa-info: 0.72;
+  --nas-sa-success: 0.8;
+  --nas-sa-warning: 0.84;
+  --nas-sa-error: 0.65;
+  --nas-sa-cmul: 0.8;
+  --nas-sa-gmul: 1.1;
+  --nas-sa-ink: 0.8;
+  --nas-sa-n: 0.33;
+  --nas-sa-nc: 0.94;
+  --nas-sa-dl: 0.5;
+  --nas-sa-on: 0;
+  --nas-sa-dv-lo: 0.56;
+  --nas-sa-dv-hi: 0.88;
+  --nas-sa-dv-c: 0.13;
+  --nas-sa-dv-cmin: 0.09;
+}
+
+/* ----- Every theme scope's ink: the role toward the body text, at the role's share. An engine theme's own ink wins below. ----- */
+:where(:root, [data-theme]) {
+  --ink-primary: color-mix(in oklab, var(--color-primary) var(--nas-ink-share-primary, 25%), var(--color-base-content));
+  --ink-secondary: color-mix(in oklab, var(--color-secondary) var(--nas-ink-share-secondary, 25%), var(--color-base-content));
+  --ink-accent: color-mix(in oklab, var(--color-accent) var(--nas-ink-share-accent, 25%), var(--color-base-content));
+  --ink-info: color-mix(in oklab, var(--color-info) var(--nas-ink-share-info, 25%), var(--color-base-content));
+  --ink-success: color-mix(in oklab, var(--color-success) var(--nas-ink-share-success, 25%), var(--color-base-content));
+  --ink-warning: color-mix(in oklab, var(--color-warning) var(--nas-ink-share-warning, 25%), var(--color-base-content));
+  --ink-error: color-mix(in oklab, var(--color-error) var(--nas-ink-share-error, 25%), var(--color-base-content));
+}
+
+/* ----- The seeds a theme may leave out, at the values that mean none. Set on every engine scope, so a region never takes the seeds of
+   the theme around it; at no specificity, so a theme's own seed wins wherever its block is imported. ----- */
+:where([data-theme^='nas-']) {
+  --nas-t-soft: 0;
+  --nas-t-voice-dl: 0;
+  --nas-t-second-dl: 0;
+  --nas-t-spark-dl: 0;
+  --nas-t-voice-on: 1;
+  --nas-t-second-on: 1;
+  --nas-t-spark-on: 1;
+}
+
+/* ----- The composition: a theme's seed and the scheme's anchors give every color ----- */
+[data-theme^='nas-'] {
+  color-scheme: var(--nas-sa-scheme);
+
+  /* A soft theme takes the soft ladder's surfaces, ink and data-viz band in place of the scheme's (its seed says --nas-t-soft: 1). */
+  --nas-e-soft: var(--nas-t-soft);
+  --nas-e-b1: calc(var(--nas-sa-b1) + (var(--nas-sa-soft-b1, var(--nas-sa-b1)) - var(--nas-sa-b1)) * var(--nas-e-soft));
+  --nas-e-b2: calc(var(--nas-sa-b2) + (var(--nas-sa-soft-b2, var(--nas-sa-b2)) - var(--nas-sa-b2)) * var(--nas-e-soft));
+  --nas-e-b3: calc(var(--nas-sa-b3) + (var(--nas-sa-soft-b3, var(--nas-sa-b3)) - var(--nas-sa-b3)) * var(--nas-e-soft));
+  --nas-e-bc: calc(var(--nas-sa-bc) + (var(--nas-sa-soft-bc, var(--nas-sa-bc)) - var(--nas-sa-bc)) * var(--nas-e-soft));
+  --nas-e-ink: calc(var(--nas-sa-ink) + (var(--nas-sa-soft-ink, var(--nas-sa-ink)) - var(--nas-sa-ink)) * var(--nas-e-soft));
+  --nas-e-dv-lo: calc(var(--nas-sa-dv-lo) + (var(--nas-sa-soft-dv-lo, var(--nas-sa-dv-lo)) - var(--nas-sa-dv-lo)) * var(--nas-e-soft));
+  --nas-e-dv-hi: calc(var(--nas-sa-dv-hi) + (var(--nas-sa-soft-dv-hi, var(--nas-sa-dv-hi)) - var(--nas-sa-dv-hi)) * var(--nas-e-soft));
+
+  /* The ground's chroma in this scheme, and each fill's content side (1 light content, 0 dark). */
+  --nas-e-gc: calc(var(--nas-t-ground-c) * var(--nas-sa-gmul));
+  --nas-e-voice-on: calc(var(--nas-t-voice-on) * var(--nas-sa-on));
+  --nas-e-second-on: calc(var(--nas-t-second-on) * var(--nas-sa-on));
+  --nas-e-spark-on: calc(var(--nas-t-spark-on) * var(--nas-sa-on));
+  --nas-e-info-on: var(--nas-sa-on);
+  --nas-e-success-on: 0;
+  --nas-e-warning-on: 0;
+  --nas-e-error-on: var(--nas-sa-on);
+
+  /* The ground: the surfaces, the body text, the neutral chip. */
+  --color-base-100: oklch(var(--nas-e-b1) var(--nas-e-gc) var(--nas-t-ground-h));
+  --color-base-200: oklch(var(--nas-e-b2) var(--nas-e-gc) var(--nas-t-ground-h));
+  --color-base-300: oklch(var(--nas-e-b3) var(--nas-e-gc) var(--nas-t-ground-h));
+  --color-base-content: oklch(var(--nas-e-bc) min(calc(var(--nas-e-gc) * 1.4), 0.03) var(--nas-t-ground-h));
+  --color-neutral: oklch(var(--nas-sa-n) 0.016 var(--nas-t-ground-h));
+  --color-neutral-content: oklch(var(--nas-sa-nc) 0.01 var(--nas-t-ground-h));
+
+  /* The brand: the voice (primary), the second (secondary), the spark (accent). A fill, its content, its ink. */
+  --color-primary: oklch(
+    min(0.92, calc(var(--nas-sa-fill) + var(--nas-t-voice-dl) * var(--nas-sa-dl))) calc(var(--nas-t-voice-c) * var(--nas-sa-cmul))
+      var(--nas-t-voice-h)
+  );
+  --color-primary-content: oklch(
+    calc(0.215 + 0.77 * var(--nas-e-voice-on)) calc(0.03 - 0.018 * var(--nas-e-voice-on)) var(--nas-t-voice-h)
+  );
+  --ink-primary: oklch(var(--nas-e-ink) min(calc(var(--nas-t-voice-c) * var(--nas-sa-cmul)), 0.16) var(--nas-t-voice-h));
+  --color-secondary: oklch(
+    min(0.92, calc(var(--nas-sa-fill) + var(--nas-t-second-dl) * var(--nas-sa-dl))) calc(var(--nas-t-second-c) * var(--nas-sa-cmul))
+      var(--nas-t-second-h)
+  );
+  --color-secondary-content: oklch(
+    calc(0.215 + 0.77 * var(--nas-e-second-on)) calc(0.03 - 0.018 * var(--nas-e-second-on)) var(--nas-t-second-h)
+  );
+  --ink-secondary: oklch(var(--nas-e-ink) min(calc(var(--nas-t-second-c) * var(--nas-sa-cmul)), 0.16) var(--nas-t-second-h));
+  --color-accent: oklch(
+    min(0.92, calc(var(--nas-sa-fill) + var(--nas-t-spark-dl) * var(--nas-sa-dl))) calc(var(--nas-t-spark-c) * var(--nas-sa-cmul))
+      var(--nas-t-spark-h)
+  );
+  --color-accent-content: oklch(calc(0.215 + 0.77 * var(--nas-e-spark-on)) calc(0.03 - 0.018 * var(--nas-e-spark-on)) var(--nas-t-spark-h));
+  --ink-accent: oklch(var(--nas-e-ink) min(calc(var(--nas-t-spark-c) * var(--nas-sa-cmul)), 0.16) var(--nas-t-spark-h));
+
+  /* The four statuses: state only. Each fill at its own lightness, so the four stay apart under color blindness. */
+  --color-info: oklch(var(--nas-sa-info) calc(var(--nas-t-info-c) * var(--nas-sa-cmul)) var(--nas-t-info-h));
+  --color-info-content: oklch(calc(0.215 + 0.77 * var(--nas-e-info-on)) calc(0.03 - 0.018 * var(--nas-e-info-on)) var(--nas-t-info-h));
+  --ink-info: oklch(var(--nas-e-ink) min(calc(var(--nas-t-info-c) * var(--nas-sa-cmul)), 0.16) var(--nas-t-info-h));
+  --color-success: oklch(var(--nas-sa-success) calc(var(--nas-t-success-c) * var(--nas-sa-cmul)) var(--nas-t-success-h));
+  --color-success-content: oklch(
+    calc(0.215 + 0.77 * var(--nas-e-success-on)) calc(0.03 - 0.018 * var(--nas-e-success-on)) var(--nas-t-success-h)
+  );
+  --ink-success: oklch(var(--nas-e-ink) min(calc(var(--nas-t-success-c) * var(--nas-sa-cmul)), 0.16) var(--nas-t-success-h));
+  --color-warning: oklch(var(--nas-sa-warning) calc(var(--nas-t-warning-c) * var(--nas-sa-cmul)) var(--nas-t-warning-h));
+  --color-warning-content: oklch(
+    calc(0.215 + 0.77 * var(--nas-e-warning-on)) calc(0.03 - 0.018 * var(--nas-e-warning-on)) var(--nas-t-warning-h)
+  );
+  --ink-warning: oklch(var(--nas-e-ink) min(calc(var(--nas-t-warning-c) * var(--nas-sa-cmul)), 0.16) var(--nas-t-warning-h));
+  --color-error: oklch(var(--nas-sa-error) calc(var(--nas-t-error-c) * var(--nas-sa-cmul)) var(--nas-t-error-h));
+  --color-error-content: oklch(calc(0.215 + 0.77 * var(--nas-e-error-on)) calc(0.03 - 0.018 * var(--nas-e-error-on)) var(--nas-t-error-h));
+  --ink-error: oklch(var(--nas-e-ink) min(calc(var(--nas-t-error-c) * var(--nas-sa-cmul)), 0.16) var(--nas-t-error-h));
+
+  /* The data-viz set, marks only: the brand hues, then five Okabe and Ito hues, lit by the scheme's band and the theme's ranks. */
+  --color-dv-1: oklch(
+    calc(var(--nas-e-dv-lo) + (var(--nas-e-dv-hi) - var(--nas-e-dv-lo)) * var(--nas-t-dv1-r) / 4)
+      max(calc(var(--nas-t-voice-c) * var(--nas-sa-cmul)), var(--nas-sa-dv-cmin)) var(--nas-t-voice-h)
+  );
+  --color-dv-2: oklch(
+    calc(var(--nas-e-dv-lo) + (var(--nas-e-dv-hi) - var(--nas-e-dv-lo)) * var(--nas-t-dv2-r) / 4)
+      max(calc(var(--nas-t-voice-c) * var(--nas-sa-cmul)), var(--nas-sa-dv-cmin)) var(--nas-t-second-h)
+  );
+  --color-dv-3: oklch(
+    calc(var(--nas-e-dv-lo) + (var(--nas-e-dv-hi) - var(--nas-e-dv-lo)) * var(--nas-t-dv3-r) / 4)
+      max(calc(var(--nas-t-spark-c) * var(--nas-sa-cmul)), var(--nas-sa-dv-cmin)) var(--nas-t-spark-h)
+  );
+  --color-dv-4: oklch(
+    calc(var(--nas-e-dv-lo) + (var(--nas-e-dv-hi) - var(--nas-e-dv-lo)) * var(--nas-t-dv4-r) / 4)
+      calc(var(--nas-sa-dv-c) * var(--nas-sa-cmul)) var(--nas-t-dv4-h)
+  );
+  --color-dv-5: oklch(
+    calc(var(--nas-e-dv-lo) + (var(--nas-e-dv-hi) - var(--nas-e-dv-lo)) * var(--nas-t-dv5-r) / 4)
+      calc(var(--nas-sa-dv-c) * var(--nas-sa-cmul)) var(--nas-t-dv5-h)
+  );
+  --color-dv-6: oklch(
+    calc(var(--nas-e-dv-lo) + (var(--nas-e-dv-hi) - var(--nas-e-dv-lo)) * var(--nas-t-dv6-r) / 4)
+      calc(var(--nas-sa-dv-c) * var(--nas-sa-cmul)) var(--nas-t-dv6-h)
+  );
+  --color-dv-7: oklch(
+    calc(var(--nas-e-dv-lo) + (var(--nas-e-dv-hi) - var(--nas-e-dv-lo)) * var(--nas-t-dv7-r) / 4)
+      calc(var(--nas-sa-dv-c) * var(--nas-sa-cmul)) var(--nas-t-dv7-h)
+  );
+  --color-dv-8: oklch(
+    calc(var(--nas-e-dv-lo) + (var(--nas-e-dv-hi) - var(--nas-e-dv-lo)) * var(--nas-t-dv8-r) / 4)
+      calc(var(--nas-sa-dv-c) * var(--nas-sa-cmul)) var(--nas-t-dv8-h)
+  );
+
+  /* A soft theme's raised highlight, shadow and kept edge, in Light and Dark. */
+  --nas-soft-hi: oklch(var(--nas-sa-soft-hi) var(--nas-e-gc) var(--nas-t-ground-h));
+  --nas-soft-lo: oklch(var(--nas-sa-soft-lo) var(--nas-e-gc) var(--nas-t-ground-h));
+  --nas-soft-edge: oklch(var(--nas-sa-soft-edge) var(--nas-e-gc) var(--nas-t-ground-h));
+
+  /* Shape, depth and size at daisyUI's own values. daisyUI reads --depth with no fallback: unset, a field's inset shadow and a
+     button's bevel drop out. A sheet that changes the sizes (the touch frame) is imported after this one. */
+  --radius-selector: 1rem;
+  --radius-field: 0.5rem;
+  --radius-box: 1rem;
+  --border: 1px;
+  --depth: 1;
+  --noise: 0;
+  --size-field: 0.25rem;
+  --size-selector: 0.25rem;
+}
+
+/* ----- Tailwind's colored text and decorations read the inks, and the data-viz colors have their utilities. `inline
+   reference`: each utility reads the variable at run time, and no variable of its own is emitted. ----- */
+@theme inline reference {
+  --text-color-primary: var(--ink-primary);
+  --text-color-secondary: var(--ink-secondary);
+  --text-color-accent: var(--ink-accent);
+  --text-color-info: var(--ink-info);
+  --text-color-success: var(--ink-success);
+  --text-color-warning: var(--ink-warning);
+  --text-color-error: var(--ink-error);
+  --text-decoration-color-primary: var(--ink-primary);
+  --text-decoration-color-secondary: var(--ink-secondary);
+  --text-decoration-color-accent: var(--ink-accent);
+  --text-decoration-color-info: var(--ink-info);
+  --text-decoration-color-success: var(--ink-success);
+  --text-decoration-color-warning: var(--ink-warning);
+  --text-decoration-color-error: var(--ink-error);
+  --color-dv-1: var(--color-dv-1);
+  --color-dv-2: var(--color-dv-2);
+  --color-dv-3: var(--color-dv-3);
+  --color-dv-4: var(--color-dv-4);
+  --color-dv-5: var(--color-dv-5);
+  --color-dv-6: var(--color-dv-6);
+  --color-dv-7: var(--color-dv-7);
+  --color-dv-8: var(--color-dv-8);
+}

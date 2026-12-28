@@ -1,0 +1,14 @@
+<nas-shell>
+  <nas-sidebar shell-sidebar />
+  <nas-navbar shell-navbar>
+    <nas-theme-menu navbar-end />
+  </nas-navbar>
+  <nav class="flex gap-4 border-b border-base-300 pb-3" aria-label="Quick links">
+    <a routerLink="/" class="link">Home</a>
+    <a routerLink="/lazy" class="link" data-link="lazy">Lazy</a>
+  </nav>
+  <div class="pt-4">
+    <router-outlet />
+  </div>
+  <nas-footer shell-footer />
+</nas-shell>

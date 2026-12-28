@@ -1,0 +1,56 @@
+<article class="flex flex-col gap-3" data-demo-part="table-permissions" [attr.dir]="rtl ? 'rtl' : null">
+  <header class="flex flex-wrap items-center justify-between gap-2">
+    <h1 class="text-2xl font-bold">Permissions</h1>
+    <input type="search" class="input input-sm w-full max-w-xs" placeholder="Search permissions" aria-label="Search permissions"
+           data-testid="permissions-search" (input)="search($any($event.target).value)" />
+  </header>
+  <div class="rounded-box border border-base-300 bg-base-100" nasTableScroll tabindex="0" aria-label="Permissions by role" data-testid="permissions-scroll">
+    <table class="table table-fixed table-sm w-[93rem]" [nasTable]="list" data-testid="permissions">
+      <thead nasStickyHeader>
+        <tr>
+          <th class="w-56" rowspan="2" scope="col" nasColumnPin>Permission</th>
+          <th class="w-28" rowspan="2" scope="col" nasColumnPin>Code</th>
+          @for (role of roles; track role) {
+            <th class="text-center" colspan="3" scope="colgroup">{{ role }}</th>
+          }
+        </tr>
+        <tr>
+          @for (role of roles; track role) {
+            @for (right of rights; track right) {
+              <th class="w-16 text-center" scope="col">{{ right }}</th>
+            }
+          }
+        </tr>
+      </thead>
+      <tbody>
+        @for (item of grouped.rows(); track item.key) {
+          @if (item.kind === 'group') {
+            <tr class="bg-base-200" [attr.data-testid]="'permissions-' + item.key">
+              <th class="bg-base-200" colspan="2" scope="rowgroup" nasColumnPin>
+                <button type="button" class="inline-flex items-center gap-1 font-semibold" [attr.aria-expanded]="item.open" (click)="grouped.toggle(item.key)">
+                  <nas-glyph name="next" class="h-4 w-4 transition-transform motion-reduce:transition-none rtl:-scale-x-100" [class.rotate-90]="item.open" [class.rtl:-rotate-90]="item.open" />
+                  {{ item.label }} <span class="font-normal text-base-content/70">({{ item.count }})</span>
+                </button>
+              </th>
+              <td colspan="18"></td>
+            </tr>
+          } @else if (item.row; as row) {
+            <tr [attr.data-testid]="'permissions-row-' + row.id">
+              <th class="truncate font-normal" scope="row" nasColumnPin>{{ row.name }}</th>
+              <td class="font-mono text-xs" nasColumnPin>{{ row.code }}</td>
+              @for (role of roles; track role) {
+                @for (right of rights; track right) {
+                  <td class="text-center">
+                    <input type="checkbox" class="checkbox checkbox-xs" [checked]="has(row.id, role, right)" (change)="toggle(row.id, role, right)"
+                           [attr.aria-label]="row.name + ', ' + role + ', ' + right" />
+                  </td>
+                }
+              }
+            </tr>
+          }
+        }
+      </tbody>
+      <tbody nasTableState empty="No permission matches"></tbody>
+    </table>
+  </div>
+</article>

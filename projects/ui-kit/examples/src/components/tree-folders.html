@@ -1,0 +1,4 @@
+<div class="max-w-md">
+  <nas-tree label="Files" testId="files" height="20rem" [nodes]="nodes" [(expanded)]="open" (activated)="opened.set($event.label)" />
+  <p class="mt-2 text-sm" data-testid="files-opened">{{ opened() }}</p>
+</div>

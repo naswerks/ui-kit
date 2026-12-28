@@ -1,0 +1,91 @@
+<!-- Square, as the top bar and the footer are; only the width moves (the fold) -->
+<nav
+  class="nas-float hidden h-full flex-col justify-between overflow-hidden bg-base-100 shadow transition-[width] duration-300 motion-reduce:transition-none md:flex"
+  [class]="showSideBar() ? 'w-(--nas-sidebar-width,15rem)' : 'w-16'"
+  [attr.aria-label]="words.menu"
+  [nasTestId]="testId()"
+>
+  <!-- The top: the mark and the toggle, one bar high (h-16, the top bar's and the footer's height) -->
+  <div class="flex h-16 shrink-0 items-center border-b border-base-content/10" [class]="showSideBar() ? 'justify-between px-3' : 'justify-center gap-1 px-1'">
+    <div class="flex min-w-0 items-center">
+      @if (logo) {
+        <span class="block h-7 w-7 shrink-0" data-part="shell-logo">
+          <ng-container *ngComponentOutlet="iconComponent; inputs: { icon: logo }" />
+        </span>
+      }
+      @if (showSideBar()) {
+        <span class="ms-2 truncate text-sm font-bold">{{ appName }}</span>
+      }
+    </div>
+
+    <!-- The toggle: a square that fills on hover; none for a menu of words alone -->
+    @if (collapsible()) {
+      <button
+        type="button"
+        (click)="toggleSidebar()"
+        class="btn btn-ghost btn-xs btn-square nas-text-primary hover:bg-primary/10"
+        [attr.aria-label]="showSideBar() ? words.collapse : words.expand"
+        [nasTooltip]="showSideBar() ? words.collapse : words.expand"
+        data-part="sidebar-toggle"
+        [nasTestId]="idOf('toggle')"
+      >
+        <nas-glyph name="sidebar" class="h-4 w-4" [class.rotate-180]="!showSideBar()" />
+      </button>
+    }
+  </div>
+
+  <!-- The middle: the menu tree in the sidebar's form; folded, its icon rail, where a section with no page opens the sidebar -->
+  <div class="flex-1 overflow-y-auto">
+    <nas-nav-tree form="sidebar" [collapsed]="!showSideBar()" [testId]="idOf('tree')" (railSectionPressed)="toggleSidebar()" />
+  </div>
+
+  <!-- The foot, open only: the quick Light and Dark switch, under an engine theme -->
+  @if (showSideBar() && schemeSwitch()) {
+    <div class="px-4 py-4">
+      <label class="flex cursor-pointer gap-2" data-part="scheme-switch">
+        <nas-glyph name="sun" class="h-5 w-5" />
+        <input
+          type="checkbox"
+          class="toggle"
+          [attr.aria-label]="words.darkScheme"
+          [checked]="shown() !== 'light'"
+          [nasTestId]="idOf('scheme')"
+          (change)="toggleScheme()"
+        />
+        <nas-glyph name="moon" class="h-5 w-5" />
+      </label>
+    </div>
+  }
+</nav>
+
+<!-- The dock: below md, the flagged pages at the screen's foot, each its icon and label, the current one marked -->
+@if (dock().length > 0) {
+  <nav class="dock nas-float z-(--nas-z-dock) text-base-content md:hidden" data-part="dock" [attr.aria-label]="words.pages" [nasTestId]="idOf('dock')">
+    @for (item of dock(); track item.route) {
+      <a
+        [routerLink]="item.route"
+        routerLinkActive="nas-text-primary font-semibold"
+        [routerLinkActiveOptions]="dockMatch(item)"
+        ariaCurrentWhenActive="page"
+        [attr.data-dock-item]="item.route"
+        [nasTestId]="dockId(item)"
+      >
+        <span class="relative">
+          @if (item.icon) {
+            <span class="block h-6 w-6">
+              <ng-container *ngComponentOutlet="iconComponent; inputs: { icon: item.icon }" />
+            </span>
+          }
+          @if (badgeCount(item) > 0) {
+            @if (badgeTone(item) === 'info') {
+              <span class="badge badge-soft badge-info badge-xs absolute -top-1.5 start-4">{{ badgeCount(item) }}</span>
+            } @else {
+              <span class="badge badge-warning badge-xs absolute -top-1.5 start-4 animate-pulse motion-reduce:animate-none">{{ badgeCount(item) }}</span>
+            }
+          }
+        </span>
+        <span class="dock-label">{{ item.label }}</span>
+      </a>
+    }
+  </nav>
+}

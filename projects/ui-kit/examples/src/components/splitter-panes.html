@@ -1,0 +1,12 @@
+<nas-splitter class="h-64 rounded-box border border-base-300" storageKey="example.invoice-panes" [size]="35" [minStart]="160" [minEnd]="200"
+              label="Resize the list" testId="panes">
+  <ul split-start class="menu w-full">
+    @for (item of items; track item) {
+      <li><a href="#invoice">{{ item }}</a></li>
+    }
+  </ul>
+  <section split-end class="p-4">
+    <h3 class="m-0 text-lg font-semibold">Invoice 1042</h3>
+    <p class="m-0 mt-2 text-sm">Sent to the billing team on the first of the month.</p>
+  </section>
+</nas-splitter>

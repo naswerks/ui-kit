@@ -1,0 +1,20 @@
+<div class="flex flex-col gap-2">
+  <div class="card border border-base-300 bg-base-100">
+    <div class="overflow-x-auto">
+      <table class="table table-fixed w-full" [nasTable]="notes">
+        <thead>
+          <tr>
+            <th class="w-36 md:w-48" nasColumnResize (resized)="width.set($event)">Title</th>
+            <th>Note</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (row of notes.rows(); track row.id) {
+            <tr><td class="truncate font-medium">{{ row.title }}</td><td>{{ row.body }}</td></tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <p class="m-0 text-sm" role="status">{{ width() === null ? '' : 'Title is ' + width() + ' px wide' }}</p>
+</div>

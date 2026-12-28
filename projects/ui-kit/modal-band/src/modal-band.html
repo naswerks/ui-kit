@@ -1,0 +1,25 @@
+<header class="flex min-h-12 items-center gap-3 border-b border-primary/20 bg-primary/10 py-2 pe-3 ps-6 max-md:ps-4" data-part="modal-band">
+  <span class="inline-flex shrink-0 nas-text-primary empty:hidden" data-part="band-icon"><ng-content select="[band-icon]" /></span>
+  <div class="flex min-w-0 flex-1 flex-wrap items-center gap-x-2 gap-y-0.5">
+    <!-- The title at the level the dialog gives it: one element, whichever its tag -->
+    @switch (level()) {
+      @case (1) { <h1 [attr.class]="headingClass" [attr.id]="headingId" [nasTestId]="titleId()" [nasTooltip]="heading()"><ng-container [ngTemplateOutlet]="titleText" /></h1> }
+      @case (2) { <h2 [attr.class]="headingClass" [attr.id]="headingId" [nasTestId]="titleId()" [nasTooltip]="heading()"><ng-container [ngTemplateOutlet]="titleText" /></h2> }
+      @case (4) { <h4 [attr.class]="headingClass" [attr.id]="headingId" [nasTestId]="titleId()" [nasTooltip]="heading()"><ng-container [ngTemplateOutlet]="titleText" /></h4> }
+      @case (5) { <h5 [attr.class]="headingClass" [attr.id]="headingId" [nasTestId]="titleId()" [nasTooltip]="heading()"><ng-container [ngTemplateOutlet]="titleText" /></h5> }
+      @case (6) { <h6 [attr.class]="headingClass" [attr.id]="headingId" [nasTestId]="titleId()" [nasTooltip]="heading()"><ng-container [ngTemplateOutlet]="titleText" /></h6> }
+      @default { <h3 [attr.class]="headingClass" [attr.id]="headingId" [nasTestId]="titleId()" [nasTooltip]="heading()"><ng-container [ngTemplateOutlet]="titleText" /></h3> }
+    }
+    <!-- Its badges (a kind, a version): read with the title by their part -->
+    <span class="inline-flex min-w-0 flex-wrap items-center gap-2 empty:hidden" data-part="band-badges"><ng-content select="[band-badges]" /></span>
+    @if (context(); as text) {
+      <!-- What the dialog acts on (its source, its item): read with the title by its part -->
+      <p class="m-0 min-w-0 truncate text-base-content/70" data-part="band-context" [class.text-sm]="contextKind() === 'text'" [class.font-mono]="contextKind() === 'mono'" [class.text-xs]="contextKind() === 'mono'" [nasTooltip]="text">{{ text }}</p>
+    }
+  </div>
+  <span class="inline-flex shrink-0" [nasTooltip]="dismissDisabled() ? (dismissReason() ?? '') : ''">
+    <button type="button" class="btn btn-ghost btn-sm btn-square" [attr.aria-label]="words.close" [disabled]="dismissDisabled()" [nasTestId]="closeId()" (click)="dismiss.emit()"><nas-glyph name="close" class="h-4 w-4" /></button>
+  </span>
+</header>
+
+<ng-template #titleText>{{ heading() }}</ng-template>

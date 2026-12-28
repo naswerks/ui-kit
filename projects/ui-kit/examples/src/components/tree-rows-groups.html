@@ -1,0 +1,27 @@
+<div class="card border border-base-300 bg-base-100">
+  <div class="overflow-x-auto">
+    <table class="table table-fixed w-full" [nasTable]="tasks">
+      <thead>
+        <tr><th>Task</th></tr>
+      </thead>
+      <tbody>
+        @for (item of grouped.rows(); track item.key) {
+          @if (item.kind === 'group') {
+            <tr class="bg-base-200">
+              <th scope="rowgroup" [style.padding-inline-start.rem]="1 + item.depth * 1.25">
+                <button type="button" class="inline-flex items-center gap-1 font-semibold" [attr.aria-expanded]="item.open" (click)="grouped.toggle(item.key)">
+                  <nas-glyph name="next" class="h-4 w-4 transition-transform motion-reduce:transition-none" [class.rotate-90]="item.open" [class.rtl:-rotate-90]="item.open" />
+                  {{ item.label }} <span class="font-normal text-base-content/70">({{ item.count }})</span>
+                </button>
+              </th>
+            </tr>
+          } @else {
+            <tr>
+              <td [style.padding-inline-start.rem]="1 + item.depth * 1.25">{{ item.row?.title }}</td>
+            </tr>
+          }
+        }
+      </tbody>
+    </table>
+  </div>
+</div>

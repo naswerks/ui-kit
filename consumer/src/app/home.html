@@ -1,0 +1,99 @@
+<div class="flex max-w-3xl flex-col gap-4">
+  <nas-page-header heading="Home" [breadcrumbs]="[{ label: 'Start', route: '/' }, { label: 'Home' }]" />
+  <nas-alert-banner message="Everything renders." kind="info" />
+  <nas-select label="Region" [options]="options" [(value)]="plan" testId="region" />
+  <nas-combobox label="Search" [options]="options" [(value)]="text" />
+  <nas-menu label="Actions" [items]="[{ id: 'one', label: 'One' }]" />
+  <button type="button" class="btn btn-sm" [nasPopover]="card">More</button>
+  <ng-template #card><p class="m-0">A card.</p></ng-template>
+  <nas-config-field [field]="{ name: 'size', label: 'Size', kind: 'integer', value: 5 }" />
+  <nas-editable-title value="A title" />
+  <nas-pagination [currentPage]="2" [totalPages]="4" />
+  <nas-tabs
+    #tabs
+    [tabs]="[
+      { id: 'one', label: 'One' },
+      { id: 'two', label: 'Two', count: 3 },
+    ]"
+    [(active)]="tab"
+  />
+  <div [nasTabPanel]="tabs">{{ tab() }}</div>
+  <nas-detail-list
+    [items]="[
+      { label: 'Kind', value: 'report' },
+      { label: 'Size', value: 1024, kind: 'bytes' },
+    ]"
+  />
+  <nas-value kind="count" [value]="1234" unit="items" />
+  <nas-empty-state heading="Nothing here" />
+  <nas-loading-spinner [loading]="true" />
+  <nas-modal-band heading="A dialog" context="its subject" />
+  <nas-dialog heading="A question"><p class="m-0">Its words.</p></nas-dialog>
+  <nas-side-panel heading="A panel"><p class="m-0">Its words.</p></nas-side-panel>
+  <button type="button" class="btn btn-sm" (click)="ask()">Delete</button>
+  <ol class="h-16 overflow-y-auto" nasFollowBottom nasClickOutside tabindex="0" aria-label="A log">
+    <li>One line</li>
+  </ol>
+  <nas-identity-band part="band" />
+  <nas-record-view heading="A record" />
+  <nas-steps
+    label="Progress"
+    [steps]="[
+      { id: 'one', label: 'One', state: 'done' },
+      { id: 'two', label: 'Two', state: 'current' },
+    ]"
+  />
+  <nas-avatar name="Ada Brook" />
+  <nas-progress label="Loading" [value]="40" />
+  <textarea class="textarea" nasGrow="3" aria-label="A note"></textarea>
+  <nas-splitter class="h-24" storageKey="consumer.panes">
+    <div split-start>Start</div>
+    <div split-end>End</div>
+  </nas-splitter>
+  <nas-file-drop accept=".csv" />
+  <nas-date-range [value]="{ from: '2026-01-01', to: null }" />
+  <nas-calendar label="Day" value="2026-01-15" />
+  <nas-calendar-range label="Days" [value]="{ from: '2026-01-05', to: '2026-01-09' }" />
+  <nas-money-box label="Amount" [value]="12.5" />
+  <nas-bullet-list label="Items" [value]="['One', 'Two']" />
+  <nas-tree
+    label="Places"
+    checkable
+    [nodes]="[{ key: 'a', label: 'A', children: [{ key: 'a1', label: 'A1' }] }]"
+    [expanded]="['a']"
+    [value]="['a1']"
+  />
+  <nas-reorder-list label="Order" [items]="['One', 'Two', 'Three']" />
+  <span [nasTooltip]="'Its meaning'">A word</span>
+  <nas-tooltip-button label="About it" text="One fact." />
+  <nas-copy-button text="copied text" />
+  <nas-filter-chips [source]="people" [labels]="{ team: 'Team' }" />
+  <div class="h-64" nasTableScroll [nasTableScrollFill]="false" tabindex="0" aria-label="People">
+    <table class="table table-fixed w-full" [nasTable]="people" nasInfiniteScroll>
+      <thead nasStickyHeader>
+        <tr>
+          <th class="w-12"><input type="checkbox" class="checkbox" nasRowSelectAll /></th>
+          <th nasColumnSort="name" nasColumnPin nasColumnResize>Name</th>
+          <th>Team <input class="input input-xs" aria-label="Team is" nasColumnFilter="team" /></th>
+        </tr>
+      </thead>
+      <tbody [nasVirtualRows]="people" #shown="nasVirtualRows">
+        @for (row of shown.rows(); track row.id) {
+          <tr [nasTableRow]="row.id">
+            <td><input type="checkbox" class="checkbox" [nasRowSelect]="row.id" [attr.aria-label]="'Pick ' + row.name" /></td>
+            <td nasColumnPin>
+              <a nasTableRowLink href="#">{{ row.name }}</a>
+            </td>
+            <td>
+              {{ row.team }}
+              @if (row.team === 'East') {
+                <nas-cell-error message="No team lead" />
+              }
+            </td>
+          </tr>
+        }
+      </tbody>
+      <tbody nasTableState></tbody>
+    </table>
+  </div>
+</div>

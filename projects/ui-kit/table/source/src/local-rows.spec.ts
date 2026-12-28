@@ -1,0 +1,180 @@
+import { signal } from '@angular/core';
+import { localRows } from './local-rows';
+import { tableSource, type NasTableAnswer, type NasTableRequest, type NasTableSortKey } from './table-source';
+
+interface Person {
+  readonly id: string;
+  readonly name: string;
+  readonly team: string;
+  readonly age?: number | null;
+  readonly joined?: Date | null;
+}
+
+const PEOPLE: readonly Person[] = [
+  { id: 'p1', name: 'Eve', team: 'North', age: 9, joined: new Date(2023, 4, 2) },
+  { id: 'p2', name: 'adam', team: 'South', age: 100, joined: new Date(2021, 0, 15) },
+  { id: 'p3', name: 'Otto', team: 'North', age: 10, joined: new Date(2022, 10, 30) },
+  { id: 'p4', name: 'Élan', team: 'South', age: null, joined: null },
+  { id: 'p5', name: 'Bea', team: 'East' },
+];
+
+/** A request as the source sends one: the first ten rows, no sort, no filter, not aborted, unless the test says otherwise. */
+function request<F = undefined>(over: Partial<NasTableRequest<F, string>> = {}): NasTableRequest<F, string> {
+  return { start: 0, count: 10, sort: [], signal: new AbortController().signal, ...over } as NasTableRequest<F, string>;
+}
+
+/** An answer's rows and total; an answer that refuses is none of this loader's. */
+function page<Row>(answer: NasTableAnswer<Row>): { readonly rows: readonly Row[]; readonly total: number | null } {
+  if ('denied' in answer) throw new Error('the loader refused');
+  return answer;
+}
+
+const names = (answer: NasTableAnswer<Person>) => page(answer).rows.map((row) => row.name);
+const by = (...keys: NasTableSortKey[]) => keys;
+
+/** Lets every answered promise settle. */
+const settle = () => new Promise<void>((done) => setTimeout(done, 0));
+
+describe('local rows', () => {
+  it('with no sort and no filter, answers the page asked for in the order of the array, and the total', async () => {
+    const load = localRows(PEOPLE);
+    expect(page(await load(request({ start: 1, count: 2 })))).toEqual({ rows: [PEOPLE[1], PEOPLE[2]], total: 5 });
+    expect(page(await load(request({ start: 4, count: 2 }))), 'a last page comes short').toEqual({ rows: [PEOPLE[4]], total: 5 });
+    expect(page(await load(request({ start: 10, count: 2 }))), 'past the end').toEqual({ rows: [], total: 5 });
+  });
+
+  it('sorts text in the order of the language, whatever its case and accents, each way', async () => {
+    const load = localRows(PEOPLE);
+    expect(names(await load(request({ sort: by({ key: 'name', dir: 'asc' }) })))).toEqual(['adam', 'Bea', 'Élan', 'Eve', 'Otto']);
+    expect(names(await load(request({ sort: by({ key: 'name', dir: 'desc' }) })))).toEqual(['Otto', 'Eve', 'Élan', 'Bea', 'adam']);
+  });
+
+  it('sorts numbers and dates by value, each way', async () => {
+    const load = localRows(PEOPLE.slice(0, 3));
+    expect(names(await load(request({ sort: by({ key: 'age', dir: 'asc' }) })))).toEqual(['Eve', 'Otto', 'adam']);
+    expect(names(await load(request({ sort: by({ key: 'age', dir: 'desc' }) })))).toEqual(['adam', 'Otto', 'Eve']);
+    expect(names(await load(request({ sort: by({ key: 'joined', dir: 'asc' }) })))).toEqual(['adam', 'Otto', 'Eve']);
+    expect(names(await load(request({ sort: by({ key: 'joined', dir: 'desc' }) })))).toEqual(['Eve', 'Otto', 'adam']);
+  });
+
+  it('sorts by two columns: the first decides, the second breaks its ties', async () => {
+    const load = localRows(PEOPLE);
+    const sort = by({ key: 'team', dir: 'asc' }, { key: 'name', dir: 'desc' });
+    expect(page(await load(request({ sort }))).rows.map((row) => [row.team, row.name])).toEqual([
+      ['East', 'Bea'],
+      ['North', 'Otto'],
+      ['North', 'Eve'],
+      ['South', 'Élan'],
+      ['South', 'adam'],
+    ]);
+  });
+
+  it('rows with no value in the sorted column come last, each way, in the order they had', async () => {
+    const load = localRows(PEOPLE);
+    expect(names(await load(request({ sort: by({ key: 'age', dir: 'asc' }) })))).toEqual(['Eve', 'Otto', 'adam', 'Élan', 'Bea']);
+    expect(names(await load(request({ sort: by({ key: 'age', dir: 'desc' }) })))).toEqual(['adam', 'Otto', 'Eve', 'Élan', 'Bea']);
+    expect(names(await load(request({ sort: by({ key: 'joined', dir: 'desc' }) }))).slice(3)).toEqual(['Élan', 'Bea']);
+  });
+
+  it('a sort key no row has leaves the order of the array, and the array itself is never reordered', async () => {
+    const rows = [...PEOPLE];
+    const load = localRows(rows);
+    expect(names(await load(request({ sort: by({ key: 'missing', dir: 'desc' }) })))).toEqual(PEOPLE.map((row) => row.name));
+    await load(request({ sort: by({ key: 'name', dir: 'asc' }) }));
+    expect(rows).toEqual(PEOPLE);
+  });
+
+  it('keeps the rows the filter function keeps, and the total counts them alone', async () => {
+    const asked: string[] = [];
+    const load = localRows<Person, string>(PEOPLE, {
+      filter: (row, text) => {
+        asked.push(text);
+        return row.team === text;
+      },
+    });
+    const answer = page(await load(request<string>({ filter: 'North', count: 1, sort: by({ key: 'name', dir: 'asc' }) })));
+    expect([answer.rows.map((row) => row.name), answer.total]).toEqual([['Eve'], 2]);
+    expect(new Set(asked), 'each row asked with the filter of the request').toEqual(new Set(['North']));
+  });
+
+  it('a request with no filter keeps every row and never calls the filter function', async () => {
+    const filter = vi.fn(() => false);
+    const load = localRows<Person, string | null>(PEOPLE, { filter });
+    expect(page(await load(request<string | null>())).total).toBe(5);
+    expect(page(await load(request<string | null>({ filter: null }))).total).toBe(5);
+    expect(filter).not.toHaveBeenCalled();
+    expect(page(await load(request<string | null>({ filter: '' }))).total, 'an empty text is a filter').toBe(0);
+  });
+
+  it('reads the rows again on each request: an array a function returns, or a signal', async () => {
+    let held: readonly Person[] = PEOPLE.slice(0, 2);
+    const fromFunction = localRows(() => held);
+    expect(page(await fromFunction(request())).total).toBe(2);
+    held = PEOPLE;
+    expect(page(await fromFunction(request())).total).toBe(5);
+
+    const rows = signal<readonly Person[]>(PEOPLE.slice(0, 1));
+    const fromSignal = localRows(rows);
+    expect(names(await fromSignal(request()))).toEqual(['Eve']);
+    rows.set(PEOPLE.slice(1, 3));
+    expect(names(await fromSignal(request()))).toEqual(['adam', 'Otto']);
+  });
+
+  it('a request that was aborted is refused with the reason of its signal', async () => {
+    const load = localRows(PEOPLE);
+    const controller = new AbortController();
+    controller.abort();
+    await expect(load(request({ signal: controller.signal }))).rejects.toBe(controller.signal.reason);
+  });
+
+  it("a request for a row's children answers none: the rows are one list", async () => {
+    const load = localRows(PEOPLE);
+    expect(page(await load(request({ parentKey: 'p1' })))).toEqual({ rows: [], total: 0 });
+  });
+
+  it('feeds a table source: its first page, a sort, a filter and a page, each landed when its call settles', async () => {
+    const source = tableSource<Person, string, string>({
+      key: (row) => row.id,
+      pageSize: 2,
+      sort: [{ key: 'name', dir: 'asc' }],
+      load: localRows(PEOPLE, { filter: (row, team: string) => row.team === team }),
+    });
+    source.attach();
+    await settle();
+    expect([source.state(), source.rows().map((row) => row.name), source.total(), source.pages()]).toEqual([
+      'ready',
+      ['adam', 'Bea'],
+      5,
+      3,
+    ]);
+    await source.setPage(3);
+    expect([source.page(), source.rows().map((row) => row.name)]).toEqual([3, ['Otto']]);
+    await source.setSort('age', { dir: 'desc' });
+    expect([source.page(), source.rows().map((row) => row.name)], 'a new sort starts at the first page').toEqual([1, ['adam', 'Otto']]);
+    await source.setFilter('South');
+    expect([source.rows().map((row) => row.name), source.total(), source.pages()]).toEqual([['adam', 'Élan'], 2, 1]);
+  });
+
+  it('rows that change show after a refresh of the source', async () => {
+    const rows = signal<readonly Person[]>(PEOPLE.slice(0, 2));
+    const source = tableSource<Person>({ key: (row) => row.id, load: localRows(rows) });
+    source.attach();
+    await settle();
+    expect(source.rows().map((row) => row.name)).toEqual(['Eve', 'adam']);
+    rows.update((held) => [...held, PEOPLE[4]!]);
+    expect(source.rows().length, 'nothing is read until the source is asked').toBe(2);
+    await source.refresh();
+    expect([source.rows().map((row) => row.name), source.total()]).toEqual([['Eve', 'adam', 'Bea'], 3]);
+  });
+
+  it('a list emptied by its filter is the empty state of the source', async () => {
+    const source = tableSource<Person, string, string>({
+      key: (row) => row.id,
+      load: localRows(PEOPLE, { filter: (row, team: string) => row.team === team }),
+    });
+    source.attach();
+    await settle();
+    await source.setFilter('West');
+    expect([source.state(), source.total()]).toEqual(['empty', 0]);
+  });
+});

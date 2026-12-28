@@ -1,0 +1,19 @@
+<dialog class="modal" #dialog [nasTestId]="testId()" [nasLabelledBy]="band.headingId" [attr.aria-busy]="busy() || null"
+        (cancel)="onCancel($event)" (close)="onClosed()">
+  <div class="modal-box overflow-hidden p-0" [class]="boxClass()" data-part="dialog-box">
+    <nas-modal-band #band [heading]="heading()" [context]="context()" [contextKind]="contextKind()" [level]="level()" [testId]="testId()"
+                    [dismissDisabled]="busy()" [dismissReason]="heldBecause()" (dismiss)="onDismiss()">
+      <ng-container ngProjectAs="[band-icon]"><ng-content select="[dialog-icon]" /></ng-container>
+      <ng-container ngProjectAs="[band-badges]"><ng-content select="[dialog-badges]" /></ng-container>
+    </nas-modal-band>
+    <div class="max-h-[70dvh] overflow-y-auto px-6 py-4 max-md:px-4" data-part="dialog-body">
+      <ng-content />
+    </div>
+    <div class="modal-action mt-0 px-6 pb-4 empty:hidden max-md:px-4" data-part="dialog-actions"><ng-content select="[dialog-actions]" /></div>
+  </div>
+  <!-- The backdrop is the pointer's way out; the keyboard has the close mark and Escape, so it is no Tab stop and no second Close -->
+  <form method="dialog" class="modal-backdrop" data-part="dialog-backdrop">
+    <button type="submit" tabindex="-1" aria-hidden="true" [disabled]="busy()" (click)="onBackdrop($event)">{{ words.close }}</button>
+  </form>
+  <nas-live-region />
+</dialog>

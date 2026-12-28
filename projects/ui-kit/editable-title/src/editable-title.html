@@ -1,0 +1,31 @@
+@if (!canEdit()) {
+  <!-- The page may not rename it: the name is plain text -->
+  <span class="min-w-0 truncate" data-part="title-text" [nasTooltip]="value()">{{ value() }}</span>
+} @else if (editing()) {
+  <span class="flex min-w-0 max-w-full flex-col gap-1">
+    <span class="flex min-w-0 max-w-full items-center gap-1">
+      <!-- In place, at the title's size: Enter saves, Escape cancels, clicking away saves -->
+      <input #field type="text" maxlength="200" class="input input-ghost h-auto min-h-0 min-w-32 max-w-full px-1 [field-sizing:content] [font:inherit]"
+             data-part="title-field" [nasTestId]="fieldId()" [attr.aria-label]="label()" [attr.aria-busy]="busy() || null" [readonly]="busy()"
+             [value]="draft()" (input)="onInput($any($event.target).value)" (keydown)="onKeydown($event)" (blur)="onBlur($event)" />
+      @if (busy()) { <span class="loading loading-spinner loading-xs shrink-0" aria-hidden="true"></span> }
+      @if (touch()) {
+        <!-- A touch screen has no Escape: one small cancel. Its press keeps the field's focus, so leaving does not save first. -->
+        <button #cancelButton type="button" class="btn btn-ghost btn-xs btn-square shrink-0" [attr.aria-label]="words.cancel" data-part="title-cancel"
+                [nasTestId]="cancelId()" (pointerdown)="$event.preventDefault()" (click)="cancel()">
+          <nas-glyph name="cross" class="h-4 w-4" />
+        </button>
+      }
+    </span>
+    @if (shownRefusal(); as refusal) {
+      <p class="m-0 text-xs font-normal nas-text-error" role="alert" data-part="title-refusal">{{ words.refused }} <code>{{ refusal }}</code></p>
+    }
+  </span>
+} @else {
+  <!-- At rest the name is the control: it looks like the title, the pencil at its end on hover and focus, always on a touch screen -->
+  <button #name type="button" class="group inline-flex min-w-0 max-w-full items-center gap-1 rounded-box px-1 text-start hover:bg-base-content/5"
+          data-part="title-button" [nasTestId]="testId()" [attr.aria-label]="words.rename(value())" [nasTooltip]="value()" (click)="start()">
+    <span class="min-w-0 truncate">{{ value() }}</span>
+    <nas-glyph name="pencil" class="h-4 w-4 opacity-0 transition-opacity motion-reduce:transition-none group-hover:opacity-100 group-focus-visible:opacity-100 pointer-coarse:opacity-100" />
+  </button>
+}

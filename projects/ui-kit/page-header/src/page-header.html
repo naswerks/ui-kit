@@ -1,0 +1,97 @@
+<!-- The compact header's one wrapping row (sm on a phone) is its classes: a column on every other header -->
+<div class="flex" [class.flex-col]="!compact()" [class.gap-1.5]="!compact()" [class.flex-row]="compact()" [class.flex-wrap]="compact()"
+     [class.items-center]="compact()" [class.gap-x-2]="compact()" [class.gap-y-1]="compact()">
+  @if (wide()) {
+  @if (crumbs().length > 0 && !inlineTrail() && !(back() && parent())) {
+    <!-- The trail is secondary: small, muted and tight, so the title and the actions lead -->
+    <nav class="breadcrumbs text-xs text-base-content/70 py-0 min-h-0" [attr.aria-label]="words.breadcrumbs" data-part="header-trail">
+      <ul>
+        @for (crumb of crumbs(); track crumb.label) {
+          @if (crumb.link) {
+            <li><a [routerLink]="crumb.link" class="hover:nas-text-primary hover:underline">{{ crumb.label }}</a></li>
+          } @else {
+            <li class="font-medium text-base-content" [attr.aria-current]="$last ? 'page' : null">{{ crumb.label }}</li>
+          }
+        }
+      </ul>
+    </nav>
+  }
+  } @else if (parent(); as up) {
+    @if (compact()) {
+      <!-- The compact header's way back: the chevron alone, leading the name's line; where it goes on its tooltip -->
+      <a [routerLink]="up.link" class="btn btn-ghost btn-sm btn-square shrink-0 text-lg" [attr.aria-label]="up.label" [nasTooltip]="up.label" data-part="header-back" [nasTestId]="backId()"><nas-glyph name="back" class="h-4 w-4" /></a>
+    } @else {
+      <!-- On a phone the trail is one link back, "‹ Parent" -->
+      <a [routerLink]="up.link" class="flex min-h-6 w-fit items-center gap-1 text-sm text-base-content/70 hover:nas-text-primary" data-part="header-back" [nasTestId]="backId()"><nas-glyph name="back" class="h-4 w-4" />{{ up.label }}</a>
+    }
+  }
+  <div [attr.class]="compact() ? 'contents' : 'flex flex-col md:flex-row justify-between items-start md:items-center gap-3'">
+    <div [attr.class]="titleRowClass()">
+      @if (inlineTrail() && wide() && trail().length > 0) {
+        <!-- One title, never two: the parent crumbs lead it on its own line, muted, at its size -->
+        <nav class="contents" [attr.aria-label]="words.breadcrumbs" data-part="header-trail">
+          @for (crumb of trail(); track crumb.label) {
+            <a [routerLink]="crumb.link" class="font-medium text-base-content/70 hover:nas-text-primary hover:underline hover:opacity-100"
+               [class.text-lg]="size() === 'md'" [class.text-2xl]="size() === 'lg'" [class.text-sm]="size() === 'sm'">{{ crumb.label }}</a>
+            <span class="opacity-40" [class.text-lg]="size() === 'md'" [class.text-2xl]="size() === 'lg'" [class.text-sm]="size() === 'sm'" aria-hidden="true">/</span>
+          }
+        </nav>
+      }
+      <!-- The title at the level the page gives it, one element whichever its tag; on a phone it wraps to two lines, then
+           truncates, its whole name on its tooltip; renamable, it holds its own rename control -->
+      @switch (level()) {
+        @case (2) { <h2 [attr.class]="titleClass()" [nasTooltip]="titleHint()" [nasTestId]="titleId()"><ng-container [ngTemplateOutlet]="titleContent" /></h2> }
+        @case (3) { <h3 [attr.class]="titleClass()" [nasTooltip]="titleHint()" [nasTestId]="titleId()"><ng-container [ngTemplateOutlet]="titleContent" /></h3> }
+        @case (4) { <h4 [attr.class]="titleClass()" [nasTooltip]="titleHint()" [nasTestId]="titleId()"><ng-container [ngTemplateOutlet]="titleContent" /></h4> }
+        @case (5) { <h5 [attr.class]="titleClass()" [nasTooltip]="titleHint()" [nasTestId]="titleId()"><ng-container [ngTemplateOutlet]="titleContent" /></h5> }
+        @case (6) { <h6 [attr.class]="titleClass()" [nasTooltip]="titleHint()" [nasTestId]="titleId()"><ng-container [ngTemplateOutlet]="titleContent" /></h6> }
+        @default { <h1 [attr.class]="titleClass()" [nasTooltip]="titleHint()" [nasTestId]="titleId()"><ng-container [ngTemplateOutlet]="titleContent" /></h1> }
+      }
+      <!-- The title's badges (a kind, a state): read with the title by their part -->
+      <span class="inline-flex min-w-0 flex-wrap items-center gap-2 empty:hidden" data-part="header-badges"><ng-content select="[page-badges]" /></span>
+      <!-- The fold on a phone: the page's outline actions behind one More menu at the end of the title row. From md the same
+           actions sit inline after the act (below). On the compact header it ends the first line, after the actions. -->
+      @if (!wide() && !compact()) {
+        <ng-container [ngTemplateOutlet]="foldMenu" />
+      }
+    </div>
+    <div class="flex gap-2" [class.flex-wrap]="!wide() || !xl()" [class.items-center]="!wide()" [class.order-1]="compact()" [class.ms-auto]="compact()" [class.shrink-0]="compact()">
+      @if (back() && wide()) {
+        @if (parent(); as up) {
+          <!-- A sub-page's way back, from md: the parent by name, an outline button ahead of the page's acts -->
+          <a [routerLink]="up.link" class="btn btn-sm btn-outline btn-primary nas-btn-ink" data-part="header-back-button" [nasTestId]="backId()" [nasTooltip]="words.backTo(up.label)"><nas-glyph name="back" class="h-4 w-4" /> {{ up.label }}</a>
+        }
+      }
+      <ng-content select="[page-actions]" />
+      <!-- The compact header's More follows its actions in the DOM as on screen, so focus moves as the eye does -->
+      @if (compact()) {
+        <ng-container [ngTemplateOutlet]="foldMenu" />
+      }
+      <!-- The page's outline actions (its #more): from md inline, right after the act, exactly as the page wrote them -->
+      @if (wide()) {
+        @if (more(); as actions) {
+          <ng-container [ngTemplateOutlet]="actions" />
+        }
+      }
+    </div>
+  </div>
+  <ng-content select="[page-subheader]" />
+</div>
+
+<!-- The title's words, or its rename control -->
+<ng-template #titleContent>@if (renamable()) {<nas-editable-title [value]="heading()" [size]="size()" [busy]="renameBusy()" [refusal]="renameRefusal()" [label]="renameLabel()" [testId]="testId()" (save)="rename.emit($event)" />} @else {<ng-container>{{ heading() }}</ng-container>}</ng-template>
+
+<!-- The fold: one template, drawn at the end of the title row on a phone, or after the actions on the compact header -->
+<ng-template #foldMenu>
+  @if (more(); as actions) {
+    <details class="relative" [class.ms-auto]="!compact()" nasAutoClose [nasAutoCloseFocus]="true" #fold="nasAutoClose" data-part="header-fold">
+      <summary class="btn btn-ghost btn-sm btn-square" [attr.aria-label]="words.more" data-part="header-fold-trigger" [nasTestId]="moreId()">
+        <nas-glyph name="more" class="h-4 w-4" />
+      </summary>
+      <!-- eslint-disable-next-line @angular-eslint/template/click-events-have-key-events, @angular-eslint/template/interactive-supports-focus -- a press on an action inside closes the fold; each action is a control with its own keys -->
+      <div class="nas-float absolute end-0 z-(--nas-z-menu) mt-1 flex w-max min-w-48 max-w-[calc(100vw-1rem)] flex-col items-stretch gap-1 rounded-box border border-base-300 bg-base-100 p-1 shadow-xl" data-part="header-fold-panel" [class]="floating" (click)="onFoldClick($event, fold)">
+        <ng-container [ngTemplateOutlet]="actions" />
+      </div>
+    </details>
+  }
+</ng-template>

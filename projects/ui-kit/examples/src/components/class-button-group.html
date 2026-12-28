@@ -1,0 +1,7 @@
+<div role="group" aria-label="Range" class="join">
+  @for (each of ranges; track each) {
+    <button type="button" class="btn btn-sm join-item" [class.btn-primary]="range() === each" [attr.aria-pressed]="range() === each" (click)="range.set(each)">
+      {{ each }}
+    </button>
+  }
+</div>

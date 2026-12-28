@@ -1,0 +1,8 @@
+<div class="flex max-w-sm flex-col gap-2" data-demo-part="follow-lab">
+  <ol class="h-32 overflow-y-auto rounded-box border border-base-300 p-2 font-mono text-xs" nasFollowBottom data-demo-follow>
+    @for (row of rows(); track $index) {
+      <li demoLateRow [label]="row"></li>
+    }
+  </ol>
+  <button type="button" class="btn btn-primary btn-xs" data-demo-add (click)="add()">Add a row</button>
+</div>

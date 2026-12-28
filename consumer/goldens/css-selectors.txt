@@ -1,0 +1,1069 @@
+:root:not([data-scheme])
+:where(:root)
+:where(:root,[data-theme])
+:where([data-theme^=nas-])
+@layer base | *
+@layer base | :-moz-focusring:where(:not(iframe))
+@layer base | :-moz-ui-invalid
+@layer base | ::-webkit-calendar-picker-indicator
+@layer base | ::-webkit-date-and-time-value
+@layer base | ::-webkit-datetime-edit
+@layer base | ::-webkit-datetime-edit-day-field
+@layer base | ::-webkit-datetime-edit-fields-wrapper
+@layer base | ::-webkit-datetime-edit-hour-field
+@layer base | ::-webkit-datetime-edit-meridiem-field
+@layer base | ::-webkit-datetime-edit-millisecond-field
+@layer base | ::-webkit-datetime-edit-minute-field
+@layer base | ::-webkit-datetime-edit-month-field
+@layer base | ::-webkit-datetime-edit-second-field
+@layer base | ::-webkit-datetime-edit-year-field
+@layer base | ::-webkit-inner-spin-button
+@layer base | ::-webkit-outer-spin-button
+@layer base | ::-webkit-search-decoration
+@layer base | ::backdrop
+@layer base | ::file-selector-button
+@layer base | ::placeholder
+@layer base | :after
+@layer base | :before
+@layer base | :host
+@layer base | :root
+@layer base | :root:has(input.theme-controller[value=cupcake]:checked)
+@layer base | :root:has(input.theme-controller[value=dark]:checked)
+@layer base | :root:has(input.theme-controller[value=light]:checked)
+@layer base | :root:has(input.theme-controller[value=stress]:checked)
+@layer base | :root:not(span)
+@layer base | :where(:root)
+@layer base | :where(:root,[data-theme])
+@layer base | :where(select:is([multiple],[size])) optgroup
+@layer base | :where(select:is([multiple],[size])) optgroup option
+@layer base | @media (prefers-reduced-motion:no-preference) | :root
+@layer base | @supports (color: color-mix(in lab,red,red)) | :root
+@layer base | @supports (not (-webkit-appearance: -apple-pay-button)) or (contain-intrinsic-size: 1px) | ::placeholder
+@layer base | @supports (not (-webkit-appearance: -apple-pay-button)) or (contain-intrinsic-size: 1px) | @supports (color: color-mix(in lab,red,red)) | ::placeholder
+@layer base | [data-theme=cupcake]
+@layer base | [data-theme=dark]
+@layer base | [data-theme=light]
+@layer base | [data-theme=stress]
+@layer base | [data-theme]
+@layer base | [hidden]:where(:not([hidden=until-found]))
+@layer base | a
+@layer base | abbr:where([title])
+@layer base | audio
+@layer base | b
+@layer base | button
+@layer base | canvas
+@layer base | code
+@layer base | embed
+@layer base | h1
+@layer base | h2
+@layer base | h3
+@layer base | h4
+@layer base | h5
+@layer base | h6
+@layer base | hr
+@layer base | html
+@layer base | iframe
+@layer base | img
+@layer base | input
+@layer base | input:where([type=button],[type=reset],[type=submit])
+@layer base | kbd
+@layer base | menu
+@layer base | object
+@layer base | ol
+@layer base | optgroup
+@layer base | pre
+@layer base | progress
+@layer base | samp
+@layer base | select
+@layer base | small
+@layer base | strong
+@layer base | sub
+@layer base | summary
+@layer base | sup
+@layer base | svg
+@layer base | table
+@layer base | textarea
+@layer base | ul
+@layer base | video
+@layer properties | @supports ((-webkit-hyphens: none) and (not (margin-trim: block))) or ((-moz-orient: inline) and (not (color:rgb(from red r g b)))) | *
+@layer properties | @supports ((-webkit-hyphens: none) and (not (margin-trim: block))) or ((-moz-orient: inline) and (not (color:rgb(from red r g b)))) | ::backdrop
+@layer properties | @supports ((-webkit-hyphens: none) and (not (margin-trim: block))) or ((-moz-orient: inline) and (not (color:rgb(from red r g b)))) | :after
+@layer properties | @supports ((-webkit-hyphens: none) and (not (margin-trim: block))) or ((-moz-orient: inline) and (not (color:rgb(from red r g b)))) | :before
+@layer theme | :host
+@layer theme | :root
+@layer utilities | .-end-1
+@layer utilities | .-ms-2
+@layer utilities | .-rotate-90
+@layer utilities | .-top-1
+@layer utilities | .-top-1\.5
+@layer utilities | .-translate-y-\[200\%\]
+@layer utilities | .\!border-0
+@layer utilities | .\!p-0
+@layer utilities | .\@container
+@layer utilities | .\[field-sizing\:content\]
+@layer utilities | .\[font\:inherit\]
+@layer utilities | .\[scrollbar-width\:none\]
+@layer utilities | .\[text-transform\:inherit\]
+@layer utilities | .absolute
+@layer utilities | .alert
+@layer utilities | .align-middle
+@layer utilities | .animate-pulse
+@layer utilities | .aria-disabled\:cursor-not-allowed[aria-disabled=true]
+@layer utilities | .aria-disabled\:opacity-50[aria-disabled=true]
+@layer utilities | .backdrop\:bg-base-content\/40::backdrop
+@layer utilities | .basis-32
+@layer utilities | .bg-\[var\(--nas-pin-ground\,var\(--color-base-100\)\)\]
+@layer utilities | .bg-accent
+@layer utilities | .bg-base-100
+@layer utilities | .bg-base-300
+@layer utilities | .bg-info
+@layer utilities | .bg-neutral
+@layer utilities | .bg-primary
+@layer utilities | .bg-primary\/10
+@layer utilities | .bg-primary\/5
+@layer utilities | .bg-secondary
+@layer utilities | .bg-transparent
+@layer utilities | .bg-warning
+@layer utilities | .block
+@layer utilities | .border
+@layer utilities | .border-0
+@layer utilities | .border-2
+@layer utilities | .border-accent\/70
+@layer utilities | .border-b
+@layer utilities | .border-base-300
+@layer utilities | .border-base-content\/10
+@layer utilities | .border-dashed
+@layer utilities | .border-info\/70
+@layer utilities | .border-primary
+@layer utilities | .border-primary\/20
+@layer utilities | .border-primary\/70
+@layer utilities | .border-s-2
+@layer utilities | .border-secondary\/70
+@layer utilities | .border-t
+@layer utilities | .bottom-0
+@layer utilities | .break-words
+@layer utilities | .col-span-2
+@layer utilities | .content-start
+@layer utilities | .contents
+@layer utilities | .cursor-col-resize
+@layer utilities | .cursor-default
+@layer utilities | .cursor-grab
+@layer utilities | .cursor-pointer
+@layer utilities | .cursor-row-resize
+@layer utilities | .data-highlighted\:bg-primary\/10[data-highlighted]
+@layer utilities | .duration-150
+@layer utilities | .duration-200
+@layer utilities | .duration-300
+@layer utilities | .ease-out
+@layer utilities | .empty\:hidden:empty
+@layer utilities | .end-0
+@layer utilities | .filter
+@layer utilities | .fixed
+@layer utilities | .flex
+@layer utilities | .flex-1
+@layer utilities | .flex-col
+@layer utilities | .flex-nowrap
+@layer utilities | .flex-row
+@layer utilities | .flex-wrap
+@layer utilities | .focus-visible\:-outline-offset-2:focus-visible
+@layer utilities | .focus-visible\:bg-primary\/50:focus-visible
+@layer utilities | .focus-visible\:outline-2:focus-visible
+@layer utilities | .focus-visible\:outline-none:focus-visible
+@layer utilities | .focus-visible\:outline-primary:focus-visible
+@layer utilities | .focus\:bg-primary\/10:focus
+@layer utilities | .focus\:outline-none:focus
+@layer utilities | .focus\:translate-y-0:focus
+@layer utilities | .font-bold
+@layer utilities | .font-medium
+@layer utilities | .font-mono
+@layer utilities | .font-normal
+@layer utilities | .font-semibold
+@layer utilities | .gap-0\.5
+@layer utilities | .gap-1
+@layer utilities | .gap-1\.5
+@layer utilities | .gap-2
+@layer utilities | .gap-3
+@layer utilities | .gap-4
+@layer utilities | .gap-x-2
+@layer utilities | .gap-x-4
+@layer utilities | .gap-x-6
+@layer utilities | .gap-y-0\.5
+@layer utilities | .gap-y-1
+@layer utilities | .grid
+@layer utilities | .grid-cols-7
+@layer utilities | .grid-cols-\[max-content_1fr\]
+@layer utilities | .grid-cols-\[repeat\(auto-fill\,minmax\(min\(100\%\,18rem\)\,1fr\)\)\]
+@layer utilities | .grid-cols-subgrid
+@layer utilities | .grow
+@layer utilities | .h-0\.5
+@layer utilities | .h-10
+@layer utilities | .h-16
+@layer utilities | .h-24
+@layer utilities | .h-2\.5
+@layer utilities | .h-3
+@layer utilities | .h-3\.5
+@layer utilities | .h-4
+@layer utilities | .h-5
+@layer utilities | .h-6
+@layer utilities | .h-64
+@layer utilities | .h-7
+@layer utilities | .h-8
+@layer utilities | .h-9
+@layer utilities | .h-\[18px\]
+@layer utilities | .h-\[var\(--size-field\,2\.5rem\)\]
+@layer utilities | .h-auto
+@layer utilities | .h-dvh
+@layer utilities | .h-full
+@layer utilities | .hidden
+@layer utilities | .inline-block
+@layer utilities | .inline-flex
+@layer utilities | .inset-auto
+@layer utilities | .inset-x-0
+@layer utilities | .inset-y-0
+@layer utilities | .invisible
+@layer utilities | .items-baseline
+@layer utilities | .items-center
+@layer utilities | .items-end
+@layer utilities | .items-start
+@layer utilities | .items-stretch
+@layer utilities | .join
+@layer utilities | .join-item
+@layer utilities | .join-item:is(:disabled,[disabled],.btn-disabled)
+@layer utilities | .join-item:not(:disabled,[disabled],.btn-disabled)
+@layer utilities | .justify-between
+@layer utilities | .justify-center
+@layer utilities | .justify-end
+@layer utilities | .justify-items-center
+@layer utilities | .justify-start
+@layer utilities | .leading-none
+@layer utilities | .leading-tight
+@layer utilities | .line-clamp-2
+@layer utilities | .list-disc
+@layer utilities | .list-none
+@layer utilities | .m-0
+@layer utilities | .max-h-72
+@layer utilities | .max-h-\[70dvh\]
+@layer utilities | .max-h-dvh
+@layer utilities | .max-w-3xl
+@layer utilities | .max-w-\[50\%\]
+@layer utilities | .max-w-\[85vw\]
+@layer utilities | .max-w-\[calc\(100vw-1rem\)\]
+@layer utilities | .max-w-full
+@layer utilities | .max-w-lg
+@layer utilities | .max-w-md
+@layer utilities | .max-w-prose
+@layer utilities | .mb-0
+@layer utilities | .mb-1
+@layer utilities | .mb-2
+@layer utilities | .mb-3
+@layer utilities | .mb-4
+@layer utilities | .me-1
+@layer utilities | .me-2
+@layer utilities | .min-h-0
+@layer utilities | .min-h-10
+@layer utilities | .min-h-11
+@layer utilities | .min-h-12
+@layer utilities | .min-h-1\/2
+@layer utilities | .min-h-6
+@layer utilities | .min-h-8
+@layer utilities | .min-h-9
+@layer utilities | .min-h-dvh
+@layer utilities | .min-w-0
+@layer utilities | .min-w-32
+@layer utilities | .min-w-48
+@layer utilities | .ms-0\.5
+@layer utilities | .ms-1
+@layer utilities | .ms-2
+@layer utilities | .ms-3
+@layer utilities | .ms-4
+@layer utilities | .ms-5
+@layer utilities | .ms-auto
+@layer utilities | .mt-0
+@layer utilities | .mt-1
+@layer utilities | .mt-2
+@layer utilities | .mt-2\.5
+@layer utilities | .mt-4
+@layer utilities | .mx-1
+@layer utilities | .my-1
+@layer utilities | .my-2
+@layer utilities | .nas-btn-ink.btn-accent
+@layer utilities | .nas-btn-ink.btn-error
+@layer utilities | .nas-btn-ink.btn-info
+@layer utilities | .nas-btn-ink.btn-primary
+@layer utilities | .nas-btn-ink.btn-secondary
+@layer utilities | .nas-btn-ink.btn-success
+@layer utilities | .nas-btn-ink.btn-warning
+@layer utilities | .nas-text-accent
+@layer utilities | .nas-text-error
+@layer utilities | .nas-text-info
+@layer utilities | .nas-text-primary
+@layer utilities | .nas-text-secondary
+@layer utilities | .nas-text-success
+@layer utilities | .nas-text-warning
+@layer utilities | .normal-case
+@layer utilities | .opacity-0
+@layer utilities | .opacity-40
+@layer utilities | .opacity-50
+@layer utilities | .opacity-60
+@layer utilities | .opacity-70
+@layer utilities | .order-1
+@layer utilities | .outline-none
+@layer utilities | .overflow-auto
+@layer utilities | .overflow-hidden
+@layer utilities | .overflow-x-auto
+@layer utilities | .overflow-y-auto
+@layer utilities | .p-0
+@layer utilities | .p-1
+@layer utilities | .p-2
+@layer utilities | .p-3
+@layer utilities | .p-6
+@layer utilities | .p-8
+@layer utilities | .pb-0\.5
+@layer utilities | .pb-1
+@layer utilities | .pb-2
+@layer utilities | .pb-3
+@layer utilities | .pb-4
+@layer utilities | .pb-\[env\(safe-area-inset-bottom\)\]
+@layer utilities | .pe-0\.5
+@layer utilities | .pe-2
+@layer utilities | .pe-3
+@layer utilities | .pe-\[env\(safe-area-inset-right\)\]
+@layer utilities | .pointer-events-auto
+@layer utilities | .pointer-events-none
+@layer utilities | .prose :where(a.btn:not(.btn-link)):not(:where([class~=not-prose],[class~=not-prose] *))
+@layer utilities | .ps-3
+@layer utilities | .ps-4
+@layer utilities | .ps-5
+@layer utilities | .ps-6
+@layer utilities | .ps-8
+@layer utilities | .ps-\[env\(safe-area-inset-left\)\]
+@layer utilities | .pt-2
+@layer utilities | .pt-4
+@layer utilities | .pt-\[env\(safe-area-inset-top\)\]
+@layer utilities | .px-1
+@layer utilities | .px-1\.5
+@layer utilities | .px-2
+@layer utilities | .px-3
+@layer utilities | .px-4
+@layer utilities | .px-5
+@layer utilities | .px-6
+@layer utilities | .py-0
+@layer utilities | .py-0\.5
+@layer utilities | .py-1
+@layer utilities | .py-12
+@layer utilities | .py-1\.5
+@layer utilities | .py-2
+@layer utilities | .py-3
+@layer utilities | .py-4
+@layer utilities | .py-6
+@layer utilities | .py-8
+@layer utilities | .relative
+@layer utilities | .resize-none
+@layer utilities | .ring-1
+@layer utilities | .ring-base-content\/20
+@layer utilities | .ring-inset
+@layer utilities | .rotate-180
+@layer utilities | .rotate-90
+@layer utilities | .rounded
+@layer utilities | .rounded-box
+@layer utilities | .rounded-field
+@layer utilities | .rounded-full
+@layer utilities | .rounded-none
+@layer utilities | .rtl\:-rotate-90:where(:dir(rtl),[dir=rtl],[dir=rtl] *)
+@layer utilities | .rtl\:-scale-x-100:where(:dir(rtl),[dir=rtl],[dir=rtl] *)
+@layer utilities | .rtl\:pe-\[env\(safe-area-inset-left\)\]:where(:dir(rtl),[dir=rtl],[dir=rtl] *)
+@layer utilities | .rtl\:ps-\[env\(safe-area-inset-right\)\]:where(:dir(rtl),[dir=rtl],[dir=rtl] *)
+@layer utilities | .rtl\:rotate-90:where(:dir(rtl),[dir=rtl],[dir=rtl] *)
+@layer utilities | .select-none
+@layer utilities | .self-center
+@layer utilities | .self-stretch
+@layer utilities | .shadow
+@layer utilities | .shadow-lg
+@layer utilities | .shadow-xl
+@layer utilities | .shrink-0
+@layer utilities | .size-2\.5
+@layer utilities | .size-full
+@layer utilities | .sr-only
+@layer utilities | .start-2
+@layer utilities | .start-4
+@layer utilities | .sticky
+@layer utilities | .table
+@layer utilities | .table-fixed
+@layer utilities | .tabular-nums
+@layer utilities | .text-2xl
+@layer utilities | .text-4xl
+@layer utilities | .text-base
+@layer utilities | .text-base-content
+@layer utilities | .text-base-content\/70
+@layer utilities | .text-center
+@layer utilities | .text-end
+@layer utilities | .text-inherit
+@layer utilities | .text-lg
+@layer utilities | .text-neutral-content
+@layer utilities | .text-sm
+@layer utilities | .text-start
+@layer utilities | .text-xl
+@layer utilities | .text-xs
+@layer utilities | .top-0
+@layer utilities | .top-2
+@layer utilities | .touch-none
+@layer utilities | .tracking-normal
+@layer utilities | .transition
+@layer utilities | .transition-\[width\]
+@layer utilities | .transition-all
+@layer utilities | .transition-colors
+@layer utilities | .transition-opacity
+@layer utilities | .transition-transform
+@layer utilities | .truncate
+@layer utilities | .uppercase
+@layer utilities | .w-0\.5
+@layer utilities | .w-10
+@layer utilities | .w-11\/12
+@layer utilities | .w-12
+@layer utilities | .w-16
+@layer utilities | .w-2
+@layer utilities | .w-2\.5
+@layer utilities | .w-3
+@layer utilities | .w-3\.5
+@layer utilities | .w-4
+@layer utilities | .w-48
+@layer utilities | .w-5
+@layer utilities | .w-6
+@layer utilities | .w-60
+@layer utilities | .w-7
+@layer utilities | .w-8
+@layer utilities | .w-80
+@layer utilities | .w-96
+@layer utilities | .w-\(--nas-sidebar-width\,15rem\)
+@layer utilities | .w-\[18px\]
+@layer utilities | .w-fit
+@layer utilities | .w-full
+@layer utilities | .w-max
+@layer utilities | .whitespace-normal
+@layer utilities | .whitespace-nowrap
+@layer utilities | .z-\(--nas-z-dock\)
+@layer utilities | .z-\(--nas-z-menu\)
+@layer utilities | .z-\(--nas-z-popover\)
+@layer utilities | .z-\[1\]
+@layer utilities | .z-\[2\]
+@layer utilities | :is(.input[type=url],.input[type=tel],.input[type=email],.input[type=number]):dir(rtl)
+@layer utilities | :is(:where(.group):focus-visible .group-focus-visible\:bg-primary)
+@layer utilities | :is(:where(.group):focus-visible .group-focus-visible\:opacity-100)
+@layer utilities | :where(.divide-base-content\/10>:not(:last-child))
+@layer utilities | :where(.divide-y>:not(:last-child))
+@layer utilities | :where(.join)
+@layer utilities | :where(.space-y-0\.5>:not(:last-child))
+@layer utilities | :where(.space-y-1>:not(:last-child))
+@layer utilities | :where(.space-y-3>:not(:last-child))
+@layer utilities | :where(.space-y-4>:not(:last-child))
+@layer utilities | @container (width < 24rem) | .\@max-sm\:grid-cols-1
+@layer utilities | @container (width < 24rem) | :is(.\@max-sm\:\*\:col-span-1>*)
+@layer utilities | @layer daisyui | .btn-link
+@layer utilities | @layer daisyui | .btn:is(.btn-disabled,:disabled,[disabled],[aria-disabled=true])
+@layer utilities | @layer daisyui | .btn:is(.btn-disabled,:disabled,[disabled],[aria-disabled=true]):not(.btn-link,.btn-ghost)
+@layer utilities | @layer daisyui | .btn:is(:is(.btn-disabled),:disabled,[disabled],[aria-disabled=true])
+@layer utilities | @layer daisyui | .btn:is(:is(.btn-disabled),:disabled,[disabled],[aria-disabled=true]):not(.btn-link,.btn-ghost)
+@layer utilities | @layer daisyui | @media (forced-colors:active) | .btn:is(.btn-disabled,:disabled,[disabled],[aria-disabled=true])
+@layer utilities | @layer daisyui | @media (forced-colors:active) | .btn:is(:is(.btn-disabled),:disabled,[disabled],[aria-disabled=true])
+@layer utilities | @layer daisyui | @supports (color: color-mix(in lab,red,red)) | .btn:is(.btn-disabled,:disabled,[disabled],[aria-disabled=true])
+@layer utilities | @layer daisyui | @supports (color: color-mix(in lab,red,red)) | .btn:is(.btn-disabled,:disabled,[disabled],[aria-disabled=true]):not(.btn-link,.btn-ghost)
+@layer utilities | @layer daisyui | @supports (color: color-mix(in lab,red,red)) | .btn:is(:is(.btn-disabled),:disabled,[disabled],[aria-disabled=true])
+@layer utilities | @layer daisyui | @supports (color: color-mix(in lab,red,red)) | .btn:is(:is(.btn-disabled),:disabled,[disabled],[aria-disabled=true]):not(.btn-link,.btn-ghost)
+@layer utilities | @layer daisyui.l1 | .btn:active:not(.btn-active,[aria-pressed=true],[aria-checked=true],[aria-current]:not([aria-current=false],[aria-current=""]))
+@layer utilities | @layer daisyui.l1 | .btn:focus-visible
+@layer utilities | @layer daisyui.l1 | .btn:has(:focus-visible)
+@layer utilities | @layer daisyui.l1 | .btn:where(:checked:not(.filter [type=radio].btn),:not([type=radio],[type=checkbox]):focus-visible)
+@layer utilities | @layer daisyui.l1 | .filter:not(:has(:checked:not(.filter-reset))) :is(.filter-reset,[type=reset]):not(:focus-visible)
+@layer utilities | @layer daisyui.l1 | .filter:not(:has(:focus-visible)):has(:checked:not(.filter-reset,[type=checkbox])) :is(input,button):not(:checked,.filter-reset,[type=reset])
+@layer utilities | @layer daisyui.l1 | @media (forced-colors:active) | .progress:indeterminate
+@layer utilities | @layer daisyui.l1 | @media (hover:hover) | .btn:hover
+@layer utilities | @layer daisyui.l1 | @media (hover:hover) | @supports (color: color-mix(in lab,red,red)) | .btn:hover
+@layer utilities | @layer daisyui.l1 | @supports (color: color-mix(in lab,red,red)) | .btn:active:not(.btn-active,[aria-pressed=true],[aria-checked=true],[aria-current]:not([aria-current=false],[aria-current=""]))
+@layer utilities | @layer daisyui.l1 | @supports (color: color-mix(in lab,red,red)) | .btn:where(:checked:not(.filter [type=radio].btn),:not([type=radio],[type=checkbox]):focus-visible)
+@layer utilities | @layer daisyui.l1.l2 | .alert-error
+@layer utilities | @layer daisyui.l1.l2 | .alert-info
+@layer utilities | @layer daisyui.l1.l2 | .alert-success
+@layer utilities | @layer daisyui.l1.l2 | .alert-warning
+@layer utilities | @layer daisyui.l1.l2 | .avatar-placeholder>div
+@layer utilities | @layer daisyui.l1.l2 | .badge-accent
+@layer utilities | @layer daisyui.l1.l2 | .badge-error
+@layer utilities | @layer daisyui.l1.l2 | .badge-info
+@layer utilities | @layer daisyui.l1.l2 | .badge-outline
+@layer utilities | @layer daisyui.l1.l2 | .badge-primary
+@layer utilities | @layer daisyui.l1.l2 | .badge-secondary
+@layer utilities | @layer daisyui.l1.l2 | .badge-sm
+@layer utilities | @layer daisyui.l1.l2 | .badge-soft
+@layer utilities | @layer daisyui.l1.l2 | .badge-warning
+@layer utilities | @layer daisyui.l1.l2 | .badge-xs
+@layer utilities | @layer daisyui.l1.l2 | .btn-active
+@layer utilities | @layer daisyui.l1.l2 | .btn-circle
+@layer utilities | @layer daisyui.l1.l2 | .btn-error
+@layer utilities | @layer daisyui.l1.l2 | .btn-primary
+@layer utilities | @layer daisyui.l1.l2 | .btn-sm
+@layer utilities | @layer daisyui.l1.l2 | .btn-square
+@layer utilities | @layer daisyui.l1.l2 | .btn-xs
+@layer utilities | @layer daisyui.l1.l2 | .btn:is([aria-pressed=true],[aria-checked=true],[aria-current]:not([aria-current=false],[aria-current=""]))
+@layer utilities | @layer daisyui.l1.l2 | .card-border
+@layer utilities | @layer daisyui.l1.l2 | .checkbox-primary
+@layer utilities | @layer daisyui.l1.l2 | .checkbox-sm
+@layer utilities | @layer daisyui.l1.l2 | .checkbox:disabled
+@layer utilities | @layer daisyui.l1.l2 | .dock>[aria-current]:not([aria-current=false],[aria-current=""]):after
+@layer utilities | @layer daisyui.l1.l2 | .floating-label:has(.input-sm)
+@layer utilities | @layer daisyui.l1.l2 | .floating-label:has(.input-xs)
+@layer utilities | @layer daisyui.l1.l2 | .floating-label:has(.textarea-sm)
+@layer utilities | @layer daisyui.l1.l2 | .input-ghost
+@layer utilities | @layer daisyui.l1.l2 | .input-ghost:focus
+@layer utilities | @layer daisyui.l1.l2 | .input-ghost:focus-within
+@layer utilities | @layer daisyui.l1.l2 | .input-primary:focus
+@layer utilities | @layer daisyui.l1.l2 | .input-primary:focus-within
+@layer utilities | @layer daisyui.l1.l2 | .input-sm
+@layer utilities | @layer daisyui.l1.l2 | .input-xs
+@layer utilities | @layer daisyui.l1.l2 | .input:has(>input[disabled])
+@layer utilities | @layer daisyui.l1.l2 | .input:has(>input[disabled])>input[disabled]
+@layer utilities | @layer daisyui.l1.l2 | .input:is(:disabled,[disabled])
+@layer utilities | @layer daisyui.l1.l2 | .link-hover
+@layer utilities | @layer daisyui.l1.l2 | .loading-lg
+@layer utilities | @layer daisyui.l1.l2 | .loading-sm
+@layer utilities | @layer daisyui.l1.l2 | .loading-spinner
+@layer utilities | @layer daisyui.l1.l2 | .loading-xs
+@layer utilities | @layer daisyui.l1.l2 | .menu-sm
+@layer utilities | @layer daisyui.l1.l2 | .menu-sm .menu-title
+@layer utilities | @layer daisyui.l1.l2 | .menu-sm :where(li:not(.menu-title)>*:not(ul,menu,details,.menu-title))
+@layer utilities | @layer daisyui.l1.l2 | .menu-sm :where(li:not(.menu-title)>details>summary:not(.menu-title))
+@layer utilities | @layer daisyui.l1.l2 | .menu-sm details[open]>summary:before
+@layer utilities | @layer daisyui.l1.l2 | .modal-end
+@layer utilities | @layer daisyui.l1.l2 | .modal-end>.modal-box
+@layer utilities | @layer daisyui.l1.l2 | .modal-start
+@layer utilities | @layer daisyui.l1.l2 | .modal-start>.modal-box
+@layer utilities | @layer daisyui.l1.l2 | .modal-toggle:checked+.modal
+@layer utilities | @layer daisyui.l1.l2 | .modal.modal-open
+@layer utilities | @layer daisyui.l1.l2 | .modal:popover-open
+@layer utilities | @layer daisyui.l1.l2 | .modal:target
+@layer utilities | @layer daisyui.l1.l2 | .modal[open]
+@layer utilities | @layer daisyui.l1.l2 | .progress-error
+@layer utilities | @layer daisyui.l1.l2 | .progress-primary
+@layer utilities | @layer daisyui.l1.l2 | .progress-success
+@layer utilities | @layer daisyui.l1.l2 | .progress-warning
+@layer utilities | @layer daisyui.l1.l2 | .steps .step-accent+.step-accent:before
+@layer utilities | @layer daisyui.l1.l2 | .steps .step-accent:after
+@layer utilities | @layer daisyui.l1.l2 | .steps .step-accent>.step-icon
+@layer utilities | @layer daisyui.l1.l2 | .steps .step-error+.step-error:before
+@layer utilities | @layer daisyui.l1.l2 | .steps .step-error:after
+@layer utilities | @layer daisyui.l1.l2 | .steps .step-error>.step-icon
+@layer utilities | @layer daisyui.l1.l2 | .steps .step-info+.step-info:before
+@layer utilities | @layer daisyui.l1.l2 | .steps .step-info:after
+@layer utilities | @layer daisyui.l1.l2 | .steps .step-info>.step-icon
+@layer utilities | @layer daisyui.l1.l2 | .steps .step-neutral+.step-neutral:before
+@layer utilities | @layer daisyui.l1.l2 | .steps .step-neutral:after
+@layer utilities | @layer daisyui.l1.l2 | .steps .step-neutral>.step-icon
+@layer utilities | @layer daisyui.l1.l2 | .steps .step-primary+.step-primary:before
+@layer utilities | @layer daisyui.l1.l2 | .steps .step-primary:after
+@layer utilities | @layer daisyui.l1.l2 | .steps .step-primary>.step-icon
+@layer utilities | @layer daisyui.l1.l2 | .steps .step-secondary+.step-secondary:before
+@layer utilities | @layer daisyui.l1.l2 | .steps .step-secondary:after
+@layer utilities | @layer daisyui.l1.l2 | .steps .step-secondary>.step-icon
+@layer utilities | @layer daisyui.l1.l2 | .steps .step-success+.step-success:before
+@layer utilities | @layer daisyui.l1.l2 | .steps .step-success:after
+@layer utilities | @layer daisyui.l1.l2 | .steps .step-success>.step-icon
+@layer utilities | @layer daisyui.l1.l2 | .steps .step-warning+.step-warning:before
+@layer utilities | @layer daisyui.l1.l2 | .steps .step-warning:after
+@layer utilities | @layer daisyui.l1.l2 | .steps .step-warning>.step-icon
+@layer utilities | @layer daisyui.l1.l2 | .steps-horizontal
+@layer utilities | @layer daisyui.l1.l2 | .steps-horizontal .step
+@layer utilities | @layer daisyui.l1.l2 | .steps-horizontal .step:before
+@layer utilities | @layer daisyui.l1.l2 | .steps-vertical
+@layer utilities | @layer daisyui.l1.l2 | .steps-vertical .step
+@layer utilities | @layer daisyui.l1.l2 | .steps-vertical .step:before
+@layer utilities | @layer daisyui.l1.l2 | .tabs-border>.tab
+@layer utilities | @layer daisyui.l1.l2 | .tabs-border>.tab:before
+@layer utilities | @layer daisyui.l1.l2 | .tabs-lift
+@layer utilities | @layer daisyui.l1.l2 | .tabs-lift:has(>.tab-content)>.tab:first-child:not(.tab-active,[aria-selected=true],[aria-current]:not([aria-current=false],[aria-current=""]))
+@layer utilities | @layer daisyui.l1.l2 | .tabs-lift>.tab
+@layer utilities | @layer daisyui.l1.l2 | .tabs-lift>.tab-content
+@layer utilities | @layer daisyui.l1.l2 | .tabs-lift>.tab:is(.tab-active,[aria-selected=true],[aria-current]:not([aria-current=false],[aria-current=""])):not(.tab-disabled,[disabled])
+@layer utilities | @layer daisyui.l1.l2 | .tabs-lift>.tab:is(input:checked,label:has(:checked))
+@layer utilities | @layer daisyui.l1.l2 | .tabs-sm
+@layer utilities | @layer daisyui.l1.l2 | .tabs-sm>.tab
+@layer utilities | @layer daisyui.l1.l2 | .textarea-sm
+@layer utilities | @layer daisyui.l1.l2 | .textarea:has(>textarea[disabled])
+@layer utilities | @layer daisyui.l1.l2 | .textarea:has(>textarea[disabled])>textarea[disabled]
+@layer utilities | @layer daisyui.l1.l2 | .textarea:is(:disabled,[disabled])
+@layer utilities | @layer daisyui.l1.l2 | .toast-bottom
+@layer utilities | @layer daisyui.l1.l2 | .toast-end
+@layer utilities | @layer daisyui.l1.l2 | .toggle-primary:checked
+@layer utilities | @layer daisyui.l1.l2 | .toggle-primary[aria-checked=true]
+@layer utilities | @layer daisyui.l1.l2 | .toggle-sm:has([type=checkbox])
+@layer utilities | @layer daisyui.l1.l2 | .toggle-sm:is([type=checkbox])
+@layer utilities | @layer daisyui.l1.l2 | :is(.input-primary)
+@layer utilities | @layer daisyui.l1.l2 | :is(.input:has(>input[disabled]),.input:is(:disabled,[disabled]),fieldset:disabled .input) ::placeholder
+@layer utilities | @layer daisyui.l1.l2 | :is(.input:has(>input[disabled]),.input:is(:disabled,[disabled]),fieldset:disabled .input) :is(input)
+@layer utilities | @layer daisyui.l1.l2 | :is(.input:has(>input[disabled]),.input:is(:disabled,[disabled]),fieldset:disabled .input)::placeholder
+@layer utilities | @layer daisyui.l1.l2 | :is(.input:has(>input[disabled]),.input:is(:disabled,[disabled]),fieldset:disabled .input):is(input)
+@layer utilities | @layer daisyui.l1.l2 | :is(.modal.modal-open,.modal[open],.modal:popover-open,.modal:target,.modal-toggle:checked+.modal)>.modal-box
+@layer utilities | @layer daisyui.l1.l2 | :is(.tabs-border>.tab:is(.tab-active,[aria-selected=true],[aria-current]:not([aria-current=false],[aria-current=""])):not(.tab-disabled,[disabled]),.tabs-border>.tab:is(input:checked),.tabs-border>.tab:is(label:has(:checked))):before
+@layer utilities | @layer daisyui.l1.l2 | :is(.tabs-lift :checked,.tabs-lift label:has(:checked),.tabs-lift :is(.tab-active,[aria-selected=true],[aria-current]:not([aria-current=false],[aria-current=""])))+.tab-content:nth-child(1)
+@layer utilities | @layer daisyui.l1.l2 | :is(.tabs-lift :checked,.tabs-lift label:has(:checked),.tabs-lift :is(.tab-active,[aria-selected=true],[aria-current]:not([aria-current=false],[aria-current=""])))+.tab-content:nth-child(n+3)
+@layer utilities | @layer daisyui.l1.l2 | :is(.tabs-lift>.tab:is(.tab-active,[aria-selected=true],[aria-current]:not([aria-current=false],[aria-current=""])):not(.tab-disabled,[disabled]),.tabs-lift>.tab:is(input:checked,label:has(:checked))):before
+@layer utilities | @layer daisyui.l1.l2 | :is(.tabs-lift>.tab:is(.tab-active,[aria-selected=true],[aria-current]:not([aria-current=false],[aria-current=""])):not(.tab-disabled,[disabled]),.tabs-lift>.tab:is(input:checked,label:has(:checked))):first-child:before
+@layer utilities | @layer daisyui.l1.l2 | :is(.tabs-lift>.tab:is(.tab-active,[aria-selected=true],[aria-current]:not([aria-current=false],[aria-current=""])):not(.tab-disabled,[disabled]),.tabs-lift>.tab:is(input:checked,label:has(:checked))):last-child:before
+@layer utilities | @layer daisyui.l1.l2 | :is(.textarea:has(>textarea[disabled]),.textarea:is(:disabled,[disabled])) ::placeholder
+@layer utilities | @layer daisyui.l1.l2 | :is(.textarea:has(>textarea[disabled]),.textarea:is(:disabled,[disabled]))::placeholder
+@layer utilities | @layer daisyui.l1.l2 | :root:has(:is(.modal.modal-open,.modal[open],.modal:popover-open,.modal:target,.modal-toggle:checked+.modal))
+@layer utilities | @layer daisyui.l1.l2 | @media (forced-colors:active) | .steps :is(.step-neutral,.step-primary,.step-secondary,.step-accent,.step-info,.step-success,.step-warning,.step-error):after
+@layer utilities | @layer daisyui.l1.l2 | @media (forced-colors:active) | .steps :is(.step-neutral,.step-primary,.step-secondary,.step-accent,.step-info,.step-success,.step-warning,.step-error)>.step-icon
+@layer utilities | @layer daisyui.l1.l2 | @media (hover:hover) | .link-hover:hover
+@layer utilities | @layer daisyui.l1.l2 | @media (prefers-reduced-motion:no-preference) | .loading-spinner
+@layer utilities | @layer daisyui.l1.l2 | @media (prefers-reduced-motion:no-preference) | .modal-toggle:checked+.modal
+@layer utilities | @layer daisyui.l1.l2 | @media (prefers-reduced-motion:no-preference) | .modal.modal-open
+@layer utilities | @layer daisyui.l1.l2 | @media (prefers-reduced-motion:no-preference) | .modal:popover-open
+@layer utilities | @layer daisyui.l1.l2 | @media (prefers-reduced-motion:no-preference) | .modal:target
+@layer utilities | @layer daisyui.l1.l2 | @media (prefers-reduced-motion:no-preference) | .modal[open]
+@layer utilities | @layer daisyui.l1.l2 | @media (prefers-reduced-motion:no-preference) | .tabs-border>.tab:before
+@layer utilities | @layer daisyui.l1.l2 | @starting-style | .modal-toggle:checked+.modal
+@layer utilities | @layer daisyui.l1.l2 | @starting-style | .modal.modal-open
+@layer utilities | @layer daisyui.l1.l2 | @starting-style | .modal:popover-open
+@layer utilities | @layer daisyui.l1.l2 | @starting-style | .modal:target
+@layer utilities | @layer daisyui.l1.l2 | @starting-style | .modal[open]
+@layer utilities | @layer daisyui.l1.l2 | @supports (color: color-mix(in lab,red,red)) | .badge-soft
+@layer utilities | @layer daisyui.l1.l2 | @supports (color: color-mix(in lab,red,red)) | .btn-active
+@layer utilities | @layer daisyui.l1.l2 | @supports (color: color-mix(in lab,red,red)) | .btn:is([aria-pressed=true],[aria-checked=true],[aria-current]:not([aria-current=false],[aria-current=""]))
+@layer utilities | @layer daisyui.l1.l2 | @supports (color: color-mix(in lab,red,red)) | .textarea:has(>textarea[disabled])
+@layer utilities | @layer daisyui.l1.l2 | @supports (color: color-mix(in lab,red,red)) | .textarea:is(:disabled,[disabled])
+@layer utilities | @layer daisyui.l1.l2 | @supports (color: color-mix(in lab,red,red)) | :is(.input:has(>input[disabled]),.input:is(:disabled,[disabled]),fieldset:disabled .input) :is(input)
+@layer utilities | @layer daisyui.l1.l2 | @supports (color: color-mix(in lab,red,red)) | :is(.input:has(>input[disabled]),.input:is(:disabled,[disabled]),fieldset:disabled .input):is(input)
+@layer utilities | @layer daisyui.l1.l2 | [dir=rtl] :is(.modal-end>.modal-box)
+@layer utilities | @layer daisyui.l1.l2 | [dir=rtl] :is(.modal-start>.modal-box)
+@layer utilities | @layer daisyui.l1.l2 | [dir=rtl] :is(.steps-horizontal .step):before
+@layer utilities | @layer daisyui.l1.l2 | [dir=rtl] :is(.steps-vertical .step):before
+@layer utilities | @layer daisyui.l1.l2 | [dir=rtl] :is(.tabs-lift>.tab:is(.tab-active,[aria-selected=true],[aria-current]:not([aria-current=false],[aria-current=""])):not(.tab-disabled,[disabled]),.tabs-lift>.tab:is(input:checked,label:has(:checked))):first-child:before
+@layer utilities | @layer daisyui.l1.l2 | [dir=rtl] :is(.tabs-lift>.tab:is(.tab-active,[aria-selected=true],[aria-current]:not([aria-current=false],[aria-current=""])):not(.tab-disabled,[disabled]),.tabs-lift>.tab:is(input:checked,label:has(:checked))):last-child:before
+@layer utilities | @layer daisyui.l1.l2 | fieldset:disabled .input
+@layer utilities | @layer daisyui.l1.l2.l3 | .alert
+@layer utilities | @layer daisyui.l1.l2.l3 | .alert:has(>:nth-child(2))
+@layer utilities | @layer daisyui.l1.l2.l3 | .alert:has(>:nth-child(2)):not(:has(>:nth-child(3),>:is(svg,img,i))):has(>:last-child:is(button,.btn,[class*=btn]),>:last-child>:is(button,.btn,[class*=btn]))
+@layer utilities | @layer daisyui.l1.l2.l3 | .avatar
+@layer utilities | @layer daisyui.l1.l2.l3 | .avatar img
+@layer utilities | @layer daisyui.l1.l2.l3 | .avatar>div
+@layer utilities | @layer daisyui.l1.l2.l3 | .badge
+@layer utilities | @layer daisyui.l1.l2.l3 | .breadcrumbs
+@layer utilities | @layer daisyui.l1.l2.l3 | .breadcrumbs>menu
+@layer utilities | @layer daisyui.l1.l2.l3 | .breadcrumbs>ol
+@layer utilities | @layer daisyui.l1.l2.l3 | .breadcrumbs>ul
+@layer utilities | @layer daisyui.l1.l2.l3 | .btn
+@layer utilities | @layer daisyui.l1.l2.l3 | .btn-ghost
+@layer utilities | @layer daisyui.l1.l2.l3 | .btn-outline
+@layer utilities | @layer daisyui.l1.l2.l3 | .btn:is([type=checkbox],[type=radio])
+@layer utilities | @layer daisyui.l1.l2.l3 | .btn:is([type=checkbox],[type=radio])[aria-label]:after
+@layer utilities | @layer daisyui.l1.l2.l3 | .btn:where(:checked:not(.filter [type=radio].btn))
+@layer utilities | @layer daisyui.l1.l2.l3 | .card
+@layer utilities | @layer daisyui.l1.l2.l3 | .card:focus-visible
+@layer utilities | @layer daisyui.l1.l2.l3 | .card:has(>:checked,>:is([type=checkbox],[type=radio]):focus-visible)
+@layer utilities | @layer daisyui.l1.l2.l3 | .card:has(>:checked:focus-visible)
+@layer utilities | @layer daisyui.l1.l2.l3 | .card:has(>:is([type=checkbox],[type=radio]))
+@layer utilities | @layer daisyui.l1.l2.l3 | .card>:is([type=checkbox],[type=radio])
+@layer utilities | @layer daisyui.l1.l2.l3 | .card[aria-checked=true]
+@layer utilities | @layer daisyui.l1.l2.l3 | .card[aria-checked=true]:focus-visible
+@layer utilities | @layer daisyui.l1.l2.l3 | .card[aria-checked=true]:has(>:is([type=checkbox],[type=radio]):focus-visible)
+@layer utilities | @layer daisyui.l1.l2.l3 | .checkbox
+@layer utilities | @layer daisyui.l1.l2.l3 | .checkbox:before
+@layer utilities | @layer daisyui.l1.l2.l3 | .checkbox:checked
+@layer utilities | @layer daisyui.l1.l2.l3 | .checkbox:focus-visible
+@layer utilities | @layer daisyui.l1.l2.l3 | .checkbox:indeterminate
+@layer utilities | @layer daisyui.l1.l2.l3 | .checkbox[aria-checked=mixed]
+@layer utilities | @layer daisyui.l1.l2.l3 | .checkbox[aria-checked=true]
+@layer utilities | @layer daisyui.l1.l2.l3 | .dock
+@layer utilities | @layer daisyui.l1.l2.l3 | .dock>*:not(:where(script,style,template))
+@layer utilities | @layer daisyui.l1.l2.l3 | .dock>*:not(:where(script,style,template)) .dock-label
+@layer utilities | @layer daisyui.l1.l2.l3 | .dock>*:not(:where(script,style,template)):after
+@layer utilities | @layer daisyui.l1.l2.l3 | .fieldset
+@layer utilities | @layer daisyui.l1.l2.l3 | .fieldset-label
+@layer utilities | @layer daisyui.l1.l2.l3 | .fieldset-label:has(input)
+@layer utilities | @layer daisyui.l1.l2.l3 | .fieldset-legend
+@layer utilities | @layer daisyui.l1.l2.l3 | .filter
+@layer utilities | @layer daisyui.l1.l2.l3 | .filter [type=radio]
+@layer utilities | @layer daisyui.l1.l2.l3 | .filter input
+@layer utilities | @layer daisyui.l1.l2.l3 | .filter input.filter-reset
+@layer utilities | @layer daisyui.l1.l2.l3 | .filter input.filter-reset:after
+@layer utilities | @layer daisyui.l1.l2.l3 | .filter>:not(:last-child) input
+@layer utilities | @layer daisyui.l1.l2.l3 | .filter>input:not(:last-child)
+@layer utilities | @layer daisyui.l1.l2.l3 | .input
+@layer utilities | @layer daisyui.l1.l2.l3 | .input input
+@layer utilities | @layer daisyui.l1.l2.l3 | .input input::-webkit-calendar-picker-indicator
+@layer utilities | @layer daisyui.l1.l2.l3 | .input input::placeholder
+@layer utilities | @layer daisyui.l1.l2.l3 | .input input:focus
+@layer utilities | @layer daisyui.l1.l2.l3 | .input input:focus-within
+@layer utilities | @layer daisyui.l1.l2.l3 | .input::-webkit-calendar-picker-indicator
+@layer utilities | @layer daisyui.l1.l2.l3 | .input::-webkit-inner-spin-button
+@layer utilities | @layer daisyui.l1.l2.l3 | .input:focus
+@layer utilities | @layer daisyui.l1.l2.l3 | .input:focus-within
+@layer utilities | @layer daisyui.l1.l2.l3 | .label
+@layer utilities | @layer daisyui.l1.l2.l3 | .label:has(input)
+@layer utilities | @layer daisyui.l1.l2.l3 | .label:is(.input>*,.select>*)
+@layer utilities | @layer daisyui.l1.l2.l3 | .label:is(.input>*,.select>*):first-child
+@layer utilities | @layer daisyui.l1.l2.l3 | .label:is(.input>*,.select>*):last-child
+@layer utilities | @layer daisyui.l1.l2.l3 | .link
+@layer utilities | @layer daisyui.l1.l2.l3 | .link:focus
+@layer utilities | @layer daisyui.l1.l2.l3 | .link:focus-visible
+@layer utilities | @layer daisyui.l1.l2.l3 | .loading
+@layer utilities | @layer daisyui.l1.l2.l3 | .menu
+@layer utilities | @layer daisyui.l1.l2.l3 | .menu .dropdown-content
+@layer utilities | @layer daisyui.l1.l2.l3 | .menu .dropdown-content:before
+@layer utilities | @layer daisyui.l1.l2.l3 | .menu .dropdown:focus-within .menu-dropdown-toggle:after
+@layer utilities | @layer daisyui.l1.l2.l3 | .menu :where(li ul,li menu)
+@layer utilities | @layer daisyui.l1.l2.l3 | .menu :where(li ul,li menu):before
+@layer utilities | @layer daisyui.l1.l2.l3 | .menu :where(li)
+@layer utilities | @layer daisyui.l1.l2.l3 | .menu :where(li) .badge
+@layer utilities | @layer daisyui.l1.l2.l3 | .menu :where(li) [disabled]
+@layer utilities | @layer daisyui.l1.l2.l3 | .menu :where(li).menu-disabled
+@layer utilities | @layer daisyui.l1.l2.l3 | .menu :where(li)>*:not(ul,menu,.menu-title,details,.btn).menu-active
+@layer utilities | @layer daisyui.l1.l2.l3 | .menu :where(li)>*:not(ul,menu,.menu-title,details,.btn):active
+@layer utilities | @layer daisyui.l1.l2.l3 | .menu :where(li)>*:not(ul,menu,.menu-title,details,.btn):is([aria-current]:not([aria-current=false],[aria-current=""]))
+@layer utilities | @layer daisyui.l1.l2.l3 | .menu :where(li)>details>summary:active
+@layer utilities | @layer daisyui.l1.l2.l3 | .menu :where(li:empty)
+@layer utilities | @layer daisyui.l1.l2.l3 | .menu :where(li:not(.menu-title)>*:not(ul,menu,details,.menu-title,.btn))
+@layer utilities | @layer daisyui.l1.l2.l3 | .menu :where(li:not(.menu-title)>details>summary:not(.menu-title))
+@layer utilities | @layer daisyui.l1.l2.l3 | .menu :where(li:not(.menu-title,.disabled)>*:not(ul,menu,details,.menu-title),li:not(.menu-title,.disabled)>details>summary:not(.menu-title)):not(.menu-active,:active,.btn,[aria-current]:not([aria-current=false],[aria-current=""])).menu-focus
+@layer utilities | @layer daisyui.l1.l2.l3 | .menu :where(li:not(.menu-title,.disabled)>*:not(ul,menu,details,.menu-title),li:not(.menu-title,.disabled)>details>summary:not(.menu-title)):not(.menu-active,:active,.btn,[aria-current]:not([aria-current=false],[aria-current=""])):focus-visible
+@layer utilities | @layer daisyui.l1.l2.l3 | .menu :where(li:not(.menu-title,.disabled)>*:not(ul,menu,details,.menu-title):not(.menu-active,:active,.btn,[aria-current]:not([aria-current=false],[aria-current=""])):hover,li:not(.menu-title,.disabled)>details>summary:not(.menu-title):not(.menu-active,:active,.btn,[aria-current]:not([aria-current=false],[aria-current=""])):hover)
+@layer utilities | @layer daisyui.l1.l2.l3 | .menu :where(li>.menu-dropdown-toggle.menu-dropdown-show):after
+@layer utilities | @layer daisyui.l1.l2.l3 | .menu :where(li>.menu-dropdown:not(.menu-dropdown-show))
+@layer utilities | @layer daisyui.l1.l2.l3 | .menu :where(li>details>summary)
+@layer utilities | @layer daisyui.l1.l2.l3 | .menu :where(li>details>summary)::-webkit-details-marker
+@layer utilities | @layer daisyui.l1.l2.l3 | .menu :where(li>details[open]>summary):after
+@layer utilities | @layer daisyui.l1.l2.l3 | .menu details
+@layer utilities | @layer daisyui.l1.l2.l3 | .menu details::details-content
+@layer utilities | @layer daisyui.l1.l2.l3 | .menu details[open]::details-content
+@layer utilities | @layer daisyui.l1.l2.l3 | .modal
+@layer utilities | @layer daisyui.l1.l2.l3 | .modal-action
+@layer utilities | @layer daisyui.l1.l2.l3 | .modal-backdrop
+@layer utilities | @layer daisyui.l1.l2.l3 | .modal-backdrop button
+@layer utilities | @layer daisyui.l1.l2.l3 | .modal-box
+@layer utilities | @layer daisyui.l1.l2.l3 | .modal::backdrop
+@layer utilities | @layer daisyui.l1.l2.l3 | .modal[popover]
+@layer utilities | @layer daisyui.l1.l2.l3 | .modal[popover]::backdrop
+@layer utilities | @layer daisyui.l1.l2.l3 | .navbar-end
+@layer utilities | @layer daisyui.l1.l2.l3 | .progress
+@layer utilities | @layer daisyui.l1.l2.l3 | .progress:indeterminate
+@layer utilities | @layer daisyui.l1.l2.l3 | .skeleton
+@layer utilities | @layer daisyui.l1.l2.l3 | .steps
+@layer utilities | @layer daisyui.l1.l2.l3 | .steps .step
+@layer utilities | @layer daisyui.l1.l2.l3 | .steps .step:before
+@layer utilities | @layer daisyui.l1.l2.l3 | .steps .step:first-child:before
+@layer utilities | @layer daisyui.l1.l2.l3 | .steps .step:not(:has(.step-icon)):after
+@layer utilities | @layer daisyui.l1.l2.l3 | .steps .step>.step-icon
+@layer utilities | @layer daisyui.l1.l2.l3 | .steps .step[data-content]:after
+@layer utilities | @layer daisyui.l1.l2.l3 | .tab:is(.tabs>.tab)
+@layer utilities | @layer daisyui.l1.l2.l3 | .tab:is(.tabs>.tab):focus
+@layer utilities | @layer daisyui.l1.l2.l3 | .tab:is(.tabs>.tab):focus-visible
+@layer utilities | @layer daisyui.l1.l2.l3 | .tab:is(.tabs>.tab):is(input[type=radio])
+@layer utilities | @layer daisyui.l1.l2.l3 | .tab:is(.tabs>.tab):is(input[type=radio]):after
+@layer utilities | @layer daisyui.l1.l2.l3 | .tab:is(.tabs>.tab):is(label)
+@layer utilities | @layer daisyui.l1.l2.l3 | .tab:is(.tabs>.tab):is(label) input
+@layer utilities | @layer daisyui.l1.l2.l3 | .tab:is(.tabs>.tab):is(label:has(:checked:focus-visible))
+@layer utilities | @layer daisyui.l1.l2.l3 | .tab:is(.tabs>.tab):not(:checked,label:has(:checked),:hover,.tab-active,[aria-selected=true],[aria-current]:not([aria-current=false],[aria-current=""]))
+@layer utilities | @layer daisyui.l1.l2.l3 | .tab:is(.tabs>.tab):not(input):empty
+@layer utilities | @layer daisyui.l1.l2.l3 | .tab:is(.tabs>.tab)[disabled]
+@layer utilities | @layer daisyui.l1.l2.l3 | .table
+@layer utilities | @layer daisyui.l1.l2.l3 | .table :where(.table-pin-cols tr th)
+@layer utilities | @layer daisyui.l1.l2.l3 | .table :where(.table-pin-rows :is(thead,tfoot) tr)
+@layer utilities | @layer daisyui.l1.l2.l3 | .table :where(.table-pin-rows tfoot)
+@layer utilities | @layer daisyui.l1.l2.l3 | .table :where(.table-pin-rows thead)
+@layer utilities | @layer daisyui.l1.l2.l3 | .table :where(tfoot tr:first-child :is(td,th))
+@layer utilities | @layer daisyui.l1.l2.l3 | .table :where(th,td)
+@layer utilities | @layer daisyui.l1.l2.l3 | .table :where(thead tr :is(td,th),tbody tr:not(:last-child) :is(td,th))
+@layer utilities | @layer daisyui.l1.l2.l3 | .table :where(thead,tfoot)
+@layer utilities | @layer daisyui.l1.l2.l3 | .table:where(:dir(rtl),[dir=rtl],[dir=rtl] *)
+@layer utilities | @layer daisyui.l1.l2.l3 | .tabs
+@layer utilities | @layer daisyui.l1.l2.l3 | .textarea
+@layer utilities | @layer daisyui.l1.l2.l3 | .textarea textarea
+@layer utilities | @layer daisyui.l1.l2.l3 | .textarea textarea::placeholder
+@layer utilities | @layer daisyui.l1.l2.l3 | .textarea textarea:focus
+@layer utilities | @layer daisyui.l1.l2.l3 | .textarea textarea:focus-within
+@layer utilities | @layer daisyui.l1.l2.l3 | .textarea:focus
+@layer utilities | @layer daisyui.l1.l2.l3 | .textarea:focus-within
+@layer utilities | @layer daisyui.l1.l2.l3 | .toast
+@layer utilities | @layer daisyui.l1.l2.l3 | .toggle
+@layer utilities | @layer daisyui.l1.l2.l3 | .toggle:before
+@layer utilities | @layer daisyui.l1.l2.l3 | .toggle:checked
+@layer utilities | @layer daisyui.l1.l2.l3 | .toggle:disabled
+@layer utilities | @layer daisyui.l1.l2.l3 | .toggle:disabled:before
+@layer utilities | @layer daisyui.l1.l2.l3 | .toggle:focus-visible
+@layer utilities | @layer daisyui.l1.l2.l3 | .toggle:has(:checked)>:nth-child(2)
+@layer utilities | @layer daisyui.l1.l2.l3 | .toggle:has(:checked)>:nth-child(3)
+@layer utilities | @layer daisyui.l1.l2.l3 | .toggle:has(:focus-visible)
+@layer utilities | @layer daisyui.l1.l2.l3 | .toggle:has(>input:checked)
+@layer utilities | @layer daisyui.l1.l2.l3 | .toggle:indeterminate
+@layer utilities | @layer daisyui.l1.l2.l3 | .toggle>*
+@layer utilities | @layer daisyui.l1.l2.l3 | .toggle>*:focus
+@layer utilities | @layer daisyui.l1.l2.l3 | .toggle>*:nth-child(2)
+@layer utilities | @layer daisyui.l1.l2.l3 | .toggle>*:nth-child(3)
+@layer utilities | @layer daisyui.l1.l2.l3 | .toggle[aria-checked=true]
+@layer utilities | @layer daisyui.l1.l2.l3 | :is(.breadcrumbs>menu,.breadcrumbs>ul,.breadcrumbs>ol)>li
+@layer utilities | @layer daisyui.l1.l2.l3 | :is(.breadcrumbs>menu,.breadcrumbs>ul,.breadcrumbs>ol)>li+*:before
+@layer utilities | @layer daisyui.l1.l2.l3 | :is(.breadcrumbs>menu,.breadcrumbs>ul,.breadcrumbs>ol)>li>*
+@layer utilities | @layer daisyui.l1.l2.l3 | :is(.breadcrumbs>menu,.breadcrumbs>ul,.breadcrumbs>ol)>li>*:focus
+@layer utilities | @layer daisyui.l1.l2.l3 | :is(.breadcrumbs>menu,.breadcrumbs>ul,.breadcrumbs>ol)>li>*:focus-visible
+@layer utilities | @layer daisyui.l1.l2.l3 | :is(.checkbox:checked,.checkbox[aria-checked=true]):before
+@layer utilities | @layer daisyui.l1.l2.l3 | :is(.checkbox:indeterminate,.checkbox[aria-checked=mixed]):before
+@layer utilities | @layer daisyui.l1.l2.l3 | :is(.dock>*:not(:where(script,style,template))[aria-disabled=true],.dock>*:not(:where(script,style,template))[disabled])
+@layer utilities | @layer daisyui.l1.l2.l3 | :is(.dock>*:not(:where(script,style,template))[aria-disabled=true],.dock>*:not(:where(script,style,template))[disabled]):hover
+@layer utilities | @layer daisyui.l1.l2.l3 | :is(.menu :where(li)>*:not(ul,menu,.menu-title,details,.btn):active,.menu :where(li)>*:not(ul,menu,.menu-title,details,.btn).menu-active,.menu :where(li)>*:not(ul,menu,.menu-title,details,.btn):is([aria-current]:not([aria-current=false],[aria-current=""])),.menu :where(li)>details>summary:active):not(:is(.menu :where(li)>*:not(ul,menu,.menu-title,details,.btn):active,.menu :where(li)>*:not(ul,menu,.menu-title,details,.btn).menu-active,.menu :where(li)>*:not(ul,menu,.menu-title,details,.btn):is([aria-current]:not([aria-current=false],[aria-current=""])),.menu :where(li)>details>summary:active):active)
+@layer utilities | @layer daisyui.l1.l2.l3 | :is(.menu :where(li>details>summary),.menu :where(li>.menu-dropdown-toggle)):after
+@layer utilities | @layer daisyui.l1.l2.l3 | :is(.tab:is(.tabs>.tab):checked,.tab:is(.tabs>.tab):is(label:has(:checked)),.tab:is(.tabs>.tab):is(.tab-active,[aria-selected=true],[aria-current]:not([aria-current=false],[aria-current=""])))+.tab-content
+@layer utilities | @layer daisyui.l1.l2.l3 | :is(.toggle:checked,.toggle[aria-checked=true],.toggle:has(>input:checked)):before
+@layer utilities | @layer daisyui.l1.l2.l3 | :is(input.input,.input input)::-webkit-calendar-picker-indicator
+@layer utilities | @layer daisyui.l1.l2.l3 | :is(input.input,.input input)::-webkit-color-swatch-wrapper
+@layer utilities | @layer daisyui.l1.l2.l3 | :is(input.input,.input input)::-webkit-date-and-time-value
+@layer utilities | @layer daisyui.l1.l2.l3 | :is(input.input,.input input)::-webkit-datetime-edit
+@layer utilities | @layer daisyui.l1.l2.l3 | :is(input.input,.input input)::-webkit-inner-spin-button
+@layer utilities | @layer daisyui.l1.l2.l3 | :is(input.input,.input input)[type=email]
+@layer utilities | @layer daisyui.l1.l2.l3 | :is(input.input,.input input)[type=number]
+@layer utilities | @layer daisyui.l1.l2.l3 | :is(input.input,.input input)[type=tel]
+@layer utilities | @layer daisyui.l1.l2.l3 | :is(input.input,.input input)[type=url]
+@layer utilities | @layer daisyui.l1.l2.l3 | :where(.btn)
+@layer utilities | @layer daisyui.l1.l2.l3 | @media (forced-colors:active) | .card:focus-visible
+@layer utilities | @layer daisyui.l1.l2.l3 | @media (forced-colors:active) | .card:has(>:checked,>:is([type=checkbox],[type=radio]):focus-visible)
+@layer utilities | @layer daisyui.l1.l2.l3 | @media (forced-colors:active) | .card[aria-checked=true]
+@layer utilities | @layer daisyui.l1.l2.l3 | @media (forced-colors:active) | .dock>*:not(:where(script,style,template))[aria-disabled=true]
+@layer utilities | @layer daisyui.l1.l2.l3 | @media (forced-colors:active) | .dock>*:not(:where(script,style,template))[disabled]
+@layer utilities | @layer daisyui.l1.l2.l3 | @media (forced-colors:active) | .input input:focus
+@layer utilities | @layer daisyui.l1.l2.l3 | @media (forced-colors:active) | .input input:focus-within
+@layer utilities | @layer daisyui.l1.l2.l3 | @media (forced-colors:active) | .link:focus
+@layer utilities | @layer daisyui.l1.l2.l3 | @media (forced-colors:active) | .loading
+@layer utilities | @layer daisyui.l1.l2.l3 | @media (forced-colors:active) | .menu :where(li) [disabled]
+@layer utilities | @layer daisyui.l1.l2.l3 | @media (forced-colors:active) | .menu :where(li).menu-disabled
+@layer utilities | @layer daisyui.l1.l2.l3 | @media (forced-colors:active) | .menu :where(li)>*:not(ul,menu,.menu-title,details,.btn).menu-active
+@layer utilities | @layer daisyui.l1.l2.l3 | @media (forced-colors:active) | .menu :where(li)>*:not(ul,menu,.menu-title,details,.btn):active
+@layer utilities | @layer daisyui.l1.l2.l3 | @media (forced-colors:active) | .menu :where(li)>*:not(ul,menu,.menu-title,details,.btn):is([aria-current]:not([aria-current=false],[aria-current=""]))
+@layer utilities | @layer daisyui.l1.l2.l3 | @media (forced-colors:active) | .menu :where(li)>details>summary:active
+@layer utilities | @layer daisyui.l1.l2.l3 | @media (forced-colors:active) | .menu :where(li:not(.menu-title,.disabled)>*:not(ul,menu,details,.menu-title),li:not(.menu-title,.disabled)>details>summary:not(.menu-title)):not(.menu-active,:active,.btn,[aria-current]:not([aria-current=false],[aria-current=""])).menu-focus
+@layer utilities | @layer daisyui.l1.l2.l3 | @media (forced-colors:active) | .menu :where(li:not(.menu-title,.disabled)>*:not(ul,menu,details,.menu-title),li:not(.menu-title,.disabled)>details>summary:not(.menu-title)):not(.menu-active,:active,.btn,[aria-current]:not([aria-current=false],[aria-current=""])):focus-visible
+@layer utilities | @layer daisyui.l1.l2.l3 | @media (forced-colors:active) | .menu :where(li:not(.menu-title,.disabled)>*:not(ul,menu,details,.menu-title):not(.menu-active,:active,.btn,[aria-current]:not([aria-current=false],[aria-current=""])):hover,li:not(.menu-title,.disabled)>details>summary:not(.menu-title):not(.menu-active,:active,.btn,[aria-current]:not([aria-current=false],[aria-current=""])):hover)
+@layer utilities | @layer daisyui.l1.l2.l3 | @media (forced-colors:active) | .modal-box
+@layer utilities | @layer daisyui.l1.l2.l3 | @media (forced-colors:active) | .progress
+@layer utilities | @layer daisyui.l1.l2.l3 | @media (forced-colors:active) | .skeleton:not(.skeleton-text)
+@layer utilities | @layer daisyui.l1.l2.l3 | @media (forced-colors:active) | .tab:is(.tabs>.tab):focus
+@layer utilities | @layer daisyui.l1.l2.l3 | @media (forced-colors:active) | .textarea textarea:focus
+@layer utilities | @layer daisyui.l1.l2.l3 | @media (forced-colors:active) | .textarea textarea:focus-within
+@layer utilities | @layer daisyui.l1.l2.l3 | @media (forced-colors:active) | .toggle:before
+@layer utilities | @layer daisyui.l1.l2.l3 | @media (forced-colors:active) | .toggle>*:focus
+@layer utilities | @layer daisyui.l1.l2.l3 | @media (forced-colors:active) | :is(.breadcrumbs>menu,.breadcrumbs>ul,.breadcrumbs>ol)>li>*:focus
+@layer utilities | @layer daisyui.l1.l2.l3 | @media (forced-colors:active) | :is(.checkbox:checked,.checkbox[aria-checked=true]):before
+@layer utilities | @layer daisyui.l1.l2.l3 | @media (forced-colors:active) | :is(.checkbox:indeterminate,.checkbox[aria-checked=mixed]):before
+@layer utilities | @layer daisyui.l1.l2.l3 | @media (forced-colors:active) | :is(.menu :where(li>details>summary),.menu :where(li>.menu-dropdown-toggle)):after
+@layer utilities | @layer daisyui.l1.l2.l3 | @media (forced-colors:active) | :is(.tab:is(.tabs>.tab):checked,.tab:is(.tabs>.tab):is(label:has(:checked)),.tab:is(.tabs>.tab):is(.tab-active,[aria-selected=true],[aria-current]:not([aria-current=false],[aria-current=""]))):not(.tabs-border>*)
+@layer utilities | @layer daisyui.l1.l2.l3 | @media (hover:hover) | .dock>*:not(:where(script,style,template)):hover
+@layer utilities | @layer daisyui.l1.l2.l3 | @media (hover:hover) | .tab:is(.tabs>.tab):hover
+@layer utilities | @layer daisyui.l1.l2.l3 | @media (hover:hover) | :is(.breadcrumbs>menu,.breadcrumbs>ul,.breadcrumbs>ol)>li>*:hover
+@layer utilities | @layer daisyui.l1.l2.l3 | @media (hover:hover) | :is(:is(.table tr.row-hover),.table tr.row-hover:nth-child(2n)):hover
+@layer utilities | @layer daisyui.l1.l2.l3 | @media (pointer:coarse) | @supports (-webkit-touch-callout: none) | .input:focus
+@layer utilities | @layer daisyui.l1.l2.l3 | @media (pointer:coarse) | @supports (-webkit-touch-callout: none) | .input:focus-within
+@layer utilities | @layer daisyui.l1.l2.l3 | @media (pointer:coarse) | @supports (-webkit-touch-callout: none) | .textarea:focus
+@layer utilities | @layer daisyui.l1.l2.l3 | @media (pointer:coarse) | @supports (-webkit-touch-callout: none) | .textarea:focus-within
+@layer utilities | @layer daisyui.l1.l2.l3 | @media (prefers-reduced-motion:no-preference) | .card
+@layer utilities | @layer daisyui.l1.l2.l3 | @media (prefers-reduced-motion:no-preference) | .checkbox
+@layer utilities | @layer daisyui.l1.l2.l3 | @media (prefers-reduced-motion:no-preference) | .checkbox:before
+@layer utilities | @layer daisyui.l1.l2.l3 | @media (prefers-reduced-motion:no-preference) | .dock>*:not(:where(script,style,template))
+@layer utilities | @layer daisyui.l1.l2.l3 | @media (prefers-reduced-motion:no-preference) | .dock>*:not(:where(script,style,template)):after
+@layer utilities | @layer daisyui.l1.l2.l3 | @media (prefers-reduced-motion:no-preference) | .filter input
+@layer utilities | @layer daisyui.l1.l2.l3 | @media (prefers-reduced-motion:no-preference) | .loading
+@layer utilities | @layer daisyui.l1.l2.l3 | @media (prefers-reduced-motion:no-preference) | .menu :where(li:not(.menu-title)>*:not(ul,menu,details,.menu-title,.btn))
+@layer utilities | @layer daisyui.l1.l2.l3 | @media (prefers-reduced-motion:no-preference) | .menu :where(li:not(.menu-title)>details>summary:not(.menu-title))
+@layer utilities | @layer daisyui.l1.l2.l3 | @media (prefers-reduced-motion:no-preference) | .menu details::details-content
+@layer utilities | @layer daisyui.l1.l2.l3 | @media (prefers-reduced-motion:no-preference) | .modal
+@layer utilities | @layer daisyui.l1.l2.l3 | @media (prefers-reduced-motion:no-preference) | .modal-box
+@layer utilities | @layer daisyui.l1.l2.l3 | @media (prefers-reduced-motion:no-preference) | .modal[popover]::backdrop
+@layer utilities | @layer daisyui.l1.l2.l3 | @media (prefers-reduced-motion:no-preference) | .progress:indeterminate
+@layer utilities | @layer daisyui.l1.l2.l3 | @media (prefers-reduced-motion:no-preference) | .skeleton
+@layer utilities | @layer daisyui.l1.l2.l3 | @media (prefers-reduced-motion:no-preference) | .skeleton:dir(rtl)
+@layer utilities | @layer daisyui.l1.l2.l3 | @media (prefers-reduced-motion:no-preference) | .toast>*
+@layer utilities | @layer daisyui.l1.l2.l3 | @media (prefers-reduced-motion:no-preference) | .toggle
+@layer utilities | @layer daisyui.l1.l2.l3 | @media (prefers-reduced-motion:no-preference) | .toggle:before
+@layer utilities | @layer daisyui.l1.l2.l3 | @media (prefers-reduced-motion:no-preference) | .toggle>*
+@layer utilities | @layer daisyui.l1.l2.l3 | @media (prefers-reduced-motion:no-preference) | :is(.menu :where(li>details>summary),.menu :where(li>.menu-dropdown-toggle)):after
+@layer utilities | @layer daisyui.l1.l2.l3 | @media (prefers-reduced-motion:reduce) | .skeleton
+@layer utilities | @layer daisyui.l1.l2.l3 | @media print | .toggle:before
+@layer utilities | @layer daisyui.l1.l2.l3 | @media print | :is(.checkbox:checked,.checkbox[aria-checked=true]):before
+@layer utilities | @layer daisyui.l1.l2.l3 | @starting-style | :is(.toggle:checked,.toggle[aria-checked=true],.toggle:has(>input:checked)):before
+@layer utilities | @layer daisyui.l1.l2.l3 | @supports (-moz-appearance: none) | .progress::-moz-progress-bar
+@layer utilities | @layer daisyui.l1.l2.l3 | @supports (-moz-appearance: none) | .progress:indeterminate::-moz-progress-bar
+@layer utilities | @layer daisyui.l1.l2.l3 | @supports (-moz-appearance: none) | @media (forced-colors:active) | .progress::-moz-progress-bar
+@layer utilities | @layer daisyui.l1.l2.l3 | @supports (-moz-appearance: none) | @media (prefers-reduced-motion:no-preference) | .progress::-moz-progress-bar
+@layer utilities | @layer daisyui.l1.l2.l3 | @supports (-moz-appearance: none) | @media (prefers-reduced-motion:no-preference) | .progress:indeterminate::-moz-progress-bar
+@layer utilities | @layer daisyui.l1.l2.l3 | @supports (-webkit-appearance: none) | .progress::-webkit-progress-bar
+@layer utilities | @layer daisyui.l1.l2.l3 | @supports (-webkit-appearance: none) | .progress::-webkit-progress-value
+@layer utilities | @layer daisyui.l1.l2.l3 | @supports (-webkit-appearance: none) | @media (forced-colors:active) | .progress::-webkit-progress-value
+@layer utilities | @layer daisyui.l1.l2.l3 | @supports (-webkit-appearance: none) | @media (prefers-reduced-motion:no-preference) | .progress::-webkit-progress-value
+@layer utilities | @layer daisyui.l1.l2.l3 | @supports (color: color-mix(in lab,red,red)) | .alert
+@layer utilities | @layer daisyui.l1.l2.l3 | @supports (color: color-mix(in lab,red,red)) | .btn
+@layer utilities | @layer daisyui.l1.l2.l3 | @supports (color: color-mix(in lab,red,red)) | .checkbox
+@layer utilities | @layer daisyui.l1.l2.l3 | @supports (color: color-mix(in lab,red,red)) | .checkbox:indeterminate
+@layer utilities | @layer daisyui.l1.l2.l3 | @supports (color: color-mix(in lab,red,red)) | .checkbox[aria-checked=mixed]
+@layer utilities | @layer daisyui.l1.l2.l3 | @supports (color: color-mix(in lab,red,red)) | .dock
+@layer utilities | @layer daisyui.l1.l2.l3 | @supports (color: color-mix(in lab,red,red)) | .fieldset-label
+@layer utilities | @layer daisyui.l1.l2.l3 | @supports (color: color-mix(in lab,red,red)) | .input
+@layer utilities | @layer daisyui.l1.l2.l3 | @supports (color: color-mix(in lab,red,red)) | .input:focus
+@layer utilities | @layer daisyui.l1.l2.l3 | @supports (color: color-mix(in lab,red,red)) | .input:focus-within
+@layer utilities | @layer daisyui.l1.l2.l3 | @supports (color: color-mix(in lab,red,red)) | .label
+@layer utilities | @layer daisyui.l1.l2.l3 | @supports (color: color-mix(in lab,red,red)) | .label:is(.input>*,.select>*):first-child
+@layer utilities | @layer daisyui.l1.l2.l3 | @supports (color: color-mix(in lab,red,red)) | .label:is(.input>*,.select>*):last-child
+@layer utilities | @layer daisyui.l1.l2.l3 | @supports (color: color-mix(in lab,red,red)) | .menu :where(li) [disabled]
+@layer utilities | @layer daisyui.l1.l2.l3 | @supports (color: color-mix(in lab,red,red)) | .menu :where(li).menu-disabled
+@layer utilities | @layer daisyui.l1.l2.l3 | @supports (color: color-mix(in lab,red,red)) | .menu :where(li:not(.menu-title,.disabled)>*:not(ul,menu,details,.menu-title),li:not(.menu-title,.disabled)>details>summary:not(.menu-title)):not(.menu-active,:active,.btn,[aria-current]:not([aria-current=false],[aria-current=""])).menu-focus
+@layer utilities | @layer daisyui.l1.l2.l3 | @supports (color: color-mix(in lab,red,red)) | .menu :where(li:not(.menu-title,.disabled)>*:not(ul,menu,details,.menu-title),li:not(.menu-title,.disabled)>details>summary:not(.menu-title)):not(.menu-active,:active,.btn,[aria-current]:not([aria-current=false],[aria-current=""])):focus-visible
+@layer utilities | @layer daisyui.l1.l2.l3 | @supports (color: color-mix(in lab,red,red)) | .menu :where(li:not(.menu-title,.disabled)>*:not(ul,menu,details,.menu-title):not(.menu-active,:active,.btn,[aria-current]:not([aria-current=false],[aria-current=""])):hover,li:not(.menu-title,.disabled)>details>summary:not(.menu-title):not(.menu-active,:active,.btn,[aria-current]:not([aria-current=false],[aria-current=""])):hover)
+@layer utilities | @layer daisyui.l1.l2.l3 | @supports (color: color-mix(in lab,red,red)) | .progress
+@layer utilities | @layer daisyui.l1.l2.l3 | @supports (color: color-mix(in lab,red,red)) | .tab:is(.tabs>.tab):not(:checked,label:has(:checked),:hover,.tab-active,[aria-selected=true],[aria-current]:not([aria-current=false],[aria-current=""]))
+@layer utilities | @layer daisyui.l1.l2.l3 | @supports (color: color-mix(in lab,red,red)) | .table :where(tfoot tr:first-child :is(td,th))
+@layer utilities | @layer daisyui.l1.l2.l3 | @supports (color: color-mix(in lab,red,red)) | .table :where(thead tr :is(td,th),tbody tr:not(:last-child) :is(td,th))
+@layer utilities | @layer daisyui.l1.l2.l3 | @supports (color: color-mix(in lab,red,red)) | .table :where(thead,tfoot)
+@layer utilities | @layer daisyui.l1.l2.l3 | @supports (color: color-mix(in lab,red,red)) | .textarea
+@layer utilities | @layer daisyui.l1.l2.l3 | @supports (color: color-mix(in lab,red,red)) | .textarea:focus
+@layer utilities | @layer daisyui.l1.l2.l3 | @supports (color: color-mix(in lab,red,red)) | .textarea:focus-within
+@layer utilities | @layer daisyui.l1.l2.l3 | @supports (color: color-mix(in lab,red,red)) | .toggle
+@layer utilities | @layer daisyui.l1.l2.l3 | @supports (color: color-mix(in lab,red,red)) | .toggle:before
+@layer utilities | @layer daisyui.l1.l2.l3 | @supports (color: color-mix(in lab,red,red)) | :is(.dock>*:not(:where(script,style,template))[aria-disabled=true],.dock>*:not(:where(script,style,template))[disabled])
+@layer utilities | @layer daisyui.l1.l2.l3 | @supports (color: color-mix(in lab,red,red)) | :is(.dock>*:not(:where(script,style,template))[aria-disabled=true],.dock>*:not(:where(script,style,template))[disabled]):hover
+@layer utilities | @layer daisyui.l1.l2.l3 | [dir=rtl] :is(:is(.breadcrumbs>menu,.breadcrumbs>ul,.breadcrumbs>ol)>li)+*:before
+@layer utilities | @layer daisyui.l1.l2.l3 | input.input
+@layer utilities | @layer daisyui.l1.l2.l3.l4 | .avatar
+@layer utilities | @layer daisyui.l1.l2.l3.l4 | .card figure
+@layer utilities | @layer daisyui.l1.l2.l3.l4 | .card figure:first-child
+@layer utilities | @layer daisyui.l1.l2.l3.l4 | .card figure:last-child
+@layer utilities | @layer daisyui.l1.l2.l3.l4 | .join-item>*
+@layer utilities | @media (forced-colors:active) | .forced-colors\:aria-selected\:border-4[aria-selected=true]
+@layer utilities | @media (hover:hover) | .enabled\:hover\:bg-primary\/10:enabled:hover
+@layer utilities | @media (hover:hover) | .hover\:bg-base-200:hover
+@layer utilities | @media (hover:hover) | .hover\:bg-base-content\/5:hover
+@layer utilities | @media (hover:hover) | .hover\:bg-current\/10:hover
+@layer utilities | @media (hover:hover) | .hover\:bg-primary\/10:hover
+@layer utilities | @media (hover:hover) | .hover\:bg-primary\/30:hover
+@layer utilities | @media (hover:hover) | .hover\:nas-text-primary:hover
+@layer utilities | @media (hover:hover) | .hover\:opacity-100:hover
+@layer utilities | @media (hover:hover) | .hover\:underline:hover
+@layer utilities | @media (hover:hover) | :is(:where(.group):hover .group-hover\:bg-primary)
+@layer utilities | @media (hover:hover) | :is(:where(.group):hover .group-hover\:opacity-100)
+@layer utilities | @media (hover:hover) | @supports (color: color-mix(in lab,red,red)) | .enabled\:hover\:bg-primary\/10:enabled:hover
+@layer utilities | @media (hover:hover) | @supports (color: color-mix(in lab,red,red)) | .hover\:bg-base-content\/5:hover
+@layer utilities | @media (hover:hover) | @supports (color: color-mix(in lab,red,red)) | .hover\:bg-current\/10:hover
+@layer utilities | @media (hover:hover) | @supports (color: color-mix(in lab,red,red)) | .hover\:bg-primary\/10:hover
+@layer utilities | @media (hover:hover) | @supports (color: color-mix(in lab,red,red)) | .hover\:bg-primary\/30:hover
+@layer utilities | @media (hover:hover) | @supports (color: color-mix(in lab,red,red)) | .hover\:nas-text-primary:hover
+@layer utilities | @media (pointer:coarse) | .pointer-coarse\:align-middle
+@layer utilities | @media (pointer:coarse) | .pointer-coarse\:hidden
+@layer utilities | @media (pointer:coarse) | .pointer-coarse\:inline-block
+@layer utilities | @media (pointer:coarse) | .pointer-coarse\:leading-6
+@layer utilities | @media (pointer:coarse) | .pointer-coarse\:max-w-full
+@layer utilities | @media (pointer:coarse) | .pointer-coarse\:min-h-11
+@layer utilities | @media (pointer:coarse) | .pointer-coarse\:opacity-100
+@layer utilities | @media (pointer:coarse) | .pointer-coarse\:truncate
+@layer utilities | @media (prefers-reduced-motion:reduce) | .motion-reduce\:\[animation\:none\]
+@layer utilities | @media (prefers-reduced-motion:reduce) | .motion-reduce\:animate-none
+@layer utilities | @media (prefers-reduced-motion:reduce) | .motion-reduce\:transition-none
+@layer utilities | @media (width<48rem) | .max-md\:basis-auto
+@layer utilities | @media (width<48rem) | .max-md\:break-words
+@layer utilities | @media (width<48rem) | .max-md\:has-\[\[data-bleed\]\]\:p-0:has(:is([data-bleed]))
+@layer utilities | @media (width<48rem) | .max-md\:hidden
+@layer utilities | @media (width<48rem) | .max-md\:line-clamp-2
+@layer utilities | @media (width<48rem) | .max-md\:ps-4
+@layer utilities | @media (width<48rem) | .max-md\:px-4
+@layer utilities | @media (width<48rem) | .max-md\:shrink-0
+@layer utilities | @media (width<48rem) | .max-md\:text-start
+@layer utilities | @media (width<48rem) | .max-md\:whitespace-normal
+@layer utilities | @media (width<48rem) | :root:has(.dock) .max-md\:\[\:root\:has\(\.dock\)_\&\]\:bottom-\[calc\(5rem\+env\(safe-area-inset-bottom\)\)\]
+@layer utilities | @media (width<48rem) | @layer daisyui.l1.l2 | .max-md\:steps-vertical
+@layer utilities | @media (width<48rem) | @layer daisyui.l1.l2 | .max-md\:steps-vertical .step
+@layer utilities | @media (width<48rem) | @layer daisyui.l1.l2 | .max-md\:steps-vertical .step:before
+@layer utilities | @media (width<48rem) | @layer daisyui.l1.l2 | [dir=rtl] :is(.max-md\:steps-vertical .step):before
+@layer utilities | @media (width>=40rem) | .sm\:inline
+@layer utilities | @media (width>=48rem) | .md\:border-b
+@layer utilities | @media (width>=48rem) | .md\:flex
+@layer utilities | @media (width>=48rem) | .md\:flex-grow
+@layer utilities | @media (width>=48rem) | .md\:flex-nowrap
+@layer utilities | @media (width>=48rem) | .md\:flex-row
+@layer utilities | @media (width>=48rem) | .md\:gap-4
+@layer utilities | @media (width>=48rem) | .md\:h-16
+@layer utilities | @media (width>=48rem) | .md\:hidden
+@layer utilities | @media (width>=48rem) | .md\:inline-flex
+@layer utilities | @media (width>=48rem) | .md\:items-center
+@layer utilities | @media (width>=48rem) | .md\:justify-between
+@layer utilities | @media (width>=48rem) | .md\:justify-center
+@layer utilities | @media (width>=48rem) | .md\:justify-start
+@layer utilities | @media (width>=48rem) | .md\:ms-auto
+@layer utilities | @media (width>=48rem) | .md\:px-7
+@layer utilities | @media (width>=48rem) | .md\:py-0
+@layer utilities | @media (width>=64rem) | .lg\:block
+@layer utilities | @media (width>=64rem) | .lg\:flex-row
+@layer utilities | @media (width>=64rem) | .lg\:min-h-0
+@layer utilities | @media (width>=64rem) | .lg\:overflow-visible
+@layer utilities | @media (width>=64rem) | .lg\:shrink-0
+@layer utilities | @media (width>=64rem) | .lg\:w-80
+@layer utilities | @media print | .print\:hidden
+@layer utilities | @media print | .print\:max-h-none
+@layer utilities | @media print | .print\:overflow-visible
+@layer utilities | @media print | .print\:static
+@layer utilities | @scope (:is(.join)) | :where(:scope>:first-child)
+@layer utilities | @scope (:is(.join)) | :where(:scope>:focus,:scope>:has(:focus))
+@layer utilities | @scope (:is(.join)) | :where(:scope>:last-child)
+@layer utilities | @scope (:is(.join)) | :where(:scope>:not(:first-child))
+@layer utilities | @scope (:is(.join)) | :where(:scope>:only-child)
+@layer utilities | @scope (:is(.join)) | @media (hover:hover) | :where(:scope>.btn:hover,:scope>:has(.btn:hover))
+@layer utilities | @starting-style | .starting\:opacity-0
+@layer utilities | @starting-style | .starting\:translate-y-2
+@layer utilities | @supports (color: color-mix(in lab,red,red)) | .backdrop\:bg-base-content\/40::backdrop
+@layer utilities | @supports (color: color-mix(in lab,red,red)) | .bg-primary\/10
+@layer utilities | @supports (color: color-mix(in lab,red,red)) | .bg-primary\/5
+@layer utilities | @supports (color: color-mix(in lab,red,red)) | .border-accent\/70
+@layer utilities | @supports (color: color-mix(in lab,red,red)) | .border-base-content\/10
+@layer utilities | @supports (color: color-mix(in lab,red,red)) | .border-info\/70
+@layer utilities | @supports (color: color-mix(in lab,red,red)) | .border-primary\/20
+@layer utilities | @supports (color: color-mix(in lab,red,red)) | .border-primary\/70
+@layer utilities | @supports (color: color-mix(in lab,red,red)) | .border-secondary\/70
+@layer utilities | @supports (color: color-mix(in lab,red,red)) | .data-highlighted\:bg-primary\/10[data-highlighted]
+@layer utilities | @supports (color: color-mix(in lab,red,red)) | .focus-visible\:bg-primary\/50:focus-visible
+@layer utilities | @supports (color: color-mix(in lab,red,red)) | .focus\:bg-primary\/10:focus
+@layer utilities | @supports (color: color-mix(in lab,red,red)) | .nas-btn-ink.btn-accent
+@layer utilities | @supports (color: color-mix(in lab,red,red)) | .nas-btn-ink.btn-error
+@layer utilities | @supports (color: color-mix(in lab,red,red)) | .nas-btn-ink.btn-info
+@layer utilities | @supports (color: color-mix(in lab,red,red)) | .nas-btn-ink.btn-primary
+@layer utilities | @supports (color: color-mix(in lab,red,red)) | .nas-btn-ink.btn-secondary
+@layer utilities | @supports (color: color-mix(in lab,red,red)) | .nas-btn-ink.btn-success
+@layer utilities | @supports (color: color-mix(in lab,red,red)) | .nas-btn-ink.btn-warning
+@layer utilities | @supports (color: color-mix(in lab,red,red)) | .nas-text-accent
+@layer utilities | @supports (color: color-mix(in lab,red,red)) | .nas-text-error
+@layer utilities | @supports (color: color-mix(in lab,red,red)) | .nas-text-info
+@layer utilities | @supports (color: color-mix(in lab,red,red)) | .nas-text-primary
+@layer utilities | @supports (color: color-mix(in lab,red,red)) | .nas-text-secondary
+@layer utilities | @supports (color: color-mix(in lab,red,red)) | .nas-text-success
+@layer utilities | @supports (color: color-mix(in lab,red,red)) | .nas-text-warning
+@layer utilities | @supports (color: color-mix(in lab,red,red)) | .ring-base-content\/20
+@layer utilities | @supports (color: color-mix(in lab,red,red)) | .text-base-content\/70
+@layer utilities | @supports (color: color-mix(in lab,red,red)) | :where(.divide-base-content\/10>:not(:last-child))
+@layer utilities.nas | :is(.input,.textarea,.select):has(>:is(input,textarea,select)[aria-invalid=true])
+@layer utilities.nas | :is(.input,.textarea,.select):has(>:is(input,textarea,select)[aria-invalid=true]:focus-visible)
+@layer utilities.nas | :is(.input,.textarea,.select,.btn)[aria-invalid=true]
+@layer utilities.nas | :is(.input,.textarea,.select,.btn)[aria-invalid=true]:focus-visible
+@layer utilities.nas | @supports (color: color-mix(in lab,red,red)) | :is(.input,.textarea,.select):has(>:is(input,textarea,select)[aria-invalid=true]:focus-visible)
+@layer utilities.nas | @supports (color: color-mix(in lab,red,red)) | :is(.input,.textarea,.select,.btn)[aria-invalid=true]:focus-visible
+@media (forced-colors:active) | :is([data-part=column-resize-handle],[data-part=splitter]):is(:hover,:focus-visible)
+@media (forced-colors:active) | [data-part=splitter]>div
+@media (forced-colors:active) | [role=tree]:focus [data-part=tree-node][data-highlighted]
+@media (forced-colors:active) | nas-menu-items [role^=menuitem]:focus
+@media (forced-colors:active) | nas-option-row[data-highlighted]
+@media (prefers-color-scheme:dark) | :root:not([data-scheme])
+@media print | :has(>[data-part=table])
+@media print | :is([data-part=shell-content],[data-part=frame-columns],[data-part=frame-body],[data-part=frame-cards])
+@media print | :is([data-part=shell],[data-part=shell-frame],[data-part=shell-column])
+@media print | :is(nas-page-header,nas-modal-band,nas-identity-band,nas-detail-list,nas-tabs,nas-value,nas-alert-banner,nas-empty-state,nas-record-view,nas-select,nas-multi-select,nas-combobox,nas-menu,nas-config-field) :is(*,*:before,*:after)
+@media print | :is(nas-page-header,nas-modal-band,nas-identity-band,nas-detail-list,nas-tabs,nas-value,nas-alert-banner,nas-empty-state,nas-record-view,nas-select,nas-multi-select,nas-combobox,nas-menu,nas-config-field) :is(.truncate,.line-clamp-2)
+@media print | [data-part=skip-link]
+@media print | [data-part=table-scroll]
+@media print | [data-part=table] :is(.truncate,[class*=line-clamp-])
+@media print | [data-part=table] tr
+@media print | nas-sidebar
+@supports (color: color-mix(in lab,red,red)) | :where(:root,[data-theme])
+[data-scheme=dark]
+[data-scheme=darker]
+[data-scheme=light]
+[data-theme=nas-example]
+[data-theme^=nas-]

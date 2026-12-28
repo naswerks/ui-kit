@@ -1,0 +1,8 @@
+/*
+ * @naswerks/ui-kit — the examples' stylesheet, opt-in, for a demo, a gallery or a documentation site that renders the kit's
+ * examples (`@naswerks/ui-kit/examples`). It registers the classes the examples use that no part does (examples-classes.txt beside
+ * it). A production page never imports it, and never imports the examples.
+ *
+ *   @import "@naswerks/ui-kit/styles/examples.css";
+ */
+@source "./examples-classes.txt";

@@ -1,0 +1,13 @@
+<div class="h-72 rounded-box border border-base-300 bg-base-100" nasTableScroll [nasTableScrollFill]="false" tabindex="0" aria-label="Entries">
+  <table class="table table-fixed w-full" [nasTable]="entries" nasInfiniteScroll>
+    <thead nasStickyHeader>
+      <tr><th>Entry</th></tr>
+    </thead>
+    <tbody>
+      @for (row of entries.rows(); track row.id) {
+        <tr><td>{{ row.text }}</td></tr>
+      }
+    </tbody>
+    <tbody nasTableState></tbody>
+  </table>
+</div>

@@ -1,0 +1,8 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "outDir": "./out-tsc/examples",
+    "types": []
+  },
+  "files": ["src/examples/main.ts", "src/examples/main.server.ts"]
+}

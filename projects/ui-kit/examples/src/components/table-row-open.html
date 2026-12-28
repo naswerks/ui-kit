@@ -1,0 +1,25 @@
+<div class="flex flex-col gap-2">
+  <div class="card border border-base-300 bg-base-100">
+    <div class="overflow-x-auto">
+      <table class="table w-full" [nasTable]="tickets">
+        <thead>
+          <tr><th class="w-3/5">Ticket</th><th class="w-1/5">Status</th><th class="w-1/5 text-end">Star</th></tr>
+        </thead>
+        <tbody>
+          @for (row of tickets.rows(); track row.id) {
+            <tr class="hover:bg-base-200" [nasTableRow]="row.id">
+              <td><button type="button" class="link link-hover text-start font-medium" nasTableRowLink (click)="opened.set(row.title)">{{ row.title }}</button></td>
+              <td>{{ row.status }}</td>
+              <td class="text-end">
+                <button type="button" class="btn btn-ghost btn-xs" [attr.aria-pressed]="starred().includes(row.id)" (click)="star(row.id)">
+                  {{ starred().includes(row.id) ? 'Starred' : 'Star' }}
+                </button>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <p class="m-0 text-sm" role="status">{{ opened() ? 'Opened: ' + opened() : '' }}</p>
+</div>

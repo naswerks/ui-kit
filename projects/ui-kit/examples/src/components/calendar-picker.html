@@ -1,0 +1,4 @@
+<button #picker="nasPopover" type="button" class="btn btn-outline btn-primary btn-sm nas-btn-ink" [nasPopover]="panel" (nasPopoverOpened)="focusCalendar()">{{ shown() }}</button>
+<ng-template #panel>
+  <nas-calendar label="Due date" testId="due" [(value)]="day" (committed)="picker.close(true)" />
+</ng-template>

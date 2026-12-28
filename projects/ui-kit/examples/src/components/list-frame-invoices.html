@@ -1,0 +1,24 @@
+<div class="h-96">
+  <nas-list-frame heading="Invoices" testId="invoices">
+    <button frame-actions type="button" class="btn btn-primary btn-sm">New invoice</button>
+    <div frame-toolbar class="join" role="group" aria-label="Show">
+      @for (each of arms; track each) {
+        <button type="button" class="btn btn-sm join-item" [class.btn-active]="arm() === each" [attr.aria-pressed]="arm() === each" (click)="arm.set(each)">
+          {{ each }}
+        </button>
+      }
+    </div>
+    <nas-page-state [hasData]="arm() === 'rows'" [loading]="arm() === 'loading'" [error]="arm() === 'error' ? 'The invoices could not be read.' : null"
+                    [denied]="arm() === 'denied'" emptyText="No invoices yet" testId="invoices-state" (retry)="arm.set('rows')">
+      <table class="table table-sm">
+        <thead><tr><th>Invoice</th></tr></thead>
+        <tbody>
+          @for (row of rows; track row) {
+            <tr><td>{{ row }}</td></tr>
+          }
+        </tbody>
+      </table>
+      <button state-action type="button" class="btn btn-primary btn-sm">New invoice</button>
+    </nas-page-state>
+  </nas-list-frame>
+</div>

@@ -1,0 +1,186 @@
+<article class="flex flex-col gap-3 md:h-[calc(100dvh-6rem)]" data-demo-part="record-editor">
+  <div class="flex flex-wrap items-center gap-2">
+    <div class="join" role="group" aria-label="Show every field as">
+      @for (choice of looks; track choice) {
+        <button type="button" class="btn btn-sm join-item" [class.btn-primary]="look() === choice" [attr.aria-pressed]="look() === choice"
+                [attr.data-look]="choice" (click)="look.set(choice)">{{ choice }}</button>
+      }
+    </div>
+    <button type="button" class="btn btn-outline btn-primary btn-sm nas-btn-ink" data-testid="record-push" (click)="push()">Push a refresh</button>
+    <span class="text-sm text-base-content/70">Pushes: <span data-testid="record-pushes">{{ pushes() }}</span>; changes reported:
+      <span data-testid="record-reported">{{ reported() }}</span></span>
+  </div>
+
+  <nas-editor-frame heading="Support agreement" testId="record" [saveState]="saveState()"
+                    [sections]="[{ id: 'record-customer', label: 'Customer' }, { id: 'record-terms', label: 'Terms' }, { id: 'record-scope', label: 'Scope' }, { id: 'record-lines', label: 'Lines' }]">
+    <div class="flex flex-col gap-6">
+      <section id="record-customer" tabindex="-1" class="grid gap-3 md:grid-cols-2" aria-labelledby="record-customer-heading">
+        <h2 id="record-customer-heading" class="m-0 text-lg font-semibold md:col-span-2">Customer</h2>
+        <div data-field="name">
+          <nas-field label="Agreement" [state]="state()" [submitted]="erring()" testId="field-name">
+            <input nasFieldInput class="input w-full" required [attr.pattern]="erring() ? '^$' : null" [value]="f.name()"
+                   (input)="write('name', $event)" (change)="committed()" data-testid="record-name" />
+          </nas-field>
+        </div>
+        <div data-field="company">
+          <nas-field label="Company" [state]="state()" [submitted]="erring()">
+            <nas-combobox [suggest]="suggest" typed [(value)]="f.company" [invalid]="erring()" [errors]="erring() ? errors : []" testId="record-company"
+                          (typing)="typed()" (committed)="committed()" />
+          </nas-field>
+        </div>
+        <div data-field="summary" class="md:col-span-2">
+          <nas-field label="Summary" [state]="state()" [submitted]="erring()">
+            <textarea nasFieldInput nasGrow="5" rows="2" class="textarea w-full" [required]="erring()" [value]="erring() ? '' : f.summary()"
+                      (input)="write('summary', $event)" (change)="committed()" data-testid="record-summary"></textarea>
+          </nas-field>
+        </div>
+        <div data-field="tier">
+          <nas-field label="Tier" hint="Gold is no longer offered" [state]="state()" [submitted]="erring()">
+            <nas-select [options]="tiers" [(value)]="f.tier" staleLabel="Gold" [invalid]="erring()" [errors]="erring() ? errors : []" testId="record-tier"
+                        (committed)="committed()" />
+          </nas-field>
+        </div>
+        <div data-field="tags">
+          <nas-field label="Tags" [state]="state()" [submitted]="erring()">
+            <nas-multi-select [options]="tags" [(value)]="f.tags" [invalid]="erring()" [errors]="erring() ? errors : []" testId="record-tags"
+                              (committed)="committed()" />
+          </nas-field>
+        </div>
+      </section>
+
+      <section id="record-terms" tabindex="-1" class="grid gap-3 md:grid-cols-2" aria-labelledby="record-terms-heading">
+        <h2 id="record-terms-heading" class="m-0 text-lg font-semibold md:col-span-2">Terms</h2>
+        <div data-field="amount">
+          <nas-field label="Amount" [state]="state()" [submitted]="erring()">
+            <nas-money-box [(value)]="f.amount" [min]="0" [invalid]="erring()" [errors]="erring() ? errors : []" testId="record-amount"
+                           (typing)="typed()" (committed)="committed()" />
+          </nas-field>
+        </div>
+        <div data-field="discount">
+          <nas-field label="Discount, %" [state]="state()" [submitted]="erring()">
+            <input nasFieldInput type="number" min="0" max="100" class="input w-full" [attr.max]="erring() ? -1 : 100" [value]="f.discount()"
+                   (input)="write('discount', $event)" (change)="committed()" data-testid="record-discount" />
+          </nas-field>
+        </div>
+        <div data-field="starts">
+          <nas-field label="Starts" [state]="state()" [submitted]="erring()">
+            <input nasFieldInput type="date" class="input w-full" [attr.max]="erring() ? '2000-01-01' : null" [value]="f.starts()"
+                   (input)="write('starts', $event)" (change)="committed()" data-testid="record-starts" />
+          </nas-field>
+        </div>
+        <div data-field="period">
+          <nas-field label="Period" [state]="state()" [submitted]="erring()">
+            <nas-date-range [(value)]="f.period" [invalid]="erring()" [errors]="erring() ? errors : []" testId="record-period" (typing)="typed()"
+                            (committed)="committed()" />
+          </nas-field>
+        </div>
+        <div data-field="currency">
+          <nas-field label="Currency" [state]="state()" [submitted]="erring()">
+            <nas-select [options]="currencies" [(value)]="f.currency" [invalid]="erring()" [errors]="erring() ? errors : []" testId="record-currency"
+                        (committed)="committed()" />
+          </nas-field>
+        </div>
+        <div data-field="seats">
+          <nas-field label="Seats" [state]="state()" [submitted]="erring()">
+            <input nasFieldInput type="number" min="1" class="input w-full" [attr.max]="erring() ? 0 : null" [value]="f.seats()"
+                   (input)="write('seats', $event)" (change)="committed()" data-testid="record-seats" />
+          </nas-field>
+        </div>
+        <div data-field="renews" class="md:col-span-2">
+          <label class="flex cursor-pointer items-center gap-2">
+            <input type="checkbox" class="toggle toggle-primary" [checked]="f.renews()" [disabled]="state() !== 'editable'"
+                   (change)="f.renews.set($any($event.target).checked); committed()" data-testid="record-renews" />
+            Renews by itself
+          </label>
+        </div>
+      </section>
+
+      <section id="record-scope" tabindex="-1" class="grid gap-3 md:grid-cols-2" aria-labelledby="record-scope-heading">
+        <h2 id="record-scope-heading" class="m-0 text-lg font-semibold md:col-span-2">Scope</h2>
+        <div data-field="deliverables" class="md:col-span-2">
+          <nas-field label="Deliverables" [state]="state()" [submitted]="erring()">
+            <nas-bullet-list [(value)]="f.deliverables" [invalid]="erring()" [errors]="erring() ? errors : []" testId="record-deliverables"
+                             (typing)="typed()" (committed)="committed()" />
+          </nas-field>
+        </div>
+        <div data-field="regions">
+          <nas-field label="Regions" [state]="state()" [submitted]="erring()">
+            <nas-tree checkable height="14rem" [nodes]="regions" [(expanded)]="regionsOpen" [(value)]="f.regions" [invalid]="erring()"
+                      [errors]="erring() ? errors : []" testId="record-regions" (committed)="committed()" />
+          </nas-field>
+        </div>
+        <div class="flex flex-col gap-3">
+          <div data-field="owner">
+            <nas-field label="Owner" [state]="state()" [submitted]="erring()">
+              <nas-select [options]="people" [(value)]="f.owner" [invalid]="erring()" [errors]="erring() ? errors : []" testId="record-owner"
+                          (committed)="committed()" />
+            </nas-field>
+          </div>
+          <div data-field="reviewers">
+            <nas-field label="Reviewers" [state]="state()" [submitted]="erring()">
+              <nas-multi-select [options]="people" [(value)]="f.reviewers" [invalid]="erring()" [errors]="erring() ? errors : []"
+                                testId="record-reviewers" (committed)="committed()" />
+            </nas-field>
+          </div>
+          <div data-field="priority">
+            <nas-field label="Priority" [state]="state()" [submitted]="erring()">
+              <nas-select [options]="priorities" [(value)]="f.priority" [invalid]="erring()" [errors]="erring() ? errors : []" testId="record-priority"
+                          (committed)="committed()" />
+            </nas-field>
+          </div>
+        </div>
+      </section>
+
+      <section id="record-lines" tabindex="-1" class="flex flex-col gap-3" aria-labelledby="record-lines-heading">
+        <h2 id="record-lines-heading" class="m-0 text-lg font-semibold">Lines</h2>
+        <div data-field="lines" class="overflow-x-auto">
+          <table class="table table-sm" aria-labelledby="record-lines-heading">
+            <thead>
+              <tr>
+                <th class="w-10"><span class="sr-only">Move</span></th>
+                <th>Item</th>
+                <th class="w-24">Quantity</th>
+                <th class="w-12"><span class="sr-only">Remove</span></th>
+              </tr>
+            </thead>
+            <tbody cdkDropList [cdkDropListDisabled]="state() !== 'editable'" (cdkDropListDropped)="moveLine($event)">
+              @for (line of f.lines(); track line.id; let i = $index) {
+                <tr cdkDrag [attr.data-line]="line.id">
+                  <td>
+                    <span cdkDragHandle class="flex h-6 w-6 cursor-grab items-center justify-center" aria-hidden="true"><nas-glyph name="grip" class="h-4 w-4" /></span>
+                  </td>
+                  <td>
+                    <input class="input input-sm w-full" [attr.aria-label]="'Item ' + (i + 1)" [value]="line.item" [readonly]="state() !== 'editable'"
+                           (input)="editLine(line, $any($event.target).value)" (change)="committed()" [attr.data-testid]="'record-line-' + (i + 1)" />
+                  </td>
+                  <td>{{ line.quantity }}</td>
+                  <td>
+                    <button type="button" class="btn btn-ghost btn-xs btn-square" [attr.aria-label]="'Remove ' + (line.item || 'the empty line')"
+                            [disabled]="state() !== 'editable'" (click)="removeLine(line)"><nas-glyph name="cross" class="h-4 w-4" /></button>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+          <button type="button" class="btn btn-ghost btn-sm" [disabled]="state() !== 'editable'" data-testid="record-add-line" (click)="addLine()">
+            Add a line
+          </button>
+        </div>
+        <div class="grid gap-3 md:grid-cols-2">
+          <div data-field="note">
+            <nas-field label="Internal note" [state]="state()" [submitted]="erring()">
+              <textarea nasFieldInput nasGrow="4" rows="1" class="textarea w-full" [required]="erring()" [value]="erring() ? '' : f.note()"
+                        (input)="write('note', $event)" (change)="committed()" data-testid="record-note"></textarea>
+            </nas-field>
+          </div>
+          <div data-field="reference">
+            <nas-field label="Reference" [state]="state()" [submitted]="erring()">
+              <input nasFieldInput class="input w-full" [attr.pattern]="erring() ? '^$' : null" [value]="f.reference()"
+                     (input)="write('reference', $event)" (change)="committed()" data-testid="record-reference" />
+            </nas-field>
+          </div>
+        </div>
+      </section>
+    </div>
+  </nas-editor-frame>
+</article>

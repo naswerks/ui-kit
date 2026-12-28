@@ -1,0 +1,11 @@
+@if (picture(); as address) {
+  <div class="avatar" data-part="avatar">
+    <div [class]="look().box"><img [src]="address" [alt]="name()" [nasTestId]="testId()" (error)="onFailed()" /></div>
+  </div>
+} @else {
+  <div class="avatar avatar-placeholder" data-part="avatar">
+    <div class="bg-neutral text-neutral-content" [class]="look().box" role="img" [attr.aria-label]="name()" [nasTestId]="testId()" data-part="avatar-initials">
+      <span [class]="look().textClass" aria-hidden="true">{{ initials() }}</span>
+    </div>
+  </div>
+}

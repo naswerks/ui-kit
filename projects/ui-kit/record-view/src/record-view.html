@@ -1,0 +1,18 @@
+<dialog class="modal" #dialog (close)="onClosed()" [nasTestId]="testId()" [nasLabelledBy]="band.headingId">
+  <div class="modal-box w-11/12 max-w-3xl overflow-hidden p-0">
+    <nas-modal-band #band [heading]="heading()" [context]="subheading()" contextKind="mono" [testId]="testId()" (dismiss)="close()">
+      <ng-container ngProjectAs="[band-icon]"><ng-content select="[band-icon]" /></ng-container>
+      <ng-container ngProjectAs="[band-badges]"><ng-content select="[view-badges]" /></ng-container>
+    </nas-modal-band>
+    <div class="max-h-[70dvh] space-y-4 overflow-y-auto px-6 py-4 max-md:px-4">
+      <ng-content />
+    </div>
+    <div class="modal-action mt-0 px-6 pb-4 max-md:px-4">
+      <ng-content select="[view-actions]" />
+      <button type="button" class="btn btn-outline btn-primary btn-sm nas-btn-ink" [nasTestId]="cancelId()" (click)="close()">{{ words.close }}</button>
+    </div>
+  </div>
+  <!-- The backdrop is the pointer's way out; the keyboard has the close mark, Close and Escape, so it is no Tab stop and no third Close -->
+  <form method="dialog" class="modal-backdrop"><button type="submit" tabindex="-1" aria-hidden="true">{{ words.close }}</button></form>
+  <nas-live-region />
+</dialog>

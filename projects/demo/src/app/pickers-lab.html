@@ -1,0 +1,35 @@
+<article class="flex max-w-4xl flex-col gap-6" data-demo-part="pickers-lab">
+  <h1 class="text-2xl font-bold">pickers-lab</h1>
+  <p class="m-0 text-sm" role="status" data-testid="said">{{ said() }}</p>
+
+  <div class="flex flex-wrap items-start gap-4">
+    <nas-menu label="Links" [items]="links" testId="links" (picked)="said.set($event)" />
+    <nas-menu label="Choices" [items]="choices()" testId="choices" (picked)="choose($event)" />
+  </div>
+
+  <div class="card max-w-md border border-base-300 bg-base-100 p-4" tabindex="0" data-testid="board" [nasContextMenu]="board" nasContextMenuLabel="Board actions"
+       nasContextMenuTestId="board-menu" (picked)="said.set($event)">
+    <p class="m-0">A board</p>
+    <div class="rounded-box border border-base-300 p-4" tabindex="0" data-testid="card" [nasContextMenu]="card" nasContextMenuLabel="Card actions"
+         nasContextMenuTestId="card-menu" (picked)="said.set($event)">
+      A card on it
+    </div>
+  </div>
+
+  <div class="flex items-start gap-4">
+    <div class="w-28"><nas-select label="Short" [options]="short" [search]="false" testId="short" /></div>
+    <div class="w-28"><nas-select label="Short, searched" [options]="short" [search]="true" testId="short-searched" /></div>
+    <div class="w-28"><nas-select label="Long" [options]="long" testId="long" /></div>
+    <div class="w-28"><nas-multi-select label="Long, several" [options]="long" testId="long-several" /></div>
+  </div>
+
+  <div class="flex max-w-sm flex-col gap-3">
+    <nas-select label="Fails once" [suggest]="failsOnce" testId="fails" [(value)]="found" />
+    <nas-select label="Loaded by the page" [options]="teams()" [loading]="loading()" [failed]="failed()" value="design" testId="page-loaded"
+                (retry)="load()" />
+    <div class="rounded-box border border-base-300 p-2" tabindex="0" [nasContextMenu]="card" nasContextMenuTestId="held-menu" data-testid="held">
+      <button type="button" class="btn btn-sm" nasTooltip="Sends the report again" data-testid="held-button">Resend</button>
+    </div>
+    <nas-combobox label="Fails always" [suggest]="failsAlways" testId="fails-always" />
+  </div>
+</article>

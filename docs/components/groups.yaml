@@ -1,0 +1,25 @@
+groups:
+  - folder: actions
+    label: Actions
+    order: 1
+  - folder: forms
+    label: Forms
+    order: 2
+  - folder: data
+    label: Data display
+    order: 3
+  - folder: feedback
+    label: Feedback
+    order: 4
+  - folder: overlays
+    label: Overlays
+    order: 5
+  - folder: navigation
+    label: Navigation
+    order: 6
+  - folder: layout
+    label: Layout
+    order: 7
+  - folder: utilities
+    label: Utilities
+    order: 8

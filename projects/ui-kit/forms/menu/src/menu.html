@@ -1,0 +1,15 @@
+<button #trigger type="button" [class]="triggerClass()" [disabled]="disabled()" aria-haspopup="menu" [attr.aria-expanded]="open()"
+        [nasControls]="open() ? menuId : null" [attr.aria-label]="variant() === 'icon' ? label() : null" data-part="menu-trigger"
+        [nasTestId]="testId()" (click)="toggle()" (keydown)="onTriggerKeydown($event)">
+  @if (variant() === 'icon') {
+    <nas-glyph name="more" class="h-4 w-4" />
+  } @else {
+    <span class="truncate" data-part="menu-label">{{ label() }}</span>
+    <nas-glyph name="chevronDown" class="h-4 w-4 opacity-70 transition-transform duration-150 motion-reduce:transition-none" [class.rotate-180]="open()" />
+  }
+</button>
+
+@if (open()) {
+  <nas-list-panel [at]="trigger" [open]="true" [align]="align()" width="12rem" [listId]="menuId" [label]="label()" part="menu-list"
+                  [testId]="testId()" [actions]="items()" [row]="rowTemplate()?.template ?? null" (run)="run($event)" (ticked)="picked.emit($event.id)" (dismiss)="onDismiss($event)" />
+}

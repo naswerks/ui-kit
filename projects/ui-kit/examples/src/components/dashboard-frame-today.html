@@ -1,0 +1,16 @@
+<nas-dashboard-frame heading="Today" testId="today" cardWidth="min(12rem, 45%)">
+  <label frame-filters class="flex flex-col gap-1 text-xs">
+    Store
+    <select class="select select-sm">
+      <option>All stores</option>
+    </select>
+  </label>
+  @for (card of cards; track card.title) {
+    <div class="card card-border">
+      <div class="card-body p-4">
+        <p class="m-0 text-sm text-base-content/70">{{ card.title }}</p>
+        <p class="m-0 text-2xl font-semibold">{{ card.value }}</p>
+      </div>
+    </div>
+  }
+</nas-dashboard-frame>

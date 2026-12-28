@@ -1,0 +1,144 @@
+/*
+ * @naswerks/ui-kit — the touch frame, opt-in: what a page gets on a touch screen and on a phone, with nothing asked of the page.
+ * Every control at a touch size, a field that never zooms, a long press that shows a control's tooltip and not the platform's
+ * callout, every modal as a sheet below `md`, one-line tab strips, and a grid row's square control kept to its column. Nothing
+ * here applies on a fine pointer from `md` (48rem) up, so a desktop is unchanged. Import it after the required stylesheet:
+ *
+ *   @import "@naswerks/ui-kit/styles/touch.css";
+ *
+ * It changes these daisyUI classes and variables: --size-field and --size-selector (on a coarse pointer), input, textarea and
+ * select (their font size on a coarse pointer), modal and modal-box (a sheet below md; the box's width, max-width and max-height
+ * set with !important, since they override a template's desktop size), modal-action, tabs and tab (one line below md), and a
+ * ghost btn-xs square or circle alone in a table cell (on a coarse pointer from md).
+ *
+ * All but one rule sit in the nested layer utilities > nas, so they beat daisyUI's own and a plain utility in a template still
+ * beats them. The touch size is unlayered on :root and on every theme scope, above a theme's own, so it holds over a theme's size
+ * declarations, the engine's and a region's included, whichever sheet comes first. It also gives the shell's frame the dock's room
+ * on a phone and the short screen's scrolling column, by the frame's own data-part.
+ */
+
+/* The touch size: daisyUI derives every control's height from --size-field and a checkbox's or a toggle's from --size-selector.
+   At 0.3rem a button is 48px and btn-xs 29px. By the pointer, never the width: a touch laptop gets the comfort, a narrow
+   desktop window keeps the mouse's density. */
+@media (pointer: coarse) {
+  :root,
+  :root[data-theme],
+  :root [data-theme] {
+    --size-field: 0.3rem;
+    --size-selector: 0.3rem;
+  }
+}
+
+@layer utilities {
+  @layer nas {
+    /* A field never zooms: a phone zooms the page when a field under 16px takes focus, so on a touch screen every field is at
+       least 16px (1em keeps a larger inherited size). */
+    @media (pointer: coarse) {
+      :is(.input, .textarea, .select) {
+        font-size: max(1rem, 1em);
+      }
+    }
+
+    /* A long press shows a control's tooltip, not the platform's callout: the tooltip marks such a host
+       `data-tooltip-press` on a touch screen only. */
+    @media (pointer: coarse) {
+      [data-tooltip-press] {
+        -webkit-touch-callout: none;
+      }
+    }
+
+    @media (width < 48rem) {
+      /* Every modal is a sheet: anchored at the foot and full width, up to the screen's height less the top inset, scrolling
+         inside; its actions sticky at the foot, wrapping, each button growing, padded for the home indicator. */
+      .modal {
+        place-items: end center;
+      }
+
+      .modal-box {
+        width: 100% !important;
+        max-width: 100% !important;
+        max-height: calc(100dvh - env(safe-area-inset-top) - 1rem) !important;
+        --modal-bl: 0;
+        --modal-br: 0;
+      }
+
+      /* The action bar: sticky at the box's foot, a top rule, the box's gutters covered. A box drawn edge to edge (p-0, the
+         record view) pads its own bar and sits flush. */
+      .modal-box .modal-action {
+        position: sticky;
+        bottom: -1.5rem;
+        z-index: 1;
+        flex-wrap: wrap;
+        margin-inline: -1.5rem;
+        margin-bottom: -1.5rem;
+        padding: 0.75rem 1.5rem max(0.75rem, env(safe-area-inset-bottom));
+        border-top: 1px solid var(--color-base-300);
+        background-color: var(--color-base-100);
+      }
+
+      .modal-box.p-0 .modal-action {
+        bottom: 0;
+        margin-inline: 0;
+        margin-bottom: 0;
+      }
+
+      .modal-action > .btn {
+        flex: 1 1 auto;
+      }
+
+      /* One-line tab strips: a strip stays one line and scrolls sideways, its scrollbar shown on hover only. Tabs that hold their
+         panels (daisyUI's radio tabs with `tab-content`) are no strip: each panel wraps under the row. */
+      .tabs:not(:has(> .tab-content)) {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        overflow-y: hidden;
+        scrollbar-width: none;
+      }
+
+      .tabs:not(:has(> .tab-content)):hover {
+        scrollbar-width: thin;
+      }
+
+      .tabs:not(:has(> .tab-content)) > .tab {
+        flex-shrink: 0;
+        white-space: nowrap;
+      }
+
+      /* The dock's room: the shell's dock is fixed to the screen's foot, so the column beside the sidebar ends above it, its height
+         and the home indicator's, and no page or footer is drawn under it. */
+      [data-part='shell-frame']:has([data-part='dock']) > [data-part='shell-column'] {
+        padding-bottom: calc(4rem + env(safe-area-inset-bottom));
+      }
+    }
+
+    /* A grid row's square control on a touch screen from md keeps the mouse's 24px, and its cell pads 2px, so it stays in its
+       narrow column beside the name. Below md the touch size gives it its own room. */
+    @media (pointer: coarse) and (width >= 48rem) {
+      :is(td, th):has(> .btn.btn-ghost.btn-xs:is(.btn-square, .btn-circle):only-child) {
+        padding-inline: 2px;
+      }
+
+      :is(td, th) > .btn.btn-ghost.btn-xs:is(.btn-square, .btn-circle):only-child {
+        --size: 1.5rem;
+      }
+    }
+    /* A short touch screen, a phone held sideways, reaches md, so the sidebar, the top bar and the footer all draw. The column
+       beside the sidebar scrolls as one: the top bar scrolls away, the page keeps a whole screen's height, and the footer sits
+       after it, one scroll away. A menu inside the shell scrolls inside itself rather than running past the screen's foot. */
+    @media (pointer: coarse) and (max-height: 30rem) and (width >= 48rem) {
+      [data-part='shell-frame'] > [data-part='shell-column'] {
+        overflow-y: auto;
+      }
+
+      [data-part='shell-frame'] > [data-part='shell-column'] > [data-part='shell-content'] {
+        flex: none;
+        height: 100dvh;
+      }
+
+      details > .nas-float {
+        max-height: calc(100dvh - 5rem);
+        overflow-y: auto;
+      }
+    }
+  }
+}

@@ -1,0 +1,27 @@
+<div [attr.class]="boxClass()">
+  <div class="flex flex-col items-center justify-center gap-4">
+    @if (icon()) {
+      <div class="text-4xl opacity-50" aria-hidden="true">{{ icon() }}</div>
+    } @else {
+      <ng-content select="[empty-icon]" />
+    }
+    <!-- The title at the level the page gives it: one element, whichever its tag -->
+    @switch (level()) {
+      @case (1) { <h1 [attr.class]="headingClass" [nasTestId]="titleId()"><ng-container [ngTemplateOutlet]="titleText" /></h1> }
+      @case (2) { <h2 [attr.class]="headingClass" [nasTestId]="titleId()"><ng-container [ngTemplateOutlet]="titleText" /></h2> }
+      @case (4) { <h4 [attr.class]="headingClass" [nasTestId]="titleId()"><ng-container [ngTemplateOutlet]="titleText" /></h4> }
+      @case (5) { <h5 [attr.class]="headingClass" [nasTestId]="titleId()"><ng-container [ngTemplateOutlet]="titleText" /></h5> }
+      @case (6) { <h6 [attr.class]="headingClass" [nasTestId]="titleId()"><ng-container [ngTemplateOutlet]="titleText" /></h6> }
+      @default { <h3 [attr.class]="headingClass" [nasTestId]="titleId()"><ng-container [ngTemplateOutlet]="titleText" /></h3> }
+    }
+    @if (description()) {
+      <p class="opacity-70">{{ description() }}</p>
+    }
+    @if (actionLabel()) {
+      <button type="button" class="btn btn-primary mt-4" [nasTestId]="testId()" (click)="action.emit()">{{ actionLabel() }}</button>
+    }
+    <ng-content />
+  </div>
+</div>
+
+<ng-template #titleText>{{ heading() }}</ng-template>

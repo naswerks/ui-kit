@@ -1,0 +1,12 @@
+<div class="h-80 rounded-box border border-base-300 bg-base-100" nasTableScroll [nasTableScrollFill]="false" tabindex="0" aria-label="Parcels">
+  <table class="table table-fixed w-full" [nasTable]="parcels">
+    <thead nasStickyHeader>
+      <tr><th class="w-1/2">Parcel</th><th class="w-1/2 text-end">Weight, kg</th></tr>
+    </thead>
+    <tbody [nasVirtualRows]="parcels" #shown="nasVirtualRows">
+      @for (row of shown.rows(); track row.id) {
+        <tr [nasTableRow]="row.id"><td class="font-mono">{{ row.code }}</td><td class="text-end tabular-nums">{{ row.weight }}</td></tr>
+      }
+    </tbody>
+  </table>
+</div>

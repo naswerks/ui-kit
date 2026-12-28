@@ -1,0 +1,37 @@
+<ul #list class="m-0 flex list-none flex-col gap-1 p-0" cdkDropList [id]="listId" cdkDropListLockAxis="y" [cdkDropListDisabled]="!changeable()"
+    [attr.aria-label]="label()" [nasTestId]="testId()" data-part="bullet-list" (cdkDropListDropped)="onDropped($event)">
+  @for (row of items(); track row.key; let i = $index) {
+    <li class="flex items-start gap-1" cdkDrag data-part="bullet-item">
+      <span cdkDragHandle class="mt-2 flex h-6 w-6 shrink-0 cursor-grab items-center justify-center rounded-field opacity-70 hover:bg-base-200"
+            aria-hidden="true" data-part="bullet-handle"><nas-glyph name="grip" class="h-4 w-4" /></span>
+      <span class="mt-2.5 shrink-0 leading-none" aria-hidden="true">•</span>
+      <textarea
+        class="textarea textarea-sm min-h-0 w-full resize-none"
+        rows="1"
+        [nasGrow]="rows()"
+        [id]="boxId(row)"
+        [value]="row.text"
+        [disabled]="disabled()"
+        [readonly]="readonly()"
+        [attr.aria-label]="words.item(i + 1, items().length)"
+        [attr.aria-invalid]="errorShown() || null"
+        [attr.aria-required]="(required() && i === 0) || null"
+        [nasTestId]="itemId(i)"
+        data-part="bullet-text"
+        (input)="onText(i, $event)"
+        (keydown)="onKeydown(i, $event)"
+        (paste)="onPaste(i, $event)"
+        (focus)="onItemFocus(i)"
+      ></textarea>
+      @if (current() === i && slot(); as tool) {
+        <div class="shrink-0" data-part="bullet-slot">
+          <ng-container *ngTemplateOutlet="tool.template; context: { $implicit: row.text, index: i }" />
+        </div>
+      }
+    </li>
+  }
+</ul>
+<button type="button" class="btn btn-ghost btn-sm mt-1" [disabled]="!changeable() || full()" [nasTestId]="addId()" data-part="bullet-add" (click)="add()">
+  {{ words.add }}
+</button>
+<div class="sr-only" role="status" data-part="bullet-said">{{ said() }}</div>

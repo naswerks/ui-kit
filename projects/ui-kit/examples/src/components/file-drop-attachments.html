@@ -1,0 +1,11 @@
+<div class="max-w-md">
+  <nas-file-drop testId="attachments" accept="image/*,.pdf" [maxSize]="10485760" [maxFiles]="5" hint="Pictures or PDF, up to 10 MB each, five at once"
+                 [progress]="uploads()" (added)="upload($event)" />
+  @if (names().length > 0) {
+    <ul class="mt-2 text-sm">
+      @for (name of names(); track $index) {
+        <li>{{ name }}</li>
+      }
+    </ul>
+  }
+</div>

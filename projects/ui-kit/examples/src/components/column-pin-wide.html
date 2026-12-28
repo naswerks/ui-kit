@@ -1,0 +1,24 @@
+<div class="max-w-xl overflow-x-auto rounded-box border border-base-300 bg-base-100" tabindex="0" aria-label="Sites by month">
+  <table class="table table-fixed w-[64rem]" [nasTable]="sites">
+    <thead>
+      <tr>
+        <th class="w-40" nasColumnPin>Site</th>
+        <th class="w-24" nasColumnPin>Region</th>
+        @for (month of months; track month) {
+          <th class="w-16 text-end">{{ month }}</th>
+        }
+      </tr>
+    </thead>
+    <tbody>
+      @for (row of sites.rows(); track row.id) {
+        <tr>
+          <td class="font-medium" nasColumnPin>{{ row.name }}</td>
+          <td nasColumnPin>{{ row.region }}</td>
+          @for (value of row.months; track $index) {
+            <td class="text-end tabular-nums">{{ value }}</td>
+          }
+        </tr>
+      }
+    </tbody>
+  </table>
+</div>

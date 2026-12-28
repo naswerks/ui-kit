@@ -1,0 +1,6 @@
+<nas-report-frame heading="Sales" testId="sales">
+  @for (row of rows; track row) {
+    <p class="py-1" [attr.data-row]="row">Row {{ row }}</p>
+  }
+  <div frame-side class="h-[60rem] rounded-box bg-base-100 p-4" data-side>A tall side column</div>
+</nas-report-frame>

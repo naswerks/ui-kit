@@ -1,0 +1,10 @@
+<div class="relative max-w-sm">
+  <ol class="h-32 overflow-y-auto rounded-box border border-base-300 p-2 font-mono text-xs" nasFollowBottom #log="nasFollowBottom">
+    @for (line of lines; track $index) {
+      <li class="py-0.5">{{ line }}</li>
+    }
+  </ol>
+  @if (log.newCount() > 0) {
+    <button type="button" class="btn btn-primary btn-xs absolute bottom-2 end-2" (click)="log.jump()">{{ log.newCount() }} new</button>
+  }
+</div>

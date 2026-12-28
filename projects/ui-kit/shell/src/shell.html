@@ -1,0 +1,37 @@
+<!-- A layer behind the frame, which a host may fill (a backdrop, a material) -->
+<ng-content select="[shell-backdrop]" />
+<!-- The skip link: the frame's first focusable element, off the screen until it has focus, then over everything -->
+<a
+  [href]="skipHref()"
+  class="fixed start-2 top-2 z-(--nas-z-popover) -translate-y-[200%] rounded-field bg-base-100 px-4 py-2 text-sm font-semibold nas-text-primary shadow-lg focus:translate-y-0"
+  data-part="skip-link"
+  [nasTestId]="skipId()"
+  (click)="skipToContent($event)"
+  >{{ words.skip }}</a
+>
+<!-- The frame: the viewport's height, clipped, padded for the safe areas; the sidebar beside the column -->
+<div
+  class="relative flex h-dvh w-full overflow-hidden pt-[env(safe-area-inset-top)] ps-[env(safe-area-inset-left)] pe-[env(safe-area-inset-right)] rtl:ps-[env(safe-area-inset-right)] rtl:pe-[env(safe-area-inset-left)]"
+  data-part="shell-frame"
+  [nasTestId]="testId()"
+>
+  <ng-content select="[shell-sidebar]" />
+  <!-- The column: the top bar, the page's area and the footer -->
+  <div #column class="flex h-full min-w-0 grow flex-col" data-part="shell-column">
+    <ng-content select="[shell-navbar]" />
+    <!-- The page's area: the one scroll area, on the ground the application asks for -->
+    <main
+      #content
+      [id]="areaId()"
+      class="grow overflow-auto p-3 focus:outline-none max-md:has-[[data-bleed]]:p-0"
+      [class]="groundClass()"
+      data-part="shell-content"
+      [nasTestId]="contentTestId()"
+    >
+      <ng-content />
+    </main>
+    <ng-content select="[shell-footer]" />
+  </div>
+</div>
+<!-- The toasts, in the page from the application's start -->
+<nas-toast-host />

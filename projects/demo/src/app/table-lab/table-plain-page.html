@@ -1,0 +1,49 @@
+<article class="flex flex-col gap-3" data-demo-part="table-plain">
+  <header class="flex flex-wrap items-center justify-between gap-2">
+    <h1 class="text-2xl font-bold">Plain list</h1>
+    <div class="flex flex-wrap items-center gap-2">
+      <span class="text-sm" role="status" data-testid="plain-loaded">{{ list.rows().length }} of {{ list.total() ?? '…' }} loaded</span>
+      <span class="text-sm" data-testid="plain-opened">{{ opened() }}</span>
+      <button type="button" class="btn btn-sm" data-testid="push-refresh" (click)="push()">Push a refresh</button>
+    </div>
+  </header>
+  <div class="rounded-box border border-base-300 bg-base-100" nasTableScroll tabindex="0" aria-label="Records" data-testid="plain-scroll">
+    <table class="table table-fixed w-full" [nasTable]="list" nasInfiniteScroll data-testid="plain">
+      <thead nasStickyHeader>
+        <tr>
+          <th class="w-[30%]" nasColumnSort="name">Name</th>
+          <th class="w-[12%]" nasColumnSort="status">Status</th>
+          <th class="w-[15%]" nasColumnSort="created">Created</th>
+          <th class="w-[15%]">Due</th>
+          <th class="w-[28%]">Owner</th>
+        </tr>
+      </thead>
+      @if (all) {
+        <tbody>
+          @for (row of list.rows(); track row.id) {
+            <tr [nasTableRow]="row.id" [attr.data-testid]="'plain-row-' + row.id">
+              <td class="truncate"><a class="link link-hover font-medium" nasTableRowLink [href]="'#' + row.id" (click)="open($event, row)">{{ row.name }}</a></td>
+              <td><span class="badge badge-outline badge-sm">{{ row.status }}</span></td>
+              <td class="tabular-nums">{{ row.created }}</td>
+              <td class="tabular-nums">{{ row.due }}</td>
+              <td class="truncate">{{ row.owner }}</td>
+            </tr>
+          }
+        </tbody>
+      } @else {
+        <tbody [nasVirtualRows]="list" #shown="nasVirtualRows">
+          @for (row of shown.rows(); track row.id) {
+            <tr [nasTableRow]="row.id" [attr.data-testid]="'plain-row-' + row.id">
+              <td class="truncate"><a class="link link-hover font-medium" nasTableRowLink [href]="'#' + row.id" (click)="open($event, row)">{{ row.name }}</a></td>
+              <td><span class="badge badge-outline badge-sm">{{ row.status }}</span></td>
+              <td class="tabular-nums">{{ row.created }}</td>
+              <td class="tabular-nums">{{ row.due }}</td>
+              <td class="truncate">{{ row.owner }}</td>
+            </tr>
+          }
+        </tbody>
+      }
+      <tbody nasTableState testId="plain-state"></tbody>
+    </table>
+  </div>
+</article>

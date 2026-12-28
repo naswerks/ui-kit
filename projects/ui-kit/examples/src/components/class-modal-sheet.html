@@ -1,0 +1,10 @@
+<button type="button" class="btn btn-sm" (click)="sheet.showModal(); close.focus()">Open the modal</button>
+<dialog #sheet class="modal" aria-label="Archive the project">
+  <div class="modal-box">
+    <h3 class="text-lg font-semibold">Archive the project</h3>
+    <p class="py-2 text-sm">It leaves the list and keeps its history.</p>
+    <div class="modal-action">
+      <form method="dialog"><button #close type="submit" class="btn">Close</button></form>
+    </div>
+  </div>
+</dialog>

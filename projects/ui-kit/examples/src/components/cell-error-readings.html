@@ -1,0 +1,22 @@
+<div class="card border border-base-300 bg-base-100">
+  <div class="overflow-x-auto">
+    <table class="table table-fixed w-full" [nasTable]="gauges">
+      <thead>
+        <tr><th class="w-1/2">Gauge</th><th class="w-1/2 text-end">Reading</th></tr>
+      </thead>
+      <tbody>
+        @for (row of gauges.rows(); track row.id) {
+          <tr>
+            <td>{{ row.name }}</td>
+            <td class="text-end tabular-nums">
+              {{ row.value ?? '—' }}
+              @if (row.problem) {
+                <nas-cell-error [message]="row.problem" [testId]="'reading-' + row.id" />
+              }
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</div>

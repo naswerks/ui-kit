@@ -1,0 +1,8 @@
+<div class="max-w-md">
+  <nas-bullet-list label="Release notes" testId="notes" [(value)]="notes">
+    <ng-template nasBulletSlot let-text>
+      <span class="badge badge-sm badge-outline whitespace-nowrap">{{ text.length }}</span>
+    </ng-template>
+  </nas-bullet-list>
+  <pre class="mt-2 whitespace-pre-wrap break-all text-xs" data-testid="notes-html">{{ html() }}</pre>
+</div>

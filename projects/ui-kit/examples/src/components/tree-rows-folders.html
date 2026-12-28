@@ -1,0 +1,27 @@
+<div class="card border border-base-300 bg-base-100">
+  <div class="overflow-x-auto">
+    <table class="table table-fixed w-full" [nasTable]="entries">
+      <thead>
+        <tr><th class="w-1/2">Name</th><th class="w-1/2">Files</th></tr>
+      </thead>
+      <tbody>
+        @for (item of tree.rows(); track item.key) {
+          <tr>
+            <td [style.padding-inline-start.rem]="1 + item.depth * 1.25">
+              @if (item.opens) {
+                <button type="button" class="inline-flex items-center gap-1 font-semibold" [attr.aria-expanded]="item.open" (click)="tree.toggle(item.key)">
+                  <nas-glyph name="next" class="h-4 w-4 transition-transform motion-reduce:transition-none" [class.rotate-90]="item.open" [class.rtl:-rotate-90]="item.open" />
+                  {{ item.row?.name }}
+                </button>
+              } @else {
+                {{ item.row?.name }}
+              }
+            </td>
+            <td><span role="status">{{ says(item) }}</span></td>
+          </tr>
+        }
+      </tbody>
+      <tbody nasTableState></tbody>
+    </table>
+  </div>
+</div>

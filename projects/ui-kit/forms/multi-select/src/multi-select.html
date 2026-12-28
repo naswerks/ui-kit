@@ -1,0 +1,40 @@
+<button #trigger type="button" ngCombobox #combobox="ngCombobox" [expanded]="open()" (expandedChange)="onExpanded($event)" [disabled]="disabled()"
+        [readonly]="readonly()" [softDisabled]="false" [class]="triggerClass()" [attr.aria-label]="ariaName()" [nasTooltip]="triggerTitle()" data-part="multi-select-trigger"
+        [attr.aria-invalid]="errorShown() || null" [attr.aria-required]="required() || null" [nasDescribedBy]="describedBy()"
+        [attr.aria-busy]="pending() || waiting() || null" [attr.name]="name() || null" [nasTestId]="testId()" (keydown)="onTriggerKeydown($event)">
+  <span class="flex min-w-0 flex-1 flex-wrap gap-1">
+    @if (summary(); as count) {
+      <span class="badge badge-sm badge-primary whitespace-nowrap" data-part="multi-select-summary">{{ count }}</span>
+    } @else {
+      @for (chip of chips(); track chip.value) {
+        @if (isStale(chip)) {
+          <span class="badge badge-sm badge-outline whitespace-nowrap" [nasTooltip]="staleWords" data-part="multi-select-stale"
+            ><nas-glyph name="warning" class="h-3 w-3 nas-text-warning" />{{ chip.label }}</span
+          >
+        } @else {
+          <span class="badge badge-sm whitespace-nowrap" [class.badge-primary]="!chip.disabled" [class.badge-outline]="chip.disabled"
+                [nasTooltip]="chip.disabled ? (chip.disabledReason ?? null) : null">
+            {{ chip.label }}
+          </span>
+        }
+      } @empty {
+        <span data-part="placeholder" [class.text-base-content/70]="variant() === 'field'">{{ shownPlaceholder() }}</span>
+      }
+    }
+  </span>
+  <nas-glyph name="chevronDown" class="h-4 w-4 opacity-70 transition-transform duration-150 motion-reduce:transition-none" [class.rotate-180]="open()" />
+</button>
+
+<ng-template ngComboboxPopup [combobox]="combobox">
+  <nas-list-panel [at]="trigger" [open]="open()" [placement]="placement()" [width]="variant() === 'pill' ? '16rem' : 'trigger'"
+                  [listId]="listId" [label]="label()" part="multi-select-list" [testId]="testId()" [options]="shownOptions()" [key]="key()" [picked]="picked()"
+                  [multi]="true" mark="checkbox" [row]="rowTemplate()?.template ?? null" [lead]="lead()" [search]="searching()"
+                  [empty]="searching() ? words.empty : null" [busy]="waiting() ? listWords.loading : null" [failed]="loadFailed()"
+                  (retry)="askAgain()" (pick)="onPick($event)" (dismiss)="close($event !== 'outside')">
+    @if (searching()) {
+      <input panel-search type="text" size="1" class="input input-sm sticky top-0 z-[1] mb-1 w-full" autocomplete="off" spellcheck="false"
+             [attr.aria-label]="words.search" [nasControls]="listId" [nasDescribedBy]="describedBy()" [attr.aria-activedescendant]="activeRow()" [value]="query()" [nasTestId]="searchId()"
+             data-part="multi-select-search" (input)="onSearchInput($event)" (keydown)="onSearchKeydown($event)" />
+    }
+  </nas-list-panel>
+</ng-template>

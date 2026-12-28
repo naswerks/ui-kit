@@ -1,0 +1,78 @@
+<article class="flex max-w-4xl flex-col gap-6" data-demo-part="layers-lab">
+  <h1 class="text-2xl font-bold">layers-lab</h1>
+  <div class="flex flex-wrap gap-2">
+    <button type="button" class="btn btn-sm" data-testid="open-dialog" (click)="dialog.show()">A dialog</button>
+    <button type="button" class="btn btn-sm" data-testid="open-modal" (click)="modal.show()">A side panel</button>
+    <button type="button" class="btn btn-sm" data-testid="open-beside" (click)="beside.show()">A side panel beside the page</button>
+    <button type="button" class="btn btn-sm" data-testid="open-view" (click)="view.show()">A record view</button>
+    <button type="button" class="btn btn-sm" data-testid="open-outer" [nasPopover]="outer">A popover</button>
+    <button type="button" class="btn btn-sm" data-testid="open-own" (click)="own.showModal()">The page's own dialog</button>
+    <button type="button" class="btn btn-sm" cdkOverlayOrigin #origin="cdkOverlayOrigin" data-testid="open-overlay" (click)="overlay.set(true)">
+      The page's own overlay
+    </button>
+    <button type="button" class="btn btn-sm" data-testid="on-the-page">A button</button>
+  </div>
+
+  <nas-dialog #dialog heading="An order" testId="dialog"><ng-container [ngTemplateOutlet]="layers" /></nas-dialog>
+  <nas-side-panel #modal heading="An order" testId="modal"><ng-container [ngTemplateOutlet]="layers" /></nas-side-panel>
+  <nas-side-panel #beside [modal]="false" heading="An order" testId="beside"><ng-container [ngTemplateOutlet]="layers" /></nas-side-panel>
+  <nas-record-view #view heading="An order" testId="view"><ng-container [ngTemplateOutlet]="layers" /></nas-record-view>
+  <ng-template #outer>
+    <div class="p-2" data-testid="outer"><ng-container [ngTemplateOutlet]="layers" /></div>
+  </ng-template>
+
+  <!-- Opened over any of them -->
+  <nas-dialog #upper heading="An address" testId="upper" [busy]="busy()">
+    <button type="button" class="btn btn-sm" data-testid="work" [attr.aria-pressed]="busy()" (click)="busy.set(!busy())">Work</button>
+    <ng-container [ngTemplateOutlet]="layers" />
+  </nas-dialog>
+
+  <!-- The page's own: a dialog, and an overlay of the CDK's that closes on Escape and on a press outside it -->
+  <dialog #own class="modal" data-testid="own">
+    <div class="modal-box"><ng-container [ngTemplateOutlet]="layers" /></div>
+    <form method="dialog" class="modal-backdrop"><button type="submit" tabindex="-1">Close</button></form>
+  </dialog>
+  <ng-template cdkConnectedOverlay [cdkConnectedOverlayOrigin]="origin" [cdkConnectedOverlayOpen]="overlay()" (detach)="overlay.set(false)"
+               (overlayOutsideClick)="overlay.set(false)">
+    <div class="border bg-base-100 p-2" data-testid="overlay"><ng-container [ngTemplateOutlet]="layers" /></div>
+  </ng-template>
+
+  <!-- What opens over whatever holds it, each asking for a confirmation as it is used -->
+  <ng-template #layers>
+    <div class="flex flex-col items-start gap-2">
+      <p class="m-0" data-layer="words">Shipped on Monday, by road.</p>
+      <nas-theme-menu class="self-end" data-layer="theme-menu">
+        <ng-container ngProjectAs="[extra-rows]">
+          <li><button type="button" class="btn btn-sm" data-part="menu-ask" (click)="ask()">Forget my choice</button></li>
+        </ng-container>
+      </nas-theme-menu>
+      <button type="button" class="btn btn-sm" data-layer="beside-it">A button</button>
+      <button type="button" class="btn btn-sm" data-layer="open-upper" (click)="upper.show()">An address</button>
+      <button type="button" class="btn btn-sm" cdkOverlayOrigin #at="cdkOverlayOrigin" data-layer="own-overlay" (click)="ownAt.set(at)">Notes</button>
+      <ng-template cdkConnectedOverlay [cdkConnectedOverlayOrigin]="at" [cdkConnectedOverlayOpen]="ownAt() === at" (detach)="ownAt.set(null)">
+        <p class="m-0 border bg-base-100 p-2" data-testid="own-overlay">Leave it at the door.</p>
+      </ng-template>
+      <button type="button" class="btn btn-sm" data-layer="toast" (click)="toast.info('Saved', { closeAfterMs: null, testId: 'saved' })">Save</button>
+      <nas-select class="w-48" label="Plan" [options]="plans" data-layer="select" (valueChange)="ask()" />
+      <nas-select class="w-48" label="Plan, searched" [options]="plans" [search]="true" data-layer="searched-select" />
+      <nas-multi-select class="w-48" label="Plans" [options]="plans" data-layer="multi-select" (committed)="ask()" />
+      <nas-combobox class="w-48" label="Plan, typed" [options]="plans" data-layer="combobox" />
+      <nas-menu label="Actions" [items]="items" data-layer="menu" (picked)="ask()" />
+      <button type="button" class="btn btn-sm" [nasContextMenu]="items" nasContextMenuTestId="row" data-layer="right-click-menu" (picked)="ask()">
+        A row
+      </button>
+      <button type="button" class="btn btn-sm" [nasPopover]="card" data-layer="popover">Storage</button>
+      <ng-template #card>
+        <p class="m-0">12 of 20 GiB used.</p>
+        <button type="button" class="btn btn-sm" data-testid="card-ask" (click)="ask()">Remove old exports</button>
+        <button type="button" class="btn btn-sm" popovertarget="note" data-testid="card-note">A note</button>
+        <button type="button" class="btn btn-sm" data-testid="card-own" (click)="own.showModal()">The page's own dialog</button>
+      </ng-template>
+      <details class="relative" nasAutoClose data-layer="details-menu">
+        <summary class="btn btn-sm">More</summary>
+        <button type="button" class="btn btn-sm" data-part="menu-ask" (click)="ask()">Remove</button>
+      </details>
+    </div>
+  </ng-template>
+  <div id="note" popover class="m-auto rounded-box border bg-base-100 p-4 text-base-content" data-testid="note">Exports older than a year.</div>
+</article>

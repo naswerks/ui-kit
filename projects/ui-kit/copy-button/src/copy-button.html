@@ -1,0 +1,19 @@
+<button type="button" [class]="buttonClass()" [disabled]="empty()" [attr.aria-label]="ariaName()" [nasTestId]="testId()" (click)="copy()">
+  @switch (state()) {
+    @case ('copied') {
+      <nas-glyph name="check" class="h-3.5 w-3.5 nas-text-success" data-part="copied-glyph" />
+      @if (shownLabel()) { <span data-part="copy-label">{{ words.copied }}</span> }
+    }
+    @case ('failed') {
+      <!-- The copy did not land: the cross in the error color, for as long as Copied would show -->
+      <nas-glyph name="cross" class="h-3.5 w-3.5 nas-text-error" data-part="copy-failed-glyph" />
+      @if (shownLabel()) { <span data-part="copy-label">{{ words.failed }}</span> }
+    }
+    @default {
+      <nas-glyph name="copy" class="h-3.5 w-3.5" data-part="copy-glyph" />
+      @if (shownLabel(); as label) { <span data-part="copy-label">{{ label }}</span> }
+    }
+  }
+</button>
+<!-- What a press came to, for a screen reader: said once, politely, and empty at rest -->
+<span class="sr-only" aria-live="polite" data-part="copy-status">{{ said() }}</span>

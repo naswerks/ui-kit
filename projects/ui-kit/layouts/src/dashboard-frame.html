@@ -1,0 +1,8 @@
+<nas-page-header [heading]="heading()" [breadcrumbs]="breadcrumbs()" [back]="back()" [testId]="testId()">
+  <ng-container ngProjectAs="[page-actions]"><ng-content select="[frame-actions]" /></ng-container>
+</nas-page-header>
+<div class="flex flex-wrap items-end gap-2 empty:hidden" data-part="frame-filters"><ng-content select="[frame-filters]" /></div>
+<div class="grid min-h-0 flex-1 grid-cols-[repeat(auto-fill,minmax(min(100%,18rem),1fr))] content-start gap-4 overflow-auto"
+     [style.grid-template-columns]="ownColumns()" data-part="frame-cards">
+  <ng-content />
+</div>

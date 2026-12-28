@@ -1,0 +1,36 @@
+<div class="flex flex-col gap-2">
+  <nas-filter-chips [source]="books" [labels]="{ title: 'Title', shelf: 'Shelf', state: 'Lent' }" testId="book-filters" />
+  <div class="card border border-base-300 bg-base-100">
+    <div class="overflow-x-auto">
+      <table class="table table-fixed w-full" [nasTable]="books">
+        <thead nasStickyHeader>
+          <tr><th class="w-1/2">Title</th><th class="w-1/4">Shelf</th><th class="w-1/4">Lent</th></tr>
+          <tr>
+            <th><input class="input input-sm w-full" aria-label="Title has" nasColumnFilter="title" /></th>
+            <th>
+              <select class="select select-sm w-full" aria-label="Shelf is" nasColumnFilter="shelf">
+                <option value="">Any</option>
+                <option>A</option>
+                <option>B</option>
+                <option>C</option>
+              </select>
+            </th>
+            <th>
+              <select class="select select-sm w-full" aria-label="Lent is" nasColumnFilter="state">
+                <option value="">Any</option>
+                <option>In</option>
+                <option>Out</option>
+              </select>
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (row of books.rows(); track row.id) {
+            <tr><td>{{ row.title }}</td><td>{{ row.shelf }}</td><td>{{ row.state }}</td></tr>
+          }
+        </tbody>
+        <tbody nasTableState empty="No book matches"></tbody>
+      </table>
+    </div>
+  </div>
+</div>

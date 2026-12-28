@@ -1,0 +1,10 @@
+<nas-page-header [heading]="heading()" [breadcrumbs]="breadcrumbs()" [back]="back()" [testId]="testId()">
+  <ng-container ngProjectAs="[page-actions]"><ng-content select="[frame-actions]" /></ng-container>
+</nas-page-header>
+<div class="flex flex-wrap items-end gap-2 empty:hidden" data-part="frame-filters"><ng-content select="[frame-filters]" /></div>
+<!-- Side by side from lg. Below it the side column sits under the body, which keeps at least half the height: where the two do not
+     fit, they scroll as one -->
+<div class="flex min-h-0 flex-1 flex-col gap-4 overflow-auto lg:flex-row lg:overflow-visible" data-part="frame-columns">
+  <div class="min-h-1/2 min-w-0 flex-1 overflow-auto lg:min-h-0" data-part="frame-body"><ng-content /></div>
+  <aside class="min-w-0 empty:hidden lg:w-80 lg:shrink-0" data-part="frame-side"><ng-content select="[frame-side]" /></aside>
+</div>

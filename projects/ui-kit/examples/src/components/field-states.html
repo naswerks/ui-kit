@@ -1,0 +1,16 @@
+<div class="flex max-w-sm flex-col gap-3">
+  <div class="join" role="group" aria-label="State">
+    @for (each of states; track each) {
+      <button type="button" class="btn btn-sm join-item" [class.btn-active]="state() === each" [attr.aria-pressed]="state() === each" (click)="state.set(each)">
+        {{ each }}
+      </button>
+    }
+  </div>
+  <nas-field label="Name" hint="As it prints on the report" [state]="state()" [submitted]="submitted()" clearable testId="name">
+    <input nasFieldInput type="text" class="input w-full" [formField]="report.name" />
+  </nas-field>
+  <nas-field label="Region" [state]="state()" [submitted]="submitted()">
+    <nas-select label="Region" [options]="regions" [formField]="report.region" />
+  </nas-field>
+  <button type="button" class="btn btn-primary btn-sm self-start" (click)="submitted.set(true)">Submit</button>
+</div>

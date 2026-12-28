@@ -1,0 +1,16 @@
+# Generated, or written by a tool: each has its own check.
+dist/
+node_modules/
+.angular/
+coverage/
+test-results/
+playwright-report/
+package-lock.json
+consumer/package-lock.json
+goldens/
+contracts/
+**/sources.generated.ts
+projects/ui-kit/styles/*.txt
+
+# A template's whitespace is part of what a part draws, and the goldens hold it.
+projects/**/*.html

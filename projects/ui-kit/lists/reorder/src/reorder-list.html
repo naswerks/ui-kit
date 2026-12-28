@@ -1,0 +1,22 @@
+<ul class="m-0 flex list-none flex-col gap-1 p-0" cdkDropList [id]="listId" cdkDropListLockAxis="y" [cdkDropListDisabled]="disabled()" [attr.aria-label]="label()"
+    [nasTestId]="testId()" data-part="reorder-list" (cdkDropListDropped)="onDropped($event)">
+  @for (item of items(); track keyOf(item); let i = $index) {
+    <li class="flex items-center gap-2 rounded-box border bg-base-100 p-2" [class.border-base-300]="!isLifted(item)" [class.border-primary]="isLifted(item)"
+        cdkDrag [attr.data-key]="keyOf(item)" data-part="reorder-item">
+      <button type="button" class="btn btn-ghost btn-sm btn-square shrink-0 cursor-grab" cdkDragHandle [disabled]="disabled()"
+              [attr.aria-label]="words.handle(labelOf(item))" [attr.aria-pressed]="isLifted(item)" [nasDescribedBy]="hintId" [attr.data-key]="keyOf(item)"
+              [nasTestId]="handleId(item)" data-part="reorder-handle" (keydown)="onHandleKeydown(i, $event)" (blur)="onHandleBlur(i)">
+        <nas-glyph name="grip" class="h-4 w-4" />
+      </button>
+      <div class="min-w-0 flex-1" data-part="reorder-content">
+        @if (itemTemplate(); as row) {
+          <ng-container *ngTemplateOutlet="row.template; context: { $implicit: item, index: i }" />
+        } @else {
+          {{ labelOf(item) }}
+        }
+      </div>
+    </li>
+  }
+</ul>
+<p class="sr-only" [id]="hintId">{{ words.instructions }}</p>
+<div class="sr-only" role="status" data-part="reorder-said">{{ said() }}</div>

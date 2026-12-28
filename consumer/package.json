@@ -1,0 +1,41 @@
+{
+  "name": "ui-kit-consumer-smoke",
+  "version": "0.0.0",
+  "private": true,
+  "description": "A host app that installs the packed kit as a stranger does, and proves it builds, renders on a server, hydrates, boots with zone.js and stays out of a first load it is not used in.",
+  "license": "MIT",
+  "scripts": {
+    "build": "ng build consumer",
+    "build:zone": "ng build consumer-zone",
+    "test": "ng test consumer --watch=false"
+  },
+  "dependencies": {
+    "@angular/aria": "22.3.0",
+    "@angular/cdk": "22.3.0",
+    "@angular/common": "22.3.0",
+    "@angular/compiler": "22.3.0",
+    "@angular/core": "22.3.0",
+    "@angular/forms": "22.3.0",
+    "@angular/platform-browser": "22.3.0",
+    "@angular/platform-server": "22.3.0",
+    "@angular/router": "22.3.0",
+    "@angular/ssr": "22.3.0",
+    "@ngxs/storage-plugin": "22.0.0",
+    "@ngxs/store": "22.0.0",
+    "daisyui": "5.8.3",
+    "rxjs": "7.8.2",
+    "tailwindcss": "4.3.5",
+    "tslib": "2.9.1",
+    "zone.js": "0.16.3"
+  },
+  "devDependencies": {
+    "@angular/build": "22.3.0",
+    "@angular/cli": "22.3.0",
+    "@angular/compiler-cli": "22.3.0",
+    "@tailwindcss/postcss": "4.3.5",
+    "jsdom": "31.0.1",
+    "postcss": "8.5.34",
+    "typescript": "6.0.3",
+    "vitest": "5.1.2"
+  }
+}

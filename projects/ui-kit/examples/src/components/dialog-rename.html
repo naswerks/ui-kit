@@ -1,0 +1,14 @@
+<button type="button" class="btn btn-primary btn-sm" (click)="dialog.show()">Rename</button>
+<nas-dialog #dialog heading="Rename the report" [context]="name()" testId="rename" [busy]="saving()">
+  <div class="fieldset">
+    <label class="fieldset-legend" for="rename-name">Name</label>
+    <input id="rename-name" type="text" class="input w-full" [value]="name()" (input)="name.set($any($event.target).value)" />
+  </div>
+  <button dialog-actions type="button" class="btn btn-primary" [attr.aria-disabled]="saving() || null" (click)="save()">
+    @if (saving()) {
+      <span class="loading loading-spinner loading-xs" aria-hidden="true"></span>
+    }
+    Save
+  </button>
+  <button dialog-actions type="button" class="btn btn-outline btn-primary nas-btn-ink" (click)="dialog.close()">Cancel</button>
+</nas-dialog>

@@ -1,0 +1,36 @@
+<article class="flex max-w-4xl flex-col gap-4" data-demo-part="floating-lab">
+  <h1 class="text-2xl font-bold">floating-lab</h1>
+  <nas-alert-banner look="site" kind="warning" [message]="banner()" retryable actionLabel="Reconnect" testId="site-banner" (retry)="said.set('reconnected')" />
+  <div class="flex flex-wrap gap-2">
+    <button type="button" class="btn btn-primary btn-sm" data-testid="open-dialog" (click)="dialog.show()">Open the dialog</button>
+    <button type="button" class="btn btn-sm" data-testid="open-panel" (click)="panel.show()">Open the panel</button>
+    <button type="button" class="btn btn-sm" data-testid="open-confirm" (click)="ask()">Archive</button>
+    <button type="button" class="btn btn-sm" data-testid="page-timed" (click)="timed()">A toast that times out</button>
+  </div>
+  <p class="m-0 text-sm" role="status" data-testid="said">{{ said() }}</p>
+
+  <nas-dialog #dialog heading="Edit the report" testId="lab-dialog">
+    <div class="flex flex-col gap-3">
+      <div class="flex flex-wrap gap-2">
+        <button type="button" class="btn btn-sm" data-testid="show-stays" (click)="stays()">Show an error toast</button>
+        <button type="button" class="btn btn-sm" data-testid="show-timed" (click)="timed()">Show a toast that times out</button>
+        <button type="button" class="btn btn-sm" data-testid="raise-banner" (click)="raise()">Raise a banner</button>
+      </div>
+      <nas-field label="Region" hint="Where it runs">
+        <nas-select label="Region" [options]="regions" [(value)]="region" testId="lab-select" />
+      </nas-field>
+      <nas-menu label="Actions" [items]="items" testId="lab-menu" (picked)="said.set($event)" />
+      <span class="badge" tabindex="0" data-testid="lab-tooltip" [nasTooltip]="'Waiting for a reviewer'">Pending</span>
+      <nas-field label="Note" hint="One line" testId="lab-note">
+        <input nasFieldInput type="text" class="input w-full" aria-describedby="note-own" required data-testid="lab-note-input" />
+      </nas-field>
+      <span id="note-own" class="text-xs">Shown on the report</span>
+    </div>
+    <button dialog-actions type="button" class="btn btn-outline btn-primary nas-btn-ink" data-testid="lab-dialog-done" (click)="dialog.close()">Done</button>
+  </nas-dialog>
+
+  <nas-side-panel #panel heading="Filters" testId="lab-panel">
+    <p class="m-0">Kinds</p>
+    <button panel-actions type="button" class="btn btn-primary" data-testid="lab-panel-apply" (click)="panel.close()">Apply</button>
+  </nas-side-panel>
+</article>

@@ -1,0 +1,24 @@
+@switch (arm()) {
+  @case ('denied') {
+    <nas-message-frame glyph="info" [text]="deniedText() ?? words.denied" role="status" [testId]="idOf('denied')" data-part="page-denied" />
+  }
+  @case ('loading') {
+    <div class="flex justify-center py-8" data-part="page-loading" [nasTestId]="idOf('loading')">
+      <nas-loading-spinner [loading]="true" />
+    </div>
+  }
+  @case ('error') {
+    <nas-alert-banner [message]="error()" kind="error" [retryable]="true" [actionLabel]="words.retry" [testId]="idOf('error')" data-part="page-error"
+                      (retry)="retry.emit()" />
+  }
+  @case ('empty') {
+    <div role="status" data-part="page-empty" [nasTestId]="idOf('empty')">
+      <nas-empty-state [heading]="emptyText() ?? words.empty" [framed]="false">
+        <ng-content select="[state-action]" />
+      </nas-empty-state>
+    </div>
+  }
+  @default {
+    <ng-content />
+  }
+}

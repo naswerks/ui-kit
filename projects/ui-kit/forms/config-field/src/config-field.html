@@ -1,0 +1,26 @@
+<!-- The field's frame: the label names the element a person uses, and the hint joins its description. A choice's list opens beside
+     its trigger, never inside a label element, which would hand a press on a row back to the trigger. -->
+<nas-field size="sm" [label]="field().label" [hint]="field().hint ?? null" [submitted]="submitted()" [fieldControl]="self" [attr.data-field]="field().name">
+  @if (field().unit) {
+    <span field-badges class="ms-1 font-normal text-base-content/70" data-part="unit">({{ field().unit }})</span>
+  }
+  <ng-container ngProjectAs="[field-badges]"><ng-content select="[field-badges]" /></ng-container>
+  @if (field().kind === 'choice') {
+    <nas-select size="sm" [label]="field().label" [options]="options()" [value]="picked()" [disabled]="locked()" [invalid]="errorShown()" [touched]="errorShown()"
+                [required]="required()" [name]="name()" [testId]="selectTestId()" (valueChange)="edit($event ?? '')" />
+  } @else if (field().kind === 'flag') {
+    <input #box type="checkbox" class="toggle toggle-primary toggle-sm" [checked]="current() === true" [disabled]="locked()"
+           [attr.aria-invalid]="errorShown() || null" [attr.aria-required]="required() || null" [attr.name]="name() || null"
+           [nasTestId]="testId()" (change)="edit($any($event.target).checked)" />
+  } @else if (field().kind === 'number' || field().kind === 'integer') {
+    <input #box type="number" class="input input-sm w-full" [attr.min]="field().min ?? null" [attr.max]="field().max ?? null"
+           [attr.step]="step()" [value]="shown()" [disabled]="locked()" [readonly]="readonly()"
+           [attr.aria-invalid]="errorShown() || null" [attr.aria-required]="required() || null" [attr.name]="name() || null"
+           [nasTestId]="testId()" (input)="onTyping()" (change)="onChange($event)" />
+  } @else {
+    <input #box type="text" class="input input-sm w-full" [value]="shown()" [disabled]="locked()" [readonly]="readonly()"
+           [attr.minlength]="minLength() ?? null" [attr.maxlength]="maxLength() ?? null"
+           [attr.aria-invalid]="errorShown() || null" [attr.aria-required]="required() || null" [attr.name]="name() || null"
+           [nasTestId]="testId()" (input)="onTyping()" (change)="onChange($event)" />
+  }
+</nas-field>

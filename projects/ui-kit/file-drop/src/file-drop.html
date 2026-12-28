@@ -1,0 +1,37 @@
+<div
+  class="flex flex-col items-center justify-center gap-2 rounded-box border-2 border-dashed p-6 text-center"
+  [class.border-base-300]="!over()"
+  [class.border-primary]="over()"
+  [class.bg-primary/5]="over()"
+  [class.opacity-50]="disabled()"
+  [attr.data-over]="over() || null"
+  data-part="file-drop"
+  (dragenter)="onDragOver($event)"
+  (dragover)="onDragOver($event)"
+  (dragleave)="onDragLeave($event)"
+  (drop)="onDrop($event)"
+>
+  <nas-glyph name="upload" class="h-8 w-8 opacity-70" />
+  <p class="m-0 text-sm">{{ words.drop(many()) }}</p>
+  <button type="button" class="btn btn-primary btn-sm" [disabled]="disabled()" [nasTestId]="testId()" data-part="file-drop-choose"
+          [nasDescribedBy]="hint() ? hintId : null" (click)="picker.click()">{{ words.choose(many()) }}</button>
+  <input #picker type="file" class="hidden" tabindex="-1" aria-hidden="true" [accept]="accept()" [multiple]="many()" (change)="onChosen($event)" />
+  @if (hint(); as words) {
+    <p class="m-0 text-xs text-base-content/70" [id]="hintId" data-part="file-drop-hint">{{ words }}</p>
+  }
+  @if (progress().length > 0) {
+    <ul class="m-0 flex w-full list-none flex-col gap-2 p-0" [attr.aria-label]="words.progress" data-part="file-drop-progress">
+      @for (upload of progress(); track upload.file) {
+        <li class="flex flex-col gap-1 text-start" data-part="file-drop-upload">
+          <span class="truncate text-xs" aria-hidden="true">{{ upload.file.name }}</span>
+          <nas-progress [label]="upload.file.name" [value]="upload.value" />
+        </li>
+      }
+    </ul>
+  }
+</div>
+<div role="alert" class="empty:hidden" [nasTestId]="refusedId()" data-part="file-drop-refused">
+  @for (refusal of refusals(); track $index) {
+    <p class="m-0 mt-1 text-sm nas-text-error" [attr.data-reason]="refusal.reason">{{ say(refusal) }}</p>
+  }
+</div>

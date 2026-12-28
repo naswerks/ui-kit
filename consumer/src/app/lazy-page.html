@@ -1,0 +1,14 @@
+<nas-multi-select label="Regions" [options]="options" [(value)]="picked" testId="regions" />
+<input class="input" aria-label="A note" [nasDescribedBy]="'note-hint'" [nasTestId]="'note'" />
+<p id="note-hint">Shown on the report</p>
+<nas-report-frame heading="A report"><p>Rows</p></nas-report-frame>
+<nas-editor-frame heading="A record" saveState="saved" [sections]="[{ id: 'one', label: 'One' }]"><p id="one">One</p></nas-editor-frame>
+<nas-dashboard-frame heading="A dashboard"><div class="card">A card</div></nas-dashboard-frame>
+<nas-wizard-frame
+  heading="A wizard"
+  [steps]="[
+    { id: 'one', label: 'One' },
+    { id: 'two', label: 'Two' },
+  ]"
+  ><p>Step one</p></nas-wizard-frame
+>

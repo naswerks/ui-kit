@@ -1,0 +1,75 @@
+@if (searching()) {
+  <input type="search" class="input input-sm w-full" autocomplete="off" [attr.aria-label]="words.search" [nasControls]="treeId"
+         [value]="query()" [nasTestId]="searchId()" data-part="tree-search" (input)="onSearchInput($event)" />
+}
+<!-- The focus ring is drawn inside the tree's own box: outside it, the scroll area would cut it off -->
+<div #scroller class="overflow-auto" [style.max-block-size]="height()" data-part="tree-scroll" (scroll)="onScroll()">
+  <div
+    #tree
+    role="tree"
+    tabindex="0"
+    class="flex flex-col focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary"
+    [id]="treeId"
+    [attr.aria-label]="label()"
+    [attr.aria-multiselectable]="checkable() || null"
+    [attr.aria-activedescendant]="activeId()"
+    [attr.aria-invalid]="errorShown() || null"
+    [attr.aria-required]="(checkable() && required()) || null"
+    [attr.aria-disabled]="disabled() || null"
+    [attr.aria-busy]="pending() || null"
+    [nasTestId]="testId()"
+    data-part="tree"
+    (keydown)="onKeydown($event)"
+    (focus)="hasFocus.set(true)"
+    (blur)="hasFocus.set(false)"
+    (mousedown)="onPointerDown($event)"
+    (click)="onPress($event)"
+  >
+    @if (window().before > 0) {
+      <div role="none" [style.height.px]="window().before" data-part="tree-spacer"></div>
+    }
+    @for (row of window().rows; track row.node.key) {
+      <!-- eslint-disable-next-line @angular-eslint/template/role-has-required-aria -- ARIA 1.2 asks no aria-selected of a treeitem; a tree with boxes says aria-checked -->
+      <div role="treeitem"
+        class="flex min-h-8 items-center gap-1 rounded-field pe-2 hover:bg-primary/10"
+        [class.bg-primary/10]="hasFocus() && row.node.key === keyboardRow()"
+        [style.height.px]="virtual() ? rowHeight() : null"
+        [style.padding-inline-start.rem]="(row.level - 1) * 1.25 + 0.25"
+        [id]="rowId(row.node.key)"
+        [attr.aria-level]="row.level"
+        [attr.aria-setsize]="row.size"
+        [attr.aria-posinset]="row.place"
+        [attr.aria-expanded]="row.branch ? row.open : null"
+        [attr.aria-checked]="checkable() ? (checkOf(row.node.key) === 'mixed' ? 'mixed' : checkOf(row.node.key) === 'checked') : null"
+        [attr.aria-disabled]="row.node.disabled || null"
+        [attr.data-key]="row.node.key"
+        [attr.data-highlighted]="row.node.key === keyboardRow() || null"
+        [nasTestId]="rowTestId(row.node.key)"
+        data-part="tree-node"
+      >
+        <span class="flex h-6 w-6 shrink-0 items-center justify-center" aria-hidden="true" data-part="tree-toggle">
+          @if (row.branch) {
+            <nas-glyph name="chevronDown" class="h-4 w-4 opacity-70 transition-transform duration-150 motion-reduce:transition-none"
+                       [class.-rotate-90]="!row.open" [class.rtl:rotate-90]="!row.open" />
+          }
+        </span>
+        @if (checkable()) {
+          <input type="checkbox" class="checkbox checkbox-sm checkbox-primary" tabindex="-1" aria-hidden="true" [checked]="checkOf(row.node.key) === 'checked'"
+                 [indeterminate]="checkOf(row.node.key) === 'mixed'" [disabled]="!!row.node.disabled || !changeable()" data-part="tree-check" />
+        }
+        <span class="min-w-0 flex-1 cursor-default truncate" data-part="tree-label">{{
+          row.node.label
+        }}</span>
+        @if (row.node.note; as note) {
+          <span class="shrink-0 text-xs text-base-content/70" data-part="option-note">{{ note }}</span>
+        }
+      </div>
+    }
+    @if (window().after > 0) {
+      <div role="none" [style.height.px]="window().after" data-part="tree-spacer"></div>
+    }
+    @if (rows().length === 0 && query()) {
+      <p class="m-0 px-2 py-1.5 text-sm text-base-content/70" role="none" data-part="tree-empty">{{ words.empty }}</p>
+    }
+  </div>
+</div>

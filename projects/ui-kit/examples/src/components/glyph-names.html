@@ -1,0 +1,8 @@
+<ul class="grid grid-cols-3 gap-2 sm:grid-cols-5">
+  @for (name of names; track name) {
+    <li class="flex flex-col items-center gap-1 rounded-box border border-base-300 p-2">
+      <nas-glyph [name]="name" class="h-5 w-5" />
+      <code class="text-xs">{{ name }}</code>
+    </li>
+  }
+</ul>

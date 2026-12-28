@@ -1,0 +1,105 @@
+---
+title: 'Bullet list'
+description: 'Lets users write a list, with one text box per item.'
+order: 11
+keywords:
+  - 'bullet list'
+  - 'list editor'
+  - 'rich text'
+  - 'notes'
+  - 'items'
+  - 'html'
+  - 'list'
+  - 'sanitize'
+  - 'list to html'
+api:
+  - 'NasBulletList'
+  - 'NasBulletSlot'
+  - 'NasBulletSlotContext'
+  - 'listToHtml'
+  - 'htmlToList'
+parts:
+  - name: 'bullet-list'
+    desc: 'The list.'
+  - name: 'bullet-item'
+    desc: 'One item.'
+  - name: 'bullet-handle'
+    desc: 'The drag handle of an item.'
+  - name: 'bullet-text'
+    desc: 'The text box of an item.'
+  - name: 'bullet-slot'
+    desc: 'Your own content next to the current item.'
+  - name: 'bullet-add'
+    desc: 'The button that adds an item.'
+  - name: 'bullet-said'
+    desc: 'Where screen readers hear that an item moved.'
+testIds:
+  - name: '{id}'
+    desc: 'Bullet list: the list.'
+  - name: '{id}-item-{n}'
+    desc: 'Bullet list: the text box at position n, starting at 1.'
+  - name: '{id}-add'
+    desc: 'Bullet list: the Add button.'
+kind: 'part'
+status: 'experimental'
+since: '0.4.0'
+card:
+  example: 'bullet-list-steps'
+  scale: 0.9
+---
+
+## Bullet list
+
+Lets users write a list, with one text box per item.
+
+The value is an array of texts. To store it as HTML, use [`listToHtml` and `htmlToList`](#list-to-html). Set `maxLength` to limit the
+number of items. Pasting can still add more, so check it in your form too.
+
+### Steps
+
+Press Enter in the middle of an item to split it in two.
+
+```example
+bullet-list-steps
+```
+
+### With your own content
+
+This example shows a character count next to the current item, and the HTML it would save.
+
+```example
+bullet-list-notes
+```
+
+## List to HTML
+
+Converts a list of texts to HTML and back.
+
+`listToHtml` turns an array of texts into a `<ul>`, and `htmlToList` turns HTML back into an array. Use them to store the value of a
+[bullet list](#bullet-list).
+
+```ts
+import { htmlToList, listToHtml } from '@naswerks/ui-kit/forms/bullet-list';
+
+const html = listToHtml(['Faster export', 'A clearer error']);
+// '<ul><li>Faster export</li><li>A clearer error</li></ul>'
+const items = htmlToList(html);
+// ['Faster export', 'A clearer error']
+```
+
+Text is escaped, and scripts and images in the HTML are never loaded. `htmlToList` only works in the browser.
+
+## Keyboard
+
+| Key              | What it does                                                        |
+| ---------------- | ------------------------------------------------------------------- |
+| Enter            | Adds an item, or splits the current one.                            |
+| Backspace        | Removes an empty item.                                              |
+| Up and Down      | Move to the item above or below, from the start or end of the text. |
+| Alt + Up or Down | Moves the current item.                                             |
+
+Pasting several lines creates an item for each one.
+
+## Accessibility
+
+Each text box is named by its position, such as "Item 2 of 5". Screen readers hear when an item moves.

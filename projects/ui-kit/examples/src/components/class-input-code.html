@@ -1,0 +1,23 @@
+<nas-field label="Code" hint="Six digits, sent to your phone">
+  <label class="otp forced-colors:focus-within:outline-2">
+    <span></span>
+    <span></span>
+    <span></span>
+    <span></span>
+    <span></span>
+    <span></span>
+    <input
+      #box
+      nasFieldInput
+      type="text"
+      name="code"
+      inputmode="numeric"
+      autocomplete="one-time-code"
+      required
+      maxlength="6"
+      pattern="[0-9]{6}"
+      [value]="code()"
+      (input)="code.set(box.value)"
+    />
+  </label>
+</nas-field>

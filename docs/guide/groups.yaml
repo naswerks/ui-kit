@@ -1,0 +1,10 @@
+groups:
+  - folder: get-started
+    label: Get started
+    order: 1
+  - folder: usage
+    label: Guides
+    order: 2
+  - folder: customize
+    label: Customize
+    order: 3

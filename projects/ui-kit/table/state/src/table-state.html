@@ -1,0 +1,62 @@
+@switch (arm()) {
+  @case ('loading') {
+    @for (row of rows(); track row) {
+      <tr data-part="table-placeholder">
+        @for (cell of cells(); track $index) {
+          <td [class]="cell.classes" [attr.colspan]="cell.span > 1 ? cell.span : null">
+            @if (row === 0 && $first) {
+              <span class="sr-only">{{ words.loading }}</span>
+            }
+            <div class="skeleton h-4 w-full" aria-hidden="true"></div>
+          </td>
+        }
+      </tr>
+    }
+  }
+  @case ('empty') {
+    <tr data-part="table-empty">
+      <td class="py-6 text-center text-base-content/70" [attr.colspan]="columns()">
+        <ng-content select="[state-empty]">{{ empty() ?? words.empty }}</ng-content>
+      </td>
+    </tr>
+  }
+  @case ('error') {
+    <tr data-part="table-error">
+      <td [attr.colspan]="columns()">
+        <nas-alert-banner kind="error" [message]="words.failed" [retryable]="true" [actionLabel]="words.retry" [testId]="errorId()"
+                          (retry)="retry()" />
+      </td>
+    </tr>
+  }
+  @case ('denied') {
+    <tr data-part="table-denied">
+      <td class="py-6 text-center text-base-content/70" [attr.colspan]="columns()">{{ source().deniedReason() ?? words.denied }}</td>
+    </tr>
+  }
+}
+@switch (tail()) {
+  @case ('loading') {
+    <tr data-part="table-more-loading" aria-busy="true">
+      <td class="text-center text-sm text-base-content/70" [attr.colspan]="columns()">
+        <span class="loading loading-spinner loading-sm align-middle" aria-hidden="true"></span>
+        <span class="ms-2 align-middle">{{ words.loadingMore }}</span>
+      </td>
+    </tr>
+  }
+  @case ('error') {
+    <tr data-part="table-more-error">
+      <td [attr.colspan]="columns()">
+        <nas-alert-banner kind="error" [message]="words.moreFailed" [retryable]="true" [actionLabel]="words.retry" [testId]="moreId()"
+                          (retry)="retry()" />
+      </td>
+    </tr>
+  }
+}
+@if (kept()) {
+  <tr class="sticky bottom-0 z-[1] bg-base-100 print:static" data-part="table-kept-error">
+    <td [attr.colspan]="columns()">
+      <nas-alert-banner kind="error" [message]="words.keptFailed" [retryable]="true" [actionLabel]="words.retry" [testId]="keptId()"
+                        (retry)="retry()" />
+    </td>
+  </tr>
+}

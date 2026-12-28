@@ -1,0 +1,97 @@
+<!-- A <details> menu, so it loads with an eager shell and never pulls the pickers in; on a touch screen every row is 44px tall -->
+<details class="relative" #menu data-part="theme-menu-details">
+  <summary class="btn btn-ghost btn-sm gap-1" [attr.title]="words.trigger" data-part="theme-menu-trigger" [nasTestId]="testId()">
+    <nas-glyph name="palette" class="h-[18px] w-[18px]" />
+    <span class="hidden text-xs sm:inline">{{ activeName() }}</span>
+  </summary>
+
+  <ul
+    class="nas-float absolute end-0 z-(--nas-z-menu) mt-1 w-60 rounded-box border border-base-300 bg-base-100 p-1 text-sm text-base-content shadow-xl"
+    data-part="theme-menu"
+    [nasTestId]="idOf('panel')"
+  >
+    <li>
+      <div class="flex gap-1 p-1" role="group" [attr.aria-label]="words.scheme" data-part="scheme-row">
+        @for (s of schemes(); track s.id) {
+          <!-- A ruled-out choice is never hidden: aria-disabled, focusable, its reason its description; pressing it says why -->
+          <button
+            type="button"
+            class="flex-1 rounded-field px-2 py-1 text-xs enabled:hover:bg-primary/10 pointer-coarse:min-h-11"
+            [class.bg-primary/10]="s.current"
+            [class.nas-text-primary]="s.current"
+            [class.font-semibold]="s.current"
+            [class.opacity-50]="!!s.reason"
+            [attr.aria-disabled]="s.reason ? 'true' : null"
+            [attr.aria-pressed]="s.current"
+            [attr.title]="coarse() ? null : s.reason"
+            [attr.aria-description]="s.reason"
+            [attr.data-scheme-choice]="s.id"
+            [nasTestId]="idOf('scheme-' + s.id)"
+            (click)="s.reason ? say('scheme', s.reason) : setScheme(s.id)"
+          >
+            {{ s.label }}
+          </button>
+        }
+      </div>
+    </li>
+    @if (said()?.row === 'scheme') {
+      <li class="px-2 pb-1 text-xs text-base-content/70" role="status" data-part="choice-reason">{{ said()?.words }}</li>
+    }
+    @if (engineShown()) {
+      <!-- Where the scheme comes from: the system, or the person's choice and the way back to the system -->
+      <li class="px-2 pb-1 text-xs text-base-content/70" data-part="scheme-source">
+        @if (schemeChosen()) {
+          <button type="button" class="btn btn-outline btn-primary btn-xs nas-btn-ink" [nasTestId]="idOf('system')" (click)="followSystem()">
+            {{ words.follow }}
+          </button>
+        } @else {
+          <span>{{ words.following }}</span>
+        }
+      </li>
+    }
+    <li class="px-2 pt-2 pb-0.5 text-xs font-semibold text-base-content/70" data-part="themes-heading">{{ words.themes }}</li>
+    @for (row of rows(); track row.id) {
+      <li>
+        <button
+          type="button"
+          class="flex w-full items-center gap-2 rounded-field px-2 py-1.5 text-start hover:bg-primary/10 pointer-coarse:min-h-11"
+          [class.bg-primary/10]="row.id === activeTheme()"
+          [attr.aria-current]="row.id === activeTheme() ? 'true' : null"
+          [attr.data-theme-choice]="row.id"
+          [nasTestId]="idOf('theme-' + row.id)"
+          data-part="theme-row"
+          (click)="setTheme(row.id)"
+        >
+          @if (row.dots; as dots) {
+            <span class="flex shrink-0 gap-0.5" aria-hidden="true" data-part="swatch">
+              @for (dot of dots; track $index) {
+                <span class="size-2.5 rounded-full ring-1 ring-inset ring-base-content/20" [nasSwatchDot]="dot"></span>
+              }
+            </span>
+          } @else {
+            <!-- A plain theme's swatch, drawn from its own variables: the element carries the theme, and none of its ground -->
+            <span class="flex shrink-0 gap-0.5 bg-transparent" aria-hidden="true" data-part="swatch" [attr.data-theme]="row.id">
+              <span class="size-2.5 rounded-full bg-base-300 ring-1 ring-inset ring-base-content/20"></span>
+              <span class="size-2.5 rounded-full bg-primary ring-1 ring-inset ring-base-content/20"></span>
+              <span class="size-2.5 rounded-full bg-secondary ring-1 ring-inset ring-base-content/20"></span>
+              <span class="size-2.5 rounded-full bg-accent ring-1 ring-inset ring-base-content/20"></span>
+            </span>
+          }
+          <span class="flex min-w-0 flex-1 flex-col leading-tight">
+            <span [class.nas-text-primary]="row.id === activeTheme()">{{ row.name }}</span>
+            @if (row.tag) {
+              <span class="text-xs text-base-content/70">{{ row.tag }}</span>
+            }
+          </span>
+          <span class="flex h-4 w-4 shrink-0 items-center justify-center nas-text-primary" aria-hidden="true" data-part="theme-check">
+            @if (row.id === activeTheme()) {
+              <nas-glyph name="check" class="h-4 w-4" />
+            }
+          </span>
+        </button>
+      </li>
+    }
+    <!-- A host's own rows: a material, a background, any choice of its own -->
+    <ng-content select="[extra-rows]" />
+  </ul>
+</details>

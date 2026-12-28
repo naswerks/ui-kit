@@ -1,0 +1,5 @@
+<!-- A press (a click, or Enter or Space on the focused button) opens the words and a second closes them; Escape closes them -->
+<button type="button" class="btn btn-ghost btn-xs btn-circle" data-part="tooltip-button" [attr.aria-label]="label()" [attr.aria-expanded]="tooltip.open()"
+        [nasTooltip]="text()" [nasTooltipOnFocus]="false" #tooltip="nasTooltip" [nasTestId]="testId()" (click)="tooltip.toggle()">
+  <nas-glyph name="tooltip" class="h-4 w-4" />
+</button>

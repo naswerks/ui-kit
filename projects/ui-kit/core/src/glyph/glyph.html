@@ -1,0 +1,11 @@
+@if (component(); as icon) {
+  <ng-container *ngComponentOutlet="icon" />
+} @else if (drawing(); as glyph) {
+  <svg class="block h-full w-full" fill="none" [attr.viewBox]="glyph.viewBox">
+    @for (path of glyph.paths; track $index) {
+      <path [attr.d]="path.d" [attr.fill]="path.fill ? 'currentColor' : null" [attr.stroke]="path.fill ? null : 'currentColor'"
+            [attr.stroke-width]="path.fill ? null : (path.strokeWidth ?? 2)" [attr.stroke-linecap]="path.linecap ?? null"
+            [attr.stroke-linejoin]="path.linejoin ?? null" [attr.opacity]="path.opacity ?? null" />
+    }
+  </svg>
+}

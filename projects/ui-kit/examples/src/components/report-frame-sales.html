@@ -1,0 +1,25 @@
+<div class="h-96">
+  <nas-report-frame heading="Sales by region" testId="sales" [breadcrumbs]="[{ label: 'Reports', route: '/reports' }, { label: 'Sales by region' }]" back>
+    <button frame-actions type="button" class="btn btn-outline btn-primary btn-sm nas-btn-ink">Export</button>
+    <label frame-filters class="flex flex-col gap-1 text-xs">
+      Quarter
+      <select class="select select-sm">
+        <option>First</option>
+        <option>Second</option>
+      </select>
+    </label>
+    <table class="table">
+      <thead>
+        <tr><th>Region</th><th>Orders</th><th>Total</th></tr>
+      </thead>
+      <tbody>
+        @for (row of rows; track row.region) {
+          <tr><td>{{ row.region }}</td><td>{{ row.orders }}</td><td>{{ row.total }}</td></tr>
+        }
+      </tbody>
+    </table>
+    <div frame-side class="card card-border">
+      <div class="card-body p-4"><p class="m-0 text-sm">Orders: 896</p></div>
+    </div>
+  </nas-report-frame>
+</div>

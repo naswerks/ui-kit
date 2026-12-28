@@ -1,0 +1,9 @@
+<article class="flex max-w-3xl flex-col gap-3" data-demo-part="alerts-lab">
+  <h1 class="text-2xl font-bold">Banners</h1>
+  @for (kind of kinds; track kind) {
+    <nas-alert-banner [kind]="kind" [message]="'A banner of the ' + kind + ' kind, its words read against its fill'" [retryable]="true"
+                      [closable]="true" [attr.data-alert-kind]="kind">
+      <span banner-details>Its details, in the same ink.</span>
+    </nas-alert-banner>
+  }
+</article>

@@ -1,0 +1,65 @@
+<div class="flex items-stretch" [class.border-b]="variant() === 'border'" [class.border-base-content/10]="variant() === 'border'" data-part="tabs-row">
+  @if (scroll().more) {
+    <button type="button" tabindex="-1" aria-hidden="true" class="btn btn-ghost btn-sm btn-square shrink-0 self-center pointer-coarse:hidden" [class.invisible]="!scroll().back"
+            [title]="words.scrollBack" data-part="tabs-scroll-back" (click)="scrollToward(-1)">
+      <nas-glyph name="previous" class="h-4 w-4" />
+    </button>
+  }
+  <!-- A scroll box only while the tabs are wider than the row: a row that holds them all draws as a plain row, so nothing it draws
+       past its edges (the lift look's corners, a focus ring) is cut off. With wrap, the row wraps as the tab list does by default. -->
+  <div #row role="tablist" class="tabs min-w-0 flex-1 [scrollbar-width:none]" [class.flex-nowrap]="!wrap()"
+       [class.overflow-x-auto]="!wrap() && scroll().more" [class.tabs-lift]="variant() === 'lift'"
+       [class.mb-0]="variant() === 'lift'" [class.tabs-border]="variant() === 'border'" [class.tabs-sm]="size() === 'sm'" [attr.aria-label]="label()"
+       [nasTestId]="testId()" data-part="tabs">
+    @for (tab of tabs(); track tab.id; let i = $index) {
+      <ng-container [ngTemplateOutlet]="tabButton" [ngTemplateOutletContext]="{ $implicit: tab, i: i, lift: variant() === 'lift' }" />
+      @if (endSlot(); as end) {
+        <span role="presentation" class="inline-flex shrink-0 items-center" [attr.data-tab-end]="tab.id" data-part="tab-end">
+          <ng-container [ngTemplateOutlet]="end.template" [ngTemplateOutletContext]="{ $implicit: tab }" />
+        </span>
+      }
+    }
+  </div>
+  @if (scroll().more) {
+    <button type="button" tabindex="-1" aria-hidden="true" class="btn btn-ghost btn-sm btn-square shrink-0 self-center pointer-coarse:hidden" [class.invisible]="!scroll().on"
+            [title]="words.scrollOn" data-part="tabs-scroll-on" (click)="scrollToward(1)">
+      <nas-glyph name="next" class="h-4 w-4" />
+    </button>
+  }
+</div>
+
+<!-- One tab, written once for both looks: lift keeps its width and weighs the open tab semibold; border is medium throughout.
+     One tab stop on the row (the open tab); the arrows, Home and End move along it. -->
+<ng-template #tabButton let-tab let-i="i" let-lift="lift">
+  <button
+    type="button"
+    role="tab"
+    class="tab gap-1.5"
+    [class.shrink-0]="lift || !wrap()"
+    [class.tab-active]="isActive(tab)"
+    [class.nas-text-primary]="isActive(tab)"
+    [class.font-semibold]="lift && isActive(tab)"
+    [class.font-medium]="!lift || !isActive(tab)"
+    [attr.id]="tabId(i)"
+    [attr.aria-selected]="isActive(tab)"
+    [nasControls]="controls()"
+    [attr.tabindex]="isStop(i) ? 0 : -1"
+    [attr.data-tab]="tab.id"
+    [nasTestId]="tabTestId(tab)"
+    data-part="tab"
+    (click)="active.set(tab.id)"
+    (keydown)="onKeydown($event, i)"
+  >
+    {{ tab.label }}
+    @if (hasCount(tab)) {
+      <span
+        class="badge badge-sm"
+        [class.badge-warning]="tab.tone === 'warning'"
+        [class.badge-error]="tab.tone === 'error'"
+        [class.badge-primary]="!tab.tone && isActive(tab)"
+        [class.badge-soft]="!tab.tone && !isActive(tab)"
+        [class.badge-secondary]="!tab.tone && !isActive(tab)"
+      >{{ formatCount(tab.count) }}</span>
+    }
+  </button>
+</ng-template>

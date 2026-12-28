@@ -1,0 +1,124 @@
+# Every check, side by side on Linux (the browser lane in halves), on a pull request, on a push to main, and by hand on a branch (a merge the release workflow makes
+# starts no run of its own, so main's is started by hand). A push to a pull request cancels its superseded run; a run on main is
+# never cancelled. There is no schedule.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      browser:
+        description: 'The browser lane: "all", "none", or words from the names of the tests to run.'
+        required: false
+        default: all
+        type: string
+      goldens:
+        description: 'Regenerate every golden and generated file, and hand the difference back as a patch. Runs no check.'
+        required: false
+        default: false
+        type: boolean
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+jobs:
+  # By hand: what `npm run examples`, `classes`, `words`, `goldens`, `api:update` and `smoke -- --write` would write here, as one
+  # patch to read, apply and commit.
+  goldens:
+    if: inputs.goldens
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run examples && npm run classes && npm run words && npm run goldens && npm run build && npm run api:update && npm run smoke -- --write
+      - run: git add -A && git diff --cached --binary > goldens.patch && git diff --cached --stat
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: goldens
+          path: goldens.patch
+          retention-days: 7
+
+  check:
+    if: '!inputs.goldens'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      # Build, unit tests, lint, format, the law pins, the class lists, the API and hooks goldens, the docs check, the package
+      # checks and the publish gate, in that order.
+      - run: npm run check
+
+  browser:
+    # By hand with words, the tests they name run in one job.
+    if: inputs.browser != 'none' && !inputs.goldens
+    name: browser (${{ matrix.share }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        share: ${{ fromJSON((inputs.browser || 'all') == 'all' && '["1/3", "2/3", "3/3"]' || '["1/1"]') }}
+    # Playwright's own image: the three browsers and every system library they need, so no run waits on a package mirror. Its
+    # version is package.json's @playwright/test, which the first step holds it to.
+    container:
+      image: mcr.microsoft.com/playwright:v1.66.1-noble
+      options: --ipc=host
+    env:
+      HOME: /root # Firefox refuses to start under a home folder it does not own
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - name: The image's browsers are this Playwright's
+        run: |
+          wanted=$(npx playwright install --dry-run chromium firefox webkit | grep -oE '/ms-playwright/[a-z_]+-[0-9]+' | sort -u)
+          echo "$wanted"
+          [ "$(grep -cE '/(chromium|firefox|webkit)-' <<< "$wanted")" = 3 ]
+          for browser in $wanted; do [ -d "$browser" ] || { echo "the image lacks $browser: take the image of package.json's @playwright/test"; exit 1; }; done
+      # By hand with words, a branch at work may hold a class list or a first-load golden it has not regenerated: this run writes
+      # its own and goes on to the tests. The check job still reads the committed ones.
+      - name: Consumer smoke (the packed tarball in a fresh app)
+        run: |
+          if [ -n "$NAMED" ] && [ "$NAMED" != all ]; then npm run classes && npm run smoke -- --write; else npm run smoke; fi
+        env:
+          NAMED: ${{ inputs.browser }}
+      - name: Browser lane (every script in Chromium, the keys and the focus in Firefox and WebKit too, and touch on a phone's screen)
+        run: |
+          words=()
+          if [ -n "$NAMED" ] && [ "$NAMED" != all ]; then words=(--grep "$NAMED"); fi
+          npm run browser -- --shard="$SHARE" "${words[@]}"
+        env:
+          SHARE: ${{ matrix.share }}
+          NAMED: ${{ inputs.browser }}
+      - name: The browser lane's report, when it fails
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: browser-report-${{ strategy.job-index }}
+          path: |
+            playwright-report/
+            test-results/
+          if-no-files-found: ignore
+          retention-days: 7

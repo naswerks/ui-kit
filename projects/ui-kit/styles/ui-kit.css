@@ -1,0 +1,224 @@
+/*
+ * @naswerks/ui-kit — the required stylesheet. Import it after Tailwind and daisyUI in the host's own stylesheet:
+ *
+ *   @import "tailwindcss";
+ *   @plugin "daisyui";
+ *   @import "@naswerks/ui-kit/styles/ui-kit.css";
+ *
+ * It registers the classes the kit's templates and class strings use (classes.txt beside it, a reviewed list), so a host never
+ * scans the package; it names the stacking scale the floating parts read; it draws the one state daisyUI leaves unstyled on a
+ * plain control, the error look of `aria-invalid`; it gives the parts their roles' text inks (`nas-text-{role}`, `nas-btn-ink`);
+ * it keeps the keyboard's place visible in Windows high contrast; and it keeps the kit's own parts whole in print. It restyles no
+ * daisyUI class.
+ * The kit's one prefixed class, `nas-float`, is a hook on every part that floats (a list panel, a popover, a tooltip's bubble,
+ * a menu's panel): a host may style it.
+ */
+@source "./classes.txt";
+
+/* The stacking scale the floating parts sit on. Public: a host that floats its own layer orders it against these, and may
+   move them. Zero specificity, so a host's own :root wins. */
+:where(:root) {
+  --nas-z-dock: 60;
+  --nas-z-menu: 80;
+  --nas-z-popover: 90;
+}
+
+/* The roles' text inks. A part writes small text in a role's color through `nas-text-{role}`, never Tailwind's own
+   `text-{role}`: a role's fill is not always legible as text on the page (a stock dark theme's primary on its base is about
+   3.4:1). Each reads the host's `--ink-{role}` where a theme defines one; with none, the role's color moved toward the page's
+   text color, the role keeping `--nas-ink-share-{role}` of the mix, which raises its contrast in light and dark themes alike.
+   Public: a host whose theme already passes sets `--ink-{role}: var(--color-{role})` and keeps the role's own color. */
+@utility nas-text-primary {
+  color: var(--ink-primary, color-mix(in oklab, var(--color-primary) var(--nas-ink-share-primary, 25%), var(--color-base-content)));
+}
+
+@utility nas-text-secondary {
+  color: var(--ink-secondary, color-mix(in oklab, var(--color-secondary) var(--nas-ink-share-secondary, 25%), var(--color-base-content)));
+}
+
+@utility nas-text-accent {
+  color: var(--ink-accent, color-mix(in oklab, var(--color-accent) var(--nas-ink-share-accent, 25%), var(--color-base-content)));
+}
+
+@utility nas-text-info {
+  color: var(--ink-info, color-mix(in oklab, var(--color-info) var(--nas-ink-share-info, 25%), var(--color-base-content)));
+}
+
+@utility nas-text-success {
+  color: var(--ink-success, color-mix(in oklab, var(--color-success) var(--nas-ink-share-success, 25%), var(--color-base-content)));
+}
+
+@utility nas-text-warning {
+  color: var(--ink-warning, color-mix(in oklab, var(--color-warning) var(--nas-ink-share-warning, 25%), var(--color-base-content)));
+}
+
+@utility nas-text-error {
+  color: var(--ink-error, color-mix(in oklab, var(--color-error) var(--nas-ink-share-error, 25%), var(--color-base-content)));
+}
+
+/* The kit's own colored buttons (an outline, ghost or soft trigger) rest in their role's ink, through daisyUI's own hook, so
+   their words read as the role's text does. A class of the kit's: a host's own `.btn` is never touched. */
+@utility nas-btn-ink {
+  &.btn-primary {
+    --btn-rest-fg: var(
+      --ink-primary,
+      color-mix(in oklab, var(--color-primary) var(--nas-ink-share-primary, 25%), var(--color-base-content))
+    );
+  }
+
+  &.btn-secondary {
+    --btn-rest-fg: var(
+      --ink-secondary,
+      color-mix(in oklab, var(--color-secondary) var(--nas-ink-share-secondary, 25%), var(--color-base-content))
+    );
+  }
+
+  &.btn-accent {
+    --btn-rest-fg: var(--ink-accent, color-mix(in oklab, var(--color-accent) var(--nas-ink-share-accent, 25%), var(--color-base-content)));
+  }
+
+  &.btn-info {
+    --btn-rest-fg: var(--ink-info, color-mix(in oklab, var(--color-info) var(--nas-ink-share-info, 25%), var(--color-base-content)));
+  }
+
+  &.btn-success {
+    --btn-rest-fg: var(
+      --ink-success,
+      color-mix(in oklab, var(--color-success) var(--nas-ink-share-success, 25%), var(--color-base-content))
+    );
+  }
+
+  &.btn-warning {
+    --btn-rest-fg: var(
+      --ink-warning,
+      color-mix(in oklab, var(--color-warning) var(--nas-ink-share-warning, 25%), var(--color-base-content))
+    );
+  }
+
+  &.btn-error {
+    --btn-rest-fg: var(--ink-error, color-mix(in oklab, var(--color-error) var(--nas-ink-share-error, 25%), var(--color-base-content)));
+  }
+}
+/* -- end of the inks -- */
+
+@layer utilities {
+  @layer nas {
+    /* An invalid control says so: daisyUI draws `aria-invalid` only inside its `validator` class, so a plain field, and a
+       picker's trigger, would show nothing. The error color on its edge and its focus ring. A box that holds its input beside a
+       prefix, a suffix or a button (`<label class="input">€ <input></label>`) wears the look of the input inside it. */
+    :is(.input, .textarea, .select, .btn)[aria-invalid='true'],
+    :is(.input, .textarea, .select):has(> :is(input, textarea, select)[aria-invalid='true']) {
+      --input-color: var(--color-error);
+      border-color: var(--color-error);
+    }
+
+    :is(.input, .textarea, .select, .btn)[aria-invalid='true']:focus-visible,
+    :is(.input, .textarea, .select):has(> :is(input, textarea, select)[aria-invalid='true']:focus-visible) {
+      outline-color: color-mix(in oklch, var(--color-error) 40%, transparent);
+    }
+  }
+}
+
+/* Windows high contrast (forced colors) replaces every background with the system's, so a tint that marks the keyboard's place, or the
+   mouse's on a handle, is gone. There an outline marks it: the row the keyboard is on in a list and in a tree that has focus, a
+   menu's item, and the handles of a column and of a splitter. It is drawn inside the box, so a list that scrolls never cuts it. The
+   splitter's line is a background too, and is drawn in the system's text color. */
+@media (forced-colors: active) {
+  nas-option-row[data-highlighted],
+  nas-menu-items [role^='menuitem']:focus,
+  [role='tree']:focus [data-part='tree-node'][data-highlighted],
+  :is([data-part='column-resize-handle'], [data-part='splitter']):is(:hover, :focus-visible) {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
+
+  [data-part='splitter'] > div {
+    background-color: CanvasText;
+  }
+}
+
+/* In print, a kit part is drawn whole: nothing sticks, nothing casts a shadow, and nothing is cut short. */
+@media print {
+  :is(
+      nas-page-header,
+      nas-modal-band,
+      nas-identity-band,
+      nas-detail-list,
+      nas-tabs,
+      nas-value,
+      nas-alert-banner,
+      nas-empty-state,
+      nas-record-view,
+      nas-select,
+      nas-multi-select,
+      nas-combobox,
+      nas-menu,
+      nas-config-field
+    )
+    :is(*, *::before, *::after) {
+    position: static !important;
+    box-shadow: none !important;
+  }
+
+  :is(
+      nas-page-header,
+      nas-modal-band,
+      nas-identity-band,
+      nas-detail-list,
+      nas-tabs,
+      nas-value,
+      nas-alert-banner,
+      nas-empty-state,
+      nas-record-view,
+      nas-select,
+      nas-multi-select,
+      nas-combobox,
+      nas-menu,
+      nas-config-field
+    )
+    :is(.truncate, .line-clamp-2) {
+    overflow: visible !important;
+    white-space: normal !important;
+    text-overflow: clip !important;
+    -webkit-line-clamp: unset !important;
+  }
+
+  /* A page in the shell, and in a page frame, prints whole: each box is as tall as what it holds, so the page runs onto as many sheets
+     as it needs. What a person moves around with stays off the paper: the sidebar, the dock and the skip link. */
+  :is([data-part='shell'], [data-part='shell-frame'], [data-part='shell-column']) {
+    display: block;
+    height: auto;
+    min-height: 0;
+    padding: 0;
+    overflow: visible;
+  }
+
+  :is([data-part='shell-content'], [data-part='frame-columns'], [data-part='frame-body'], [data-part='frame-cards']) {
+    height: auto;
+    overflow: visible;
+  }
+
+  nas-sidebar,
+  [data-part='skip-link'] {
+    display: none;
+  }
+
+  /* A table over a source prints every row it holds whole: no header or column held in place, no cell cut short, a row never
+     split across two pages, and no scroll area cutting the table off. */
+  [data-part='table'] :is(.truncate, [class*='line-clamp-']) {
+    overflow: visible !important;
+    white-space: normal !important;
+    text-overflow: clip !important;
+    -webkit-line-clamp: unset !important;
+  }
+
+  [data-part='table'] tr {
+    break-inside: avoid;
+  }
+
+  [data-part='table-scroll'],
+  :has(> [data-part='table']) {
+    max-height: none !important;
+    overflow: visible !important;
+  }
+}

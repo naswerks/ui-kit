@@ -1,0 +1,14 @@
+<input #field type="text" ngCombobox #combobox="ngCombobox" [value]="text()" (valueChange)="onText($event)"
+       (expandedChange)="onExpanded($event)" [disabled]="disabled()" [readonly]="readonly()" [softDisabled]="false" [class]="fieldClass()" [class.font-mono]="mono()"
+       autocomplete="off" spellcheck="false" [attr.aria-label]="label()" [placeholder]="placeholder()" [nasTooltip]="triggerTitle()"
+       [nasDescribedBy]="describedBy()" [attr.aria-invalid]="errorShown() || null" [attr.aria-required]="required() || null"
+       [attr.aria-busy]="pending() || busy() !== null || null" [attr.name]="name() || null" [attr.minlength]="minLength() ?? null" [attr.maxlength]="maxLength() ?? null"
+       data-part="combobox-field" [nasTestId]="testId()" (keydown)="onKeydown($event)" (click)="show()" />
+
+<ng-template ngComboboxPopup [combobox]="combobox">
+  <nas-list-panel [at]="field" [open]="showList()" [placement]="placement()" width="exact" [listId]="listId" [label]="label()"
+                  part="combobox-list" [testId]="testId()" [options]="shownOptions()" [key]="key()" [picked]="pickedKeys()" mark="none" [highlight]="moved()"
+                  [start]="start()" [more]="more()" [row]="rowTemplate()?.template ?? null" [lead]="typedRow()" [busy]="busy()"
+                  [failed]="loadFailed()" (retry)="askAgain()"
+                  (pick)="onPick($event)" (dismiss)="close()" />
+</ng-template>

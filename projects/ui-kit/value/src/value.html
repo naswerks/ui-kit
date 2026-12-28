@@ -1,0 +1,18 @@
+@if (absent()) {
+  <span class="text-base-content/70" [attr.data-kind]="kind()" [nasTestId]="testId()">{{ absentWord }}</span>
+} @else if (def().time) {
+  <!-- A moment: its machine form for whoever reads it, its age or its whole moment on the hover -->
+  <time [attr.data-kind]="drawn()" [nasTestId]="testId()" [attr.class]="look().box || null" [attr.datetime]="iso()" [nasTooltip]="hover()" [nasTooltipDescription]="exact()" (pointerenter)="onCome()" (focusin)="onCome()"><ng-container [ngTemplateOutlet]="figure" /></time>
+} @else if (def().hover) {
+  <span [attr.data-kind]="drawn()" [nasTestId]="testId()" [attr.class]="look().box || null" [nasTooltip]="hover()" [nasTooltipDescription]="exact()" (pointerenter)="onCome()" (focusin)="onCome()"><ng-container [ngTemplateOutlet]="figure" /></span>
+} @else {
+  <!-- The exact form, where the kind shows a shorter one, is the value's description; a tooltip writes it where there is one -->
+  <span [attr.data-kind]="drawn()" [nasTestId]="testId()" [attr.class]="look().box || null" [attr.aria-description]="exact()"><ng-container [ngTemplateOutlet]="figure" /></span>
+}
+
+<!-- The kind's glyph, its figure (in a span of its own where the kind has one) and its unit -->
+<ng-template #figure>
+  @if (def().glyph; as glyph) {<nas-glyph [name]="glyph.name" [class]="glyph.look" />}
+  @if (look().figure !== undefined) {<span [attr.class]="look().figure || null">{{ text() }}</span>} @else {<ng-container>{{ text() }}</ng-container>}
+  @if (unitWord(); as word) {<span [attr.class]="look().unit">{{ word }}</span>}
+</ng-template>

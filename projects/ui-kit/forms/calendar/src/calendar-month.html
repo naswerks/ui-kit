@@ -1,0 +1,66 @@
+<div #group class="inline-flex flex-col gap-2" role="group" [attr.aria-label]="label()" [nasTestId]="testId()" data-part="calendar">
+  <div class="flex items-center justify-between gap-2">
+    <button type="button" class="btn btn-ghost btn-sm btn-square" [attr.aria-label]="words.previous" [disabled]="disabled() || !before()"
+            [nasTestId]="idOf('previous')" data-part="calendar-previous" (click)="page(-1)"><nas-glyph name="previous" class="h-4 w-4" /></button>
+    <!-- The grid takes its name from the heading, and a screen reader hears the heading as the month changes -->
+    <div class="min-w-0 flex-1 text-center text-sm font-semibold" [id]="headingId" aria-live="polite" aria-atomic="true"
+         data-part="calendar-heading">{{ heading() }}</div>
+    <button type="button" class="btn btn-ghost btn-sm btn-square" [attr.aria-label]="words.next" [disabled]="disabled() || !after()"
+            [nasTestId]="idOf('next')" data-part="calendar-next" (click)="page(1)"><nas-glyph name="next" class="h-4 w-4" /></button>
+  </div>
+  <div
+    role="grid"
+    class="flex flex-col gap-1"
+    [nasLabelledBy]="headingId"
+    [attr.aria-multiselectable]="range() || null"
+    [attr.aria-readonly]="readonly() || null"
+    [attr.aria-disabled]="disabled() || null"
+    [attr.aria-busy]="busy() || null"
+    data-part="calendar-grid"
+    (mouseleave)="point(null)"
+  >
+    <div role="row" class="grid grid-cols-7 justify-items-center gap-1">
+      @for (weekday of weekdays; track weekday.long) {
+        <span role="columnheader" class="pb-1 text-xs font-medium text-base-content/70" [attr.aria-label]="weekday.long">{{ weekday.short }}</span>
+      }
+    </div>
+    @for (week of weeks(); track week.key) {
+      <div role="row" class="grid grid-cols-7 justify-items-center gap-1">
+        @for (slot of week.slots; track slot.key) {
+          @if (slot.day; as day) {
+            <!-- A day is a button and a cell of the grid in one. The day that holds the tab stop says what the form says of the calendar:
+                 required, and invalid. A day that can't be picked keeps its place in the keyboard's walk: it says aria-disabled, and is
+                 never disabled itself -->
+            <button
+              type="button"
+              role="gridcell"
+              class="btn btn-sm btn-square tabular-nums forced-colors:aria-selected:border-4"
+              [class.btn-ghost]="!day.edge"
+              [class.btn-primary]="day.edge"
+              [class.bg-primary/10]="day.tint"
+              [class.font-normal]="!day.today"
+              [class.font-bold]="day.today"
+              [disabled]="disabled()"
+              [attr.tabindex]="day.stop ? 0 : -1"
+              [attr.aria-label]="day.name"
+              [attr.aria-selected]="day.selected"
+              [attr.aria-current]="day.today ? 'date' : null"
+              [attr.aria-disabled]="day.off || null"
+              [attr.aria-required]="(day.stop && required()) || null"
+              [attr.aria-invalid]="(day.stop && invalid()) || null"
+              [attr.data-day]="day.iso"
+              [nasTestId]="day.testId"
+              data-part="calendar-day"
+              (click)="pick(day.iso)"
+              (keydown)="onKeydown($event)"
+              (focus)="onDayFocus(day.iso)"
+              (mouseenter)="point(day.iso)"
+            >{{ day.text }}</button>
+          } @else {
+            <span role="gridcell"></span>
+          }
+        }
+      </div>
+    }
+  </div>
+</div>

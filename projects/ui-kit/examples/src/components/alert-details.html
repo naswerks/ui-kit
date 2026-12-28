@@ -1,0 +1,7 @@
+<nas-alert-banner kind="warning" [message]="message()" closable testId="import-warning" (dismiss)="message.set(null)">
+  <ul banner-details class="m-0 list-disc ps-5">
+    <li>Row 14: the date is not a date.</li>
+    <li>Row 31: the amount is empty.</li>
+  </ul>
+  <a banner-actions class="btn btn-sm" href="#import">Fix the file</a>
+</nas-alert-banner>

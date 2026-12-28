@@ -1,0 +1,38 @@
+@if (lead(); as head) {
+  <nas-option-row ngOption #leadEngine="ngOption" [value]="head.key" [id]="leadId()" [label]="head.label" [option]="leadOption()!" [selected]="head.picked"
+                  [partly]="head.partly" [highlighted]="highlight() && leadEngine.active()" [mark]="head.mark ?? 'checkbox'" [testId]="leadTestId()"
+                  data-part="list-all" />
+}
+@for (group of groups(); track $index) {
+  @if (group.name; as name) {
+    <div role="group" [attr.aria-label]="name">
+      <div [class]="headingClass" aria-hidden="true">{{ name }}</div>
+      @for (option of group.options; track keyOf(option)) {
+        <ng-container *ngTemplateOutlet="rowOf; context: { $implicit: option }" />
+      }
+    </div>
+  } @else {
+    @for (option of group.options; track keyOf(option)) {
+      <ng-container *ngTemplateOutlet="rowOf; context: { $implicit: option }" />
+    }
+  }
+}
+@if (busy(); as words) {
+  <div [class]="noteClass" role="presentation" data-part="list-busy"><span class="loading loading-spinner loading-xs me-2 align-middle" aria-hidden="true"></span>{{ words }}</div>
+} @else if (failed()) {
+  <div [class]="noteClass" role="presentation" [id]="failedId()" data-part="list-failed">{{ words.failed }}</div>
+  <nas-option-row ngOption #retryEngine="ngOption" [value]="retryOption.value" [id]="retryId()" [label]="retryOption.label" [option]="retryOption"
+                  [highlighted]="highlight() && retryEngine.active()" mark="none" [testId]="retryTestId()" data-part="list-retry" />
+} @else if (options().length === 0 && empty(); as words) {
+  <div [class]="noteClass" role="presentation" data-part="list-empty">{{ words }}</div>
+}
+@if (more() > 0) {
+  <div [class]="noteClass" role="presentation" [id]="cutId()" data-part="list-cut">{{ cutWords() }}</div>
+}
+
+<!-- One row, the option itself: the engine's option on the shared row, its value the option's key. -->
+<ng-template #rowOf let-option>
+  <nas-option-row ngOption #engine="ngOption" [value]="keyOf(option)" [id]="idOf(option)" [label]="option.label" [disabled]="!!option.disabled"
+                  [option]="option" [selected]="picked().includes(keyOf(option))" [highlighted]="highlight() && engine.active()" [mark]="mark()" [wrap]="wrap()"
+                  [template]="row()" [testId]="optionTestId(option)" />
+</ng-template>

@@ -1,0 +1,23 @@
+<form class="flex max-w-sm flex-col gap-3" [formRoot]="order" (submit)="submitted.set(true)">
+  <nas-field label="Weight" [submitted]="submitted()">
+    <label class="input w-full">
+      <input nasFieldInput type="number" [formField]="order.weight" />
+      <span class="text-base-content/70">kg</span>
+    </label>
+  </nas-field>
+  <nas-field label="Delivery" hint="Express arrives the next day" [submitted]="submitted()">
+    @for (way of ways; track way.id) {
+      <label class="flex items-center gap-2 py-1">
+        <input nasFieldInput type="radio" class="radio radio-primary radio-sm" [value]="way.id" [formField]="order.delivery" />
+        {{ way.name }}
+      </label>
+    }
+  </nas-field>
+  <nas-field label="Terms" [submitted]="submitted()">
+    <label class="flex items-center gap-2">
+      <input nasFieldInput type="checkbox" class="checkbox checkbox-primary checkbox-sm" [formField]="order.terms" />
+      I accept the terms
+    </label>
+  </nas-field>
+  <button type="submit" class="btn btn-primary btn-sm self-start">Order</button>
+</form>

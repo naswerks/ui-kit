@@ -1,0 +1,13 @@
+<nas-field label="Guests">
+  <div class="join">
+    <button type="button" tabindex="-1" class="btn join-item" aria-label="One fewer" (click)="step(box, -1)">−</button>
+    <input
+      #box
+      nasFieldInput
+      type="number"
+      class="input join-item w-20 text-center [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none"
+      [formField]="booking.guests"
+    />
+    <button type="button" tabindex="-1" class="btn join-item" aria-label="One more" (click)="step(box, 1)">+</button>
+  </div>
+</nas-field>

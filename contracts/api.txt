@@ -1,0 +1,1759 @@
+# @naswerks/ui-kit
+export * from '@naswerks/ui-kit/core'
+export * from '@naswerks/ui-kit/alert-banner'
+export * from '@naswerks/ui-kit/auto-close'
+export * from '@naswerks/ui-kit/avatar'
+export * from '@naswerks/ui-kit/click-outside'
+export * from '@naswerks/ui-kit/confirm'
+export * from '@naswerks/ui-kit/copy-button'
+export * from '@naswerks/ui-kit/detail-list'
+export * from '@naswerks/ui-kit/dialog'
+export * from '@naswerks/ui-kit/editable-title'
+export * from '@naswerks/ui-kit/empty-state'
+export * from '@naswerks/ui-kit/file-drop'
+export * from '@naswerks/ui-kit/floating'
+export * from '@naswerks/ui-kit/follow-bottom'
+export * from '@naswerks/ui-kit/grow'
+export * from '@naswerks/ui-kit/identity-band'
+export * from '@naswerks/ui-kit/loading-spinner'
+export * from '@naswerks/ui-kit/modal-band'
+export * from '@naswerks/ui-kit/page-header'
+export * from '@naswerks/ui-kit/pagination'
+export * from '@naswerks/ui-kit/progress'
+export * from '@naswerks/ui-kit/record-grid'
+export * from '@naswerks/ui-kit/record-view'
+export * from '@naswerks/ui-kit/side-panel'
+export * from '@naswerks/ui-kit/splitter'
+export * from '@naswerks/ui-kit/steps'
+export * from '@naswerks/ui-kit/tabs'
+export * from '@naswerks/ui-kit/toast'
+export * from '@naswerks/ui-kit/tooltip'
+export * from '@naswerks/ui-kit/tooltip-button'
+export * from '@naswerks/ui-kit/value'
+
+# @naswerks/ui-kit/alert-banner
+class NasAlertBanner
+  selector nas-alert-banner
+  input actionLabel: string | null
+  input closable: boolean from unknown
+  input kind: NasAlertKind
+  input look: NasAlertLook
+  input message: string | null
+  input retryable: boolean from unknown
+  input testId: string | null
+  output dismiss: void
+  output retry: void
+  slot [banner-actions]
+  slot [banner-details]
+type NasAlertKind = 'error' | 'info' | 'success' | 'warning';
+type NasAlertLook = 'page' | 'site';
+
+# @naswerks/ui-kit/auto-close
+class NasAutoClose
+  selector details[nasAutoClose]
+  exportAs nasAutoClose
+  input nasAutoCloseFocus: boolean from unknown
+  close(): void
+
+# @naswerks/ui-kit/avatar
+class NasAvatar
+  selector nas-avatar
+  input name: string, required
+  input size: 'lg' | 'md' | 'sm'
+  input src: string | null
+  input testId: string | null
+
+# @naswerks/ui-kit/click-outside
+class NasClickOutside
+  selector [nasClickOutside]
+  output clickOutside: void
+  isInside(node: Node | null): boolean
+
+# @naswerks/ui-kit/confirm
+class NasConfirm
+  ask<T = unknown>(options: NasConfirmOptions<T>): Promise<NasConfirmOutcome<T>>
+interface NasConfirmOptions<T = unknown> { readonly heading: string; readonly context?: string | null; readonly body?: TemplateRef<unknown> | string | null; readonly act: string; readonly danger?: boolean; readonly glyph?: string | null; readonly affected?: readonly string[]; readonly phrase?: string | null; readonly ready?: Promise<unknown> | Signal<boolean> | null; readonly run?: (() => Promise<T> | T) | null; readonly testId?: string | null; }
+type NasConfirmOutcome<T = unknown> = { readonly confirmed: false; } | { readonly confirmed: true; readonly result: T | undefined; };
+
+# @naswerks/ui-kit/copy-button
+class NasCopyButton
+  selector nas-copy-button
+  input label: string | null
+  input name: string | null
+  input source: (() => Promise<string | null>) | null
+  input testId: string | null
+  input text: string | null, required
+
+# @naswerks/ui-kit/core
+function addAriaIds(element: Element, attribute: NasAriaIdList, ids: readonly string[]): void;
+function ageOf(moment: number | string | null | undefined, now?: number, ago?: (age: string) => string, units?: Partial<NasUnitWords>): string | null;
+function formatBytes(bytes: number | null | undefined, number?: NasNumberFormat, units?: Partial<NasUnitWords>): string | null;
+function formatCount(count: number | null | undefined, number?: NasNumberFormat): string | null;
+function formatDurationMs(ms: number | null | undefined, number?: NasNumberFormat, units?: Partial<NasUnitWords>): string | null;
+function formatMicroseconds(us: number | null | undefined, number?: NasNumberFormat, units?: Partial<NasUnitWords>): string | null;
+function formatMilliseconds(ms: number | null | undefined, number?: NasNumberFormat, units?: Partial<NasUnitWords>): string | null;
+function formatPercent(fraction: number | null | undefined, number?: NasNumberFormat, units?: Partial<NasUnitWords>): string | null;
+function injectCoarsePointer(): Signal<boolean>;
+function injectMinWidth(breakpoint: keyof typeof NAS_MIN_WIDTH_QUERIES): Signal<boolean>;
+function injectShortScreen(): Signal<boolean>;
+const NAS_FIELD_CONTROL: InjectionToken<NasFieldControl>
+const NAS_GLYPHS: Readonly<Record<NasGlyphName, NasGlyphDrawing>>
+const NAS_UI_KIT: InjectionToken<NasUiKit>
+const NAS_VALUE_CONTROL: InjectionToken<NasValueControl>
+type NasAriaIdList = 'aria-controls' | 'aria-describedby' | 'aria-labelledby';
+class NasAriaIds
+  selector [nasDescribedBy],[nasLabelledBy],[nasControls]
+  input nasControls: readonly (string | null | undefined)[] | string | null
+  input nasDescribedBy: readonly (string | null | undefined)[] | string | null
+  input nasLabelledBy: readonly (string | null | undefined)[] | string | null
+interface NasBehavior { readonly tooltip: NasTooltipMode; readonly tooltipDelayMs: number; readonly copiedMs: number; readonly toastCloseAfterMs: number; readonly toastMinimumMs: number; readonly suggestDelayMs: number; }
+interface NasFieldControl { readonly fieldStatus: Signal<NasFieldStatus>; focusTarget(): HTMLElement | null; labelTarget?(): HTMLElement | null; readonly fieldFrames?: NasFieldFrames; clear?(): void; }
+interface NasFieldError { readonly kind: string; readonly message?: string; }
+interface NasFieldFrame { readonly errorShown: Signal<boolean>; }
+class NasFieldFrames
+  add(frame: NasFieldFrame): () => void
+  readonly errorShown: Signal<boolean | null>
+interface NasFieldStatus { readonly required: boolean; readonly invalid: boolean; readonly touched: boolean; readonly dirty: boolean; readonly disabled: boolean; readonly readonly?: boolean; readonly errors: readonly NasFieldError[]; readonly disabledReasons: readonly string[]; readonly displayText: string; }
+interface NasFormats { readonly number: (value: number, digits?: { readonly min?: number; readonly max?: number; }) => string; readonly dateTime: (value: Date | number | string) => string; readonly day: (value: Date | number | string) => string; readonly money: (value: number, decimals: number) => string; }
+type NasGivenWords = { readonly [K in keyof NasWords]?: Partial<NasWords[K]>; };
+class NasGlyph
+  selector nas-glyph
+  input name: string, required
+interface NasGlyphDrawing { readonly viewBox: string; readonly paths: readonly NasGlyphPath[]; }
+type NasGlyphName = 'back' | 'check' | 'chevronDown' | 'clock' | 'close' | 'copy' | 'cross' | 'error' | 'first' | 'grip' | 'info' | 'last' | 'menu' | 'moon' | 'more' | 'next' | 'palette' | 'pencil' | 'previous' | 'sidebar' | 'success' | 'sun' | 'tooltip' | 'upload' | 'warning';
+interface NasGlyphPath { readonly d: string; readonly strokeWidth?: number; readonly linecap?: 'butt' | 'round' | 'square'; readonly linejoin?: 'bevel' | 'miter' | 'round'; readonly opacity?: number; readonly fill?: boolean; }
+interface NasGlyphRegistration { readonly component: Type<unknown>; readonly inline?: boolean; }
+type NasGlyphValue = NasGlyphDrawing | NasGlyphRegistration | Type<unknown>;
+class NasIds
+  constructor()
+  next(prefix: string): string
+interface NasLooks { readonly listPanel: string; readonly tooltip: string; readonly pillTrigger: { readonly xs: string; readonly sm: string; readonly md: string; }; readonly floating: string; }
+type NasNumberFormat = (value: number, digits?: { readonly min?: number; readonly max?: number; }) => string;
+class NasTestId
+  selector [nasTestId]
+  input nasTestId: string | null | undefined
+type NasTooltipMode = 'bubble' | 'title';
+interface NasUiKit { readonly looks: NasLooks; readonly behavior: NasBehavior; readonly words: NasGivenWords; readonly formats: NasFormats; readonly glyphs: Readonly<Record<string, NasGlyphValue>>; readonly testIdAttribute: string; }
+interface NasUiKitOptions { readonly looks?: Partial<NasLooks>; readonly behavior?: Partial<NasBehavior>; readonly words?: NasGivenWords; readonly formats?: Partial<NasFormats>; readonly glyphs?: Readonly<Record<string, NasGlyphValue>>; readonly testIdAttribute?: string; }
+interface NasUnitWords { readonly percent: string; readonly bytes: string; readonly kibibytes: string; readonly mebibytes: string; readonly gibibytes: string; readonly tebibytes: string; readonly microseconds: string; readonly milliseconds: string; readonly seconds: string; readonly minutes: string; readonly hours: string; readonly days: string; }
+interface NasValueControl { readonly valueDisabled: boolean; writeValueText(text: string): boolean; readonly choiceWords: readonly string[]; }
+interface NasWords { readonly select: { readonly placeholder: string; readonly empty: string; readonly search: string; readonly clear: string; readonly stale: string; readonly fix: string; }; readonly multiSelect: { readonly placeholder: string; readonly empty: string; readonly search: string; readonly selectAll: string; readonly selected: (count: number) => string; }; readonly combobox: { readonly loading: string; readonly useTyped: (text: string) => string; }; readonly list: { readonly cut: (more: number) => string; readonly loading: string; readonly failed: string; readonly retry: string; }; readonly copy: { readonly copy: string; readonly copied: string; readonly failed: string; readonly named: (name: string | null) => string; }; readonly alert: { readonly retry: string; readonly close: string; }; readonly pagination: { readonly nav: string; readonly first: string; readonly previous: string; readonly next: string; readonly last: string; readonly page: (page: number, pages: number) => string; }; readonly pageHeader: { readonly breadcrumbs: string; readonly backTo: (parent: string) => string; readonly more: string; }; readonly editableTitle: { readonly rename: (title: string) => string; readonly cancel: string; readonly refused: string; }; readonly dialog: { readonly close: string; readonly busy: string; }; readonly confirm: { readonly cancel: string; readonly more: (count: number) => string; readonly fewer: string; readonly phrase: (phrase: string) => string; readonly failed: string; readonly loading: string; }; readonly toast: { readonly close: string; readonly stillRunning: (message: string) => string; }; readonly field: { readonly clear: string; readonly error: (kind: string) => string; readonly disabledBecause: string; }; readonly pageState: { readonly loading: string; readonly empty: string; readonly denied: string; readonly retry: string; }; readonly table: { readonly loading: string; readonly empty: string; readonly failed: string; readonly keptFailed: string; readonly retry: string; readonly denied: string; readonly loadingMore: string; readonly moreFailed: string; readonly sorted: (dir: 'asc' | 'desc', place: number, of: number) => string; readonly selectAll: string; readonly filters: string; readonly removeFilter: (chip: string) => string; readonly clearFilters: string; readonly resize: (column: string) => string; readonly cellError: string; }; readonly tabs: { readonly scrollBack: string; readonly scrollOn: string; }; readonly steps: { readonly done: string; readonly current: string; readonly upcoming: string; readonly blocked: string; readonly failed: string; }; readonly splitter: { readonly label: string; }; readonly fileDrop: { readonly drop: (many: boolean) => string; readonly choose: (many: boolean) => string; readonly progress: string; readonly refusedType: (name: string) => string; readonly refusedSize: (name: string, limit: string) => string; readonly refusedCount: (name: string, most: number) => string; }; readonly dateRange: { readonly from: string; readonly to: string; readonly order: string; readonly presets: string; }; readonly calendar: { readonly previous: string; readonly next: string; readonly start: (day: string) => string; readonly end: (day: string) => string; }; readonly bulletList: { readonly item: (place: number, count: number) => string; readonly add: string; readonly moved: (place: number, count: number) => string; }; readonly tree: { readonly search: string; readonly empty: string; }; readonly reorder: { readonly handle: (item: string) => string; readonly instructions: string; readonly lifted: (item: string, place: number, count: number) => string; readonly position: (place: number, count: number) => string; readonly dropped: (item: string, place: number, count: number) => string; readonly cancelled: (item: string, place: number, count: number) => string; readonly moved: (item: string, place: number, count: number) => string; }; readonly editorFrame: { readonly saved: string; readonly saving: string; readonly unsaved: string; readonly failed: string; readonly sections: string; }; readonly wizardFrame: { readonly back: string; readonly next: string; readonly finish: string; }; readonly leave: { readonly heading: string; readonly body: string; readonly leave: string; }; readonly configField: { readonly none: string; }; readonly loadingSpinner: { readonly label: string; }; readonly value: { readonly absent: string; readonly ago: (age: string) => string; readonly duration: (hours: number, minutes: number, seconds: number) => string; }; readonly units: NasUnitWords; readonly themeMenu: { readonly trigger: string; readonly scheme: string; readonly schemes: { readonly light: string; readonly dark: string; readonly darker: string; }; readonly follow: string; readonly following: string; readonly themes: string; readonly lacks: (theme: string, scheme: string) => string; readonly ownScheme: (theme: string) => string; }; readonly shell: { readonly skip: string; readonly menu: string; readonly pages: string; readonly collapse: string; readonly expand: string; readonly pagesIn: (item: string) => string; readonly openMenu: string; readonly closeMenu: string; readonly darkScheme: string; }; }
+function provideUiKit(options: (() => NasUiKitOptions) | NasUiKitOptions): Provider[];
+function removeAriaIds(element: Element, attribute: NasAriaIdList, ids: readonly string[]): void;
+function testIdKey(key: string): string;
+function testIdOf(id: string | null | undefined, piece: string): string | null;
+function uiKitDefaults(locale: string, timezone?: string): NasUiKit;
+
+# @naswerks/ui-kit/detail-list
+interface NasDetailItem { readonly label: string; readonly value: number | string | null | undefined; readonly mono?: boolean; readonly title?: string | null; readonly kind?: NasValueKind; readonly unit?: string | null; }
+class NasDetailList
+  selector nas-detail-list
+  input items: readonly NasDetailItem[]
+  input testId: string | null
+  slot *
+
+# @naswerks/ui-kit/dialog
+class NasDialog
+  selector nas-dialog
+  input busy: boolean from unknown
+  input busyReason: string | null
+  input context: string | null
+  input contextKind: 'mono' | 'text'
+  input heading: string, required
+  input level: NasHeadingLevel
+  input size: NasDialogSize
+  input testId: string | null
+  output closed: void
+  output opened: void
+  slot *
+  slot [dialog-actions]
+  slot [dialog-badges]
+  slot [dialog-icon]
+  close(): void
+  readonly open: Signal<boolean>
+  show(): void
+type NasDialogSize = 'lg' | 'md' | 'sm' | 'view' | 'xl';
+
+# @naswerks/ui-kit/editable-title
+class NasEditableTitle
+  selector nas-editable-title
+  input busy: boolean from unknown
+  input canEdit: boolean from unknown
+  input label: string
+  input refusal: string | null
+  input size: NasTitleSize
+  input testId: string | null
+  input value: string, required
+  output save: string | null
+type NasTitleSize = 'band' | 'lg' | 'md' | 'sm';
+
+# @naswerks/ui-kit/empty-state
+class NasEmptyState
+  selector nas-empty-state
+  input actionLabel: string | null
+  input description: string | null
+  input framed: boolean from unknown
+  input heading: string, required
+  input icon: string | null
+  input level: NasHeadingLevel
+  input testId: string | null
+  output action: void
+  slot *
+  slot [empty-icon]
+
+# @naswerks/ui-kit/engine
+function checkPlainTheme(block: NasPlainThemeColors | string, options?: { readonly share?: number; }): NasPlainThemeFinding[];
+function contrast(a: NasOklch, b: NasOklch, rendering: NasRendering): number;
+function cssAnchors(scheme: NasScheme): Readonly<Record<string, number>>;
+function dataVizHues(theme: NasThemeDefinition): number[];
+function deltaE(a: NasOklch, b: NasOklch, rendering: NasRendering): number;
+function deltaEUnder(cvd: keyof typeof NAS_CVD, a: NasOklch, b: NasOklch, rendering: NasRendering): number;
+function derivePalette(theme: NasThemeDefinition, scheme: NasScheme): NasPalette;
+function effectiveScheme(theme: NasThemeDefinition, scheme: NasScheme): NasScheme;
+function engineColorScheme(css: string, context: NasTokenContext): string | null;
+function engineTokens(css: string, context: NasTokenContext): Readonly<Record<string, NasOklch>>;
+function gateColorBlind(p: NasPalette, r: NasRendering): NasGateFinding[];
+function gateContrast(p: NasPalette, r: NasRendering): NasGateFinding[];
+function gateDataViz(p: NasPalette, r: NasRendering): NasGateFinding[];
+function gateHierarchy(p: NasPalette): NasGateFinding[];
+function gateMirror(theme: NasThemeDefinition, css: string, schemes: readonly NasScheme[]): NasGateFinding[];
+function gateSeparation(p: NasPalette, r: NasRendering): NasGateFinding[];
+function gateSoftEdges(p: NasPalette, r: NasRendering): NasGateFinding[];
+function isEngineTheme(id: string | null | undefined): id is NasEngineThemeId;
+function measureGates(theme: NasThemeDefinition, options?: NasGateOptions): NasGateFinding[];
+function mixInOklab(a: NasOklch, b: NasOklch, share: number): NasTriple;
+const NAS_COMPOSED_TOKENS: readonly string[]
+const NAS_CONTENT_DARK: { readonly l: 0.215; readonly c: 0.03; }
+const NAS_CONTENT_LIGHT: { readonly l: 0.985; readonly c: 0.012; }
+const NAS_CVD: Readonly<Record<'deutan' | 'protan', readonly NasTriple[]>>
+const NAS_DATA_VIZ: { readonly okabeIto: readonly [ 76.8, 236.2, 165.5, 105, 244.1, 47.5, 346.3 ]; readonly harmonize: 10; readonly chroma: 0.13; readonly minChroma: 0.09; }
+const NAS_DATA_VIZ_BANDS: Readonly<Record<NasScheme, { readonly lo: number; readonly hi: number; }>>
+const NAS_DATA_VIZ_SOFT_BANDS: Readonly<Record<'dark' | 'light', { readonly lo: number; readonly hi: number; }>>
+const NAS_EXAMPLE_THEME: NasThemeDefinition
+const NAS_GATE_FLOORS: { readonly body: 4.5; readonly ink: 4.5; readonly fill: 4.5; readonly sep: 0.08; readonly cvd: 0.05; readonly edge: 3; readonly softPair: 1.6; readonly dvPair: 0.08; readonly dvCvd: 0.04; readonly dvMark: 3; }
+const NAS_INK_ROLES: readonly [ 'primary', 'secondary', 'accent', 'info', 'success', 'warning', 'error' ]
+const NAS_INK_SHARE = 25
+const NAS_RENDERINGS: readonly NasRendering[]
+const NAS_SCHEME_ANCHORS: Readonly<Record<NasScheme, NasSchemeAnchors>>
+const NAS_SCHEME_NAMES: Readonly<Record<NasScheme, string>>
+const NAS_SCHEMES: readonly NasScheme[]
+const NAS_SOFT_LADDER: Readonly<Record<'dark' | 'light', NasSoftLadder>>
+const NAS_SOFT_TOKENS: readonly string[]
+type NasBrandRole = 'second' | 'spark' | 'voice';
+interface NasDataVizRanks { readonly ranks: readonly number[]; readonly ratio: number; }
+type NasEngineThemeId = `nas-${string}`;
+interface NasGateFinding { readonly gate: 'brand-apart' | 'contrast' | 'data-viz' | 'soft-edge' | 'status-apart' | 'stylesheet' | 'voice'; readonly theme: NasEngineThemeId; readonly scheme: NasScheme | null; readonly rendering: NasRendering | null; readonly pair: string; readonly measured: number; readonly floor: number; readonly passed: boolean; }
+interface NasGateOptions { readonly schemes?: readonly NasScheme[]; readonly renderings?: readonly NasRendering[]; readonly css?: string; }
+interface NasHueSeed { readonly h: number; readonly c: number; }
+type NasInkRole = (typeof NAS_INK_ROLES)[number];
+type NasOklch = readonly [ number, number, number ];
+interface NasPalette { readonly theme: NasEngineThemeId; readonly scheme: NasScheme; readonly base100: NasOklch; readonly base200: NasOklch; readonly base300: NasOklch; readonly baseContent: NasOklch; readonly neutral: NasOklch; readonly neutralContent: NasOklch; readonly primary: NasOklch; readonly primaryContent: NasOklch; readonly primaryInk: NasOklch; readonly secondary: NasOklch; readonly secondaryContent: NasOklch; readonly secondaryInk: NasOklch; readonly accent: NasOklch; readonly accentContent: NasOklch; readonly accentInk: NasOklch; readonly info: NasOklch; readonly infoContent: NasOklch; readonly infoInk: NasOklch; readonly success: NasOklch; readonly successContent: NasOklch; readonly successInk: NasOklch; readonly warning: NasOklch; readonly warningContent: NasOklch; readonly warningInk: NasOklch; readonly error: NasOklch; readonly errorContent: NasOklch; readonly errorInk: NasOklch; readonly dv: readonly NasOklch[]; readonly softHi?: NasOklch; readonly softLo?: NasOklch; readonly softEdge?: NasOklch; }
+type NasPlainThemeColors = Readonly<Record<string, NasOklch>>;
+interface NasPlainThemeFinding { readonly role: NasInkRole; readonly ground: 'base-100' | 'base-200' | 'base-300'; readonly measured: number; readonly floor: number; readonly share: number; readonly clearsAt: number | null; }
+type NasRendering = 'clip' | 'wide';
+interface NasRoleSeed extends NasHueSeed { readonly dl?: number; readonly on?: 'dark'; }
+type NasScheme = 'dark' | 'darker' | 'light';
+interface NasSchemeAnchors { readonly b1: number; readonly b2: number; readonly b3: number; readonly bc: number; readonly fillL: number; readonly statusL: Readonly<Record<NasStatusRole, number>>; readonly cmul: number; readonly gmul: number; readonly inkL: number; readonly n: number; readonly nc: number; }
+interface NasSoftLadder { readonly b1: number; readonly b2: number; readonly b3: number; readonly bc: number; readonly inkL: number; readonly edgeL: number; readonly hiL: number; readonly loL: number; }
+type NasStatusRole = 'error' | 'info' | 'success' | 'warning';
+interface NasThemeDefinition { readonly id: NasEngineThemeId; readonly name: string; readonly tag?: string; readonly harmony?: string; readonly story?: string; readonly modes?: readonly NasScheme[]; readonly soft?: boolean; readonly ground: NasHueSeed; readonly voice: NasRoleSeed; readonly second: NasRoleSeed; readonly spark: NasRoleSeed; readonly status: Readonly<Record<NasStatusRole, NasHueSeed>>; readonly ranks: readonly number[]; }
+type NasThemeId = (string & {}) | NasEngineThemeId;
+interface NasTokenContext { readonly theme: NasEngineThemeId; readonly scheme: NasScheme | null; readonly os?: 'dark' | 'light'; }
+type NasTriple = readonly [ number, number, number ];
+function oklchCss([l, c, h]: NasOklch): string;
+function oklchToOklab([L, C, H]: NasOklch): NasTriple;
+function paletteTokens(p: NasPalette): Readonly<Record<string, NasOklch>>;
+function plainThemeColors(block: string): NasPlainThemeColors;
+function rankDataViz(theme: NasThemeDefinition): NasDataVizRanks;
+function rendered(color: NasOklch, rendering: NasRendering): NasTriple;
+function runGates(theme: NasThemeDefinition, options?: NasGateOptions): NasGateFinding[];
+function themeModes(theme: NasThemeDefinition): readonly NasScheme[];
+function themeSeedCss(theme: NasThemeDefinition): string;
+function themeSeeds(theme: NasThemeDefinition): Readonly<Record<string, number>>;
+
+# @naswerks/ui-kit/examples
+const NAS_EXAMPLES: readonly NasExampleEntry[]
+interface NasExample { readonly id: string; readonly name: string; readonly caption?: string; readonly inputs?: Readonly<Record<string, unknown>>; readonly component?: Type<unknown>; readonly providers?: readonly Provider[]; readonly poster: NasExamplePoster; readonly source: string; }
+class NasExampleAlertDetails
+  selector nas-example-alert-details
+class NasExampleClassAlertStatuses
+  selector nas-example-class-alert-statuses
+class NasExampleClassBadgeRoles
+  selector nas-example-class-badge-roles
+class NasExampleClassButtonRoles
+  selector nas-example-class-button-roles
+class NasExampleClassCardTable
+  selector nas-example-class-card-table
+class NasExampleClassInputFamily
+  selector nas-example-class-input-family
+class NasExampleClassLinkRoles
+  selector nas-example-class-link-roles
+class NasExampleClassModalSheet
+  selector nas-example-class-modal-sheet
+class NasExampleClassTableHeader
+  selector nas-example-class-table-header
+class NasExampleClassTabRow
+  selector nas-example-class-tab-row
+class NasExampleClickOutsidePanel
+  selector nas-example-click-outside-panel
+class NasExampleConfigFields
+  selector nas-example-config-fields
+class NasExampleConfirmDelete
+  selector nas-example-confirm-delete
+class NasExampleDetailsMenu
+  selector nas-example-details-menu
+class NasExampleDialogRename
+  selector nas-example-dialog-rename
+interface NasExampleEntry { readonly id: string; readonly component: Type<unknown>; readonly description: string; readonly examples: readonly NasExample[]; }
+class NasExampleFieldStates
+  selector nas-example-field-states
+class NasExampleFollowLog
+  selector nas-example-follow-log
+class NasExampleFooterLinks
+  selector nas-example-footer-links
+class NasExampleGlyphNames
+  selector nas-example-glyph-names
+class NasExampleLetterIcon
+  selector nas-example-letter-icon
+  input icon: string, required
+class NasExampleListFrameInvoices
+  selector nas-example-list-frame-invoices
+class NasExampleMenuContext
+  selector nas-example-menu-context
+class NasExampleMobileMenuSheet
+  selector nas-example-mobile-menu-sheet
+class NasExampleNavbarSeams
+  selector nas-example-navbar-seams
+class NasExampleNavTreeForms
+  selector nas-example-nav-tree-forms
+class NasExampleNavTreeGroups
+  selector nas-example-nav-tree-groups
+class NasExamplePageHeaderActions
+  selector nas-example-page-header-actions
+class NasExamplePopoverCard
+  selector nas-example-popover-card
+type NasExamplePoster = { readonly kind: 'frame'; readonly height: string; } | { readonly kind: 'markup'; } | { readonly kind: 'rest'; readonly example: string; };
+class NasExampleSettingsFrameProfile
+  selector nas-example-settings-frame-profile
+class NasExampleShellFrame
+  selector nas-example-shell-frame
+class NasExampleSidebarFrame
+  selector nas-example-sidebar-frame
+class NasExampleSidePanelFilters
+  selector nas-example-side-panel-filters
+class NasExampleThemeMenuRows
+  selector nas-example-theme-menu-rows
+class NasExampleThemeRegionDark
+  selector nas-example-theme-region-dark
+class NasExampleToastKinds
+  selector nas-example-toast-kinds
+class NasExampleTooltipBadge
+  selector nas-example-tooltip-badge
+
+# @naswerks/ui-kit/file-drop
+class NasFileDrop
+  selector nas-file-drop
+  input accept: string
+  input disabled: boolean from unknown
+  input hint: string | null
+  input maxFiles: number
+  input maxSize: number | null
+  input progress: readonly NasFileProgress[]
+  input testId: string | null
+  output added: readonly File[]
+  output refused: readonly NasFileRefusal[]
+interface NasFileProgress { readonly file: File; readonly value: number | null; }
+interface NasFileRefusal { readonly file: File; readonly reason: 'count' | 'size' | 'type'; }
+
+# @naswerks/ui-kit/floating
+class NasFloating
+  announce(words: string, assertive: boolean, fallback: Element | null): void
+  constructor()
+  follow(element: HTMLElement): () => void
+  topDialog(): HTMLDialogElement | null
+class NasLiveRegion
+  selector nas-live-region
+
+# @naswerks/ui-kit/follow-bottom
+class NasFollowBottom
+  selector [nasFollowBottom]
+  exportAs nasFollowBottom
+  input nasFollowBottomScrolled (scrolled): ((el: HTMLElement) => void) | null
+  input nasFollowBottomSlack (slack): number
+  arrived(n: number): void
+  follow(): void
+  jump(): void
+  readonly atBottom: Signal<boolean>
+  readonly newCount: Signal<number>
+
+# @naswerks/ui-kit/forms/bullet-list
+function htmlToList(html: string): string[];
+function listToHtml(items: readonly string[]): string;
+class NasBulletList extends NasControlState implements FormValueControl<readonly string[]>, NasValueControl
+  selector nas-bullet-list
+  input dirty: boolean from unknown
+  input disabled: boolean from unknown
+  input disabledReasons: readonly WithOptionalFieldTree<DisabledReason>[]
+  input errors: readonly WithOptionalFieldTree<ValidationError>[]
+  input hidden: boolean from unknown
+  input invalid: boolean from unknown
+  input label: string | null
+  input maxLength: number | undefined
+  input name: string
+  input pending: boolean from unknown
+  input readonly: boolean from unknown
+  input required: boolean from unknown
+  input rows: number
+  input testId: string | null
+  input touched: boolean from unknown
+  input value: readonly string[], two-way
+  output committed: void
+  output entered: void
+  output left: void
+  output touch: void
+  output typing: void
+  focus(options?: FocusOptions): void
+  focusTarget(): HTMLElement | null
+  get valueDisabled(): boolean
+  labelTarget(): HTMLElement | null
+  readonly active: Signal<boolean>
+  readonly choiceWords: readonly string[]
+  readonly fieldFrames: NasFieldFrames
+  readonly fieldStatus: Signal<NasFieldStatus>
+  reset(): void
+  writeValueText(text: string): boolean
+class NasBulletSlot
+  selector ng-template[nasBulletSlot]
+  readonly template: TemplateRef<NasBulletSlotContext>
+interface NasBulletSlotContext { readonly $implicit: string; readonly index: number; }
+
+# @naswerks/ui-kit/forms/calendar
+class NasCalendar extends NasControlState implements FormValueControl<string | null>, NasValueControl
+  selector nas-calendar
+  input dayDisabled: ((day: string) => boolean) | null
+  input dirty: boolean from unknown
+  input disabled: boolean from unknown
+  input disabledReasons: readonly WithOptionalFieldTree<DisabledReason>[]
+  input errors: readonly WithOptionalFieldTree<ValidationError>[]
+  input hidden: boolean from unknown
+  input invalid: boolean from unknown
+  input label: string | null
+  input max: string | undefined
+  input min: string | undefined
+  input month: string | null, two-way
+  input name: string
+  input pending: boolean from unknown
+  input readonly: boolean from unknown
+  input required: boolean from unknown
+  input testId: string | null
+  input touched: boolean from unknown
+  input value: string | null, two-way
+  output committed: void
+  output entered: void
+  output left: void
+  output touch: void
+  output typing: void
+  focus(options?: FocusOptions): void
+  focusTarget(): HTMLElement | null
+  get choiceWords(): readonly string[]
+  get valueDisabled(): boolean
+  labelTarget(): HTMLElement | null
+  readonly active: Signal<boolean>
+  readonly fieldFrames: NasFieldFrames
+  readonly fieldStatus: Signal<NasFieldStatus>
+  reset(): void
+  writeValueText(text: string): boolean
+class NasCalendarRange extends NasControlState implements FormValueControl<NasDateRangeValue>, NasValueControl
+  selector nas-calendar-range
+  input dayDisabled: ((day: string) => boolean) | null
+  input dirty: boolean from unknown
+  input disabled: boolean from unknown
+  input disabledReasons: readonly WithOptionalFieldTree<DisabledReason>[]
+  input errors: readonly WithOptionalFieldTree<ValidationError>[]
+  input hidden: boolean from unknown
+  input invalid: boolean from unknown
+  input label: string | null
+  input max: NasDateRangeValue | undefined from unknown
+  input min: NasDateRangeValue | undefined from unknown
+  input month: string | null, two-way
+  input name: string
+  input pending: boolean from unknown
+  input readonly: boolean from unknown
+  input required: boolean from unknown
+  input testId: string | null
+  input touched: boolean from unknown
+  input value: NasDateRangeValue, two-way
+  output committed: void
+  output entered: void
+  output left: void
+  output touch: void
+  output typing: void
+  focus(options?: FocusOptions): void
+  focusTarget(): HTMLElement | null
+  get choiceWords(): readonly string[]
+  get valueDisabled(): boolean
+  labelTarget(): HTMLElement | null
+  readonly active: Signal<boolean>
+  readonly fieldFrames: NasFieldFrames
+  readonly fieldStatus: Signal<NasFieldStatus>
+  reset(): void
+  writeValueText(text: string): boolean
+
+# @naswerks/ui-kit/forms/combobox
+class NasCombobox extends NasPickerInputs<string> implements FormValueControl<string>, NasValueControl
+  selector nas-combobox
+  input dirty: boolean from unknown
+  input disabled: boolean from unknown
+  input disabledReasons: readonly WithOptionalFieldTree<DisabledReason>[]
+  input errors: readonly WithOptionalFieldTree<ValidationError>[]
+  input failed: boolean from unknown
+  input hidden: boolean from unknown
+  input invalid: boolean from unknown
+  input key: NasPickerKey<string>
+  input label: string | null
+  input limit: number
+  input loading: boolean from unknown
+  input match: 'contains' | 'given'
+  input maxLength: number | undefined
+  input minLength: number | undefined
+  input mono: boolean from unknown
+  input name: string
+  input options: readonly NasOption<string>[]
+  input pattern: readonly RegExp[]
+  input pending: boolean from unknown
+  input placeholder: string
+  input placement: NasPickerPlacement
+  input readonly: boolean from unknown
+  input required: boolean from unknown
+  input size: NasPickerSize
+  input suggest: NasSuggest<string> | null
+  input testId: string | null
+  input touched: boolean from unknown
+  input triggerTitle: string | null
+  input typed: boolean from unknown
+  input value: string, two-way
+  input variant: NasPickerVariant
+  output closed: void
+  output committed: void
+  output entered: void
+  output left: void
+  output opened: void
+  output picked: NasOption<string>
+  output query: string
+  output retry: void
+  output touch: void
+  output typing: void
+  close(): void
+  focus(options?: FocusOptions): void
+  focusTarget(): HTMLElement | null
+  get choiceWords(): readonly string[]
+  get valueDisabled(): boolean
+  readonly active: Signal<boolean>
+  readonly fieldFrames: NasFieldFrames
+  readonly fieldStatus: Signal<NasFieldStatus>
+  readonly open: Signal<boolean>
+  reset(): void
+  show(): void
+  writeValueText(text: string): boolean
+type NasSuggest<T = string> = (text: string, signal: AbortSignal) => Promise<readonly NasOption<T>[]> | readonly NasOption<T>[];
+
+# @naswerks/ui-kit/forms/common
+function badgeClass(badge: NasOptionBadge): string;
+function groupOptions<T>(options: readonly NasOption<T>[]): NasOptionGroup<T>[];
+const leadRowId: (listId: string) => string
+abstract class NasControlState implements NasFieldControl
+  input dirty: boolean from unknown
+  input disabled: boolean from unknown
+  input disabledReasons: readonly WithOptionalFieldTree<DisabledReason>[]
+  input errors: readonly WithOptionalFieldTree<ValidationError>[]
+  input hidden: boolean from unknown
+  input invalid: boolean from unknown
+  input name: string
+  input pending: boolean from unknown
+  input readonly: boolean from unknown
+  input required: boolean from unknown
+  input touched: boolean from unknown
+  output committed: void
+  output entered: void
+  output left: void
+  output touch: void
+  output typing: void
+  abstract focus(options?: FocusOptions): void
+  focusTarget(): HTMLElement | null
+  readonly active: Signal<boolean>
+  readonly fieldFrames: NasFieldFrames
+  readonly fieldStatus: Signal<NasFieldStatus>
+  reset(): void
+type NasListDismiss = 'detach' | 'escape' | 'outside' | 'tab';
+interface NasListLead { readonly key: string; readonly label: string; readonly picked: boolean; readonly partly: boolean; readonly mark?: 'checkbox' | 'none'; }
+class NasListPanel<T = unknown>
+  selector nas-list-panel
+  input actions: readonly NasMenuItem[] | null
+  input align: 'end' | 'start'
+  input at: Element | NasListPoint, required
+  input busy: string | null
+  input empty: string | null
+  input failed: boolean
+  input highlight: boolean
+  input key: NasPickerKey<T>
+  input label: string | null
+  input lead: NasListLead | null
+  input listId: string, required
+  input mark: 'check' | 'checkbox' | 'none'
+  input more: number
+  input multi: boolean
+  input open: boolean
+  input options: readonly NasOption<T>[]
+  input part: string | null
+  input picked: readonly string[]
+  input placement: NasPickerPlacement
+  input row: TemplateRef<NasRowContext<unknown>> | null
+  input search: boolean
+  input skipDisabled: boolean
+  input start: 'first' | 'last' | null
+  input testId: string | null
+  input width: NasListWidth
+  input within: Element | null
+  input wrap: boolean
+  output dismiss: NasListDismiss
+  output pick: readonly string[]
+  output retry: void
+  output run: NasMenuItem
+  output ticked: NasMenuItem
+  slot [panel-search]
+  activeId(): string | null
+  activeKey(): string | null
+  closeNow(): void
+  enter(): string | null
+interface NasListPoint { readonly x: number; readonly y: number; }
+type NasListWidth = 'exact' | 'trigger' | `${number}rem`;
+interface NasMenuItem { readonly id: string; readonly label: string; readonly note?: string | null; readonly disabled?: boolean; readonly danger?: boolean; readonly icon?: TemplateRef<unknown> | string | null; readonly group?: string | null; readonly separator?: boolean; readonly route?: string | null; readonly href?: string | null; readonly mark?: 'checkbox' | 'radio' | null; readonly checked?: boolean; readonly items?: readonly NasMenuItem[]; }
+interface NasOption<T = string> { readonly value: T; readonly label: string; readonly group?: string | null; readonly note?: string | null; readonly title?: string | null; readonly badges?: readonly NasOptionBadge[]; readonly disabled?: boolean; readonly disabledReason?: string | null; }
+interface NasOptionBadge { readonly text: string; readonly tone?: 'error' | 'info' | 'neutral' | 'primary' | 'success' | 'warning' | null; }
+interface NasOptionGroup<T> { readonly name: string | null; readonly options: readonly NasOption<T>[]; }
+class NasOptionList<T = unknown>
+  selector nas-option-list
+  input busy: string | null
+  input empty: string | null
+  input extraClass: string
+  input failed: boolean
+  input highlight: boolean
+  input key: NasPickerKey<T>
+  input lead: NasListLead | null
+  input mark: 'check' | 'checkbox' | 'none'
+  input more: number
+  input options: readonly NasOption<T>[]
+  input picked: readonly string[]
+  input row: TemplateRef<NasRowContext<unknown>> | null
+  input testId: string | null
+  input wrap: boolean
+class NasOptionRow<T = unknown>
+  selector nas-option-row
+  input highlighted: boolean
+  input mark: 'check' | 'checkbox' | 'none'
+  input option: NasOption<T>, required
+  input partly: boolean
+  input selected: boolean
+  input template: TemplateRef<NasRowContext<unknown>> | null
+  input testId (nasTestId): string | null | undefined
+  input wrap: boolean
+abstract class NasPickerInputs<T> extends NasControlState
+  input dirty: boolean from unknown
+  input disabled: boolean from unknown
+  input disabledReasons: readonly WithOptionalFieldTree<DisabledReason>[]
+  input errors: readonly WithOptionalFieldTree<ValidationError>[]
+  input failed: boolean from unknown
+  input hidden: boolean from unknown
+  input invalid: boolean from unknown
+  input key: NasPickerKey<T>
+  input loading: boolean from unknown
+  input name: string
+  input pending: boolean from unknown
+  input placement: NasPickerPlacement
+  input readonly: boolean from unknown
+  input required: boolean from unknown
+  input size: NasPickerSize
+  input suggest: NasSuggest<T> | null
+  input testId: string | null
+  input touched: boolean from unknown
+  input triggerTitle: string | null
+  input variant: NasPickerVariant
+  output committed: void
+  output entered: void
+  output left: void
+  output retry: void
+  output touch: void
+  output typing: void
+  abstract focus(options?: FocusOptions): void
+  abstract readonly options: Signal<readonly NasOption<T>[]>
+  focusTarget(): HTMLElement | null
+  readonly active: Signal<boolean>
+  readonly fieldFrames: NasFieldFrames
+  readonly fieldStatus: Signal<NasFieldStatus>
+  reset(): void
+type NasPickerKey<T> = (value: T) => string;
+type NasPickerPlacement = 'above' | 'below';
+type NasPickerSize = 'md' | 'sm' | 'xs';
+type NasPickerVariant = 'field' | 'pill';
+class NasRow<R = NasOption<unknown>>
+  selector ng-template[nasRow]
+  input nasRow (rows): '' | readonly R[]
+  readonly template: TemplateRef<NasRowContext<R>>
+  static ngTemplateContextGuard<R>(_dir: NasRow<R>, _ctx: unknown): _ctx is NasRowContext<R>
+interface NasRowContext<R> { readonly $implicit: R; readonly selected: boolean; }
+type NasSuggest<T = string> = (text: string, signal: AbortSignal) => Promise<readonly NasOption<T>[]> | readonly NasOption<T>[];
+const optionId: (listId: string, key: string) => string
+
+# @naswerks/ui-kit/forms/config-field
+interface NasConfigChoice { readonly value: string; readonly label: string; readonly note?: string | null; }
+class NasConfigField extends NasControlState implements FormValueControl<NasConfigValue | undefined>, NasValueControl
+  selector nas-config-field
+  input dirty: boolean from unknown
+  input disabled: boolean from unknown
+  input disabledReasons: readonly WithOptionalFieldTree<DisabledReason>[]
+  input errors: readonly WithOptionalFieldTree<ValidationError>[]
+  input field: NasConfigFieldModel, required
+  input hidden: boolean from unknown
+  input invalid: boolean from unknown
+  input maxLength: number | undefined
+  input minLength: number | undefined
+  input name: string
+  input pattern: readonly RegExp[]
+  input pending: boolean from unknown
+  input readonly: boolean from unknown
+  input required: boolean from unknown
+  input submitted: boolean from unknown
+  input testId: string | null
+  input touched: boolean from unknown
+  input value: NasConfigValue | undefined, two-way
+  output committed: void
+  output entered: void
+  output left: void
+  output touch: void
+  output typing: void
+  slot [field-badges]
+  focus(options?: FocusOptions): void
+  focusTarget(): HTMLElement | null
+  get choiceWords(): readonly string[]
+  get valueDisabled(): boolean
+  readonly active: Signal<boolean>
+  readonly fieldFrames: NasFieldFrames
+  readonly fieldStatus: Signal<NasFieldStatus>
+  reset(): void
+  writeValueText(text: string): boolean
+interface NasConfigFieldModel { readonly name: string; readonly label: string; readonly kind: 'choice' | 'flag' | 'integer' | 'number' | 'text'; readonly value: boolean | number | string | null; readonly choices?: readonly (NasConfigChoice | string)[]; readonly min?: number; readonly max?: number; readonly step?: number; readonly unit?: string; readonly hint?: string; readonly required?: boolean; readonly readonly?: boolean; }
+type NasConfigValue = boolean | number | string | null;
+
+# @naswerks/ui-kit/forms/date-range
+class NasDateRange extends NasControlState implements FormValueControl<NasDateRangeValue>, NasValueControl
+  selector nas-date-range
+  input dirty: boolean from unknown
+  input disabled: boolean from unknown
+  input disabledReasons: readonly WithOptionalFieldTree<DisabledReason>[]
+  input errors: readonly WithOptionalFieldTree<ValidationError>[]
+  input hidden: boolean from unknown
+  input invalid: boolean from unknown
+  input label: string | null
+  input max: NasDateRangeValue | undefined from unknown
+  input min: NasDateRangeValue | undefined from unknown
+  input name: string
+  input pending: boolean from unknown
+  input presets: readonly NasDateRangePreset[]
+  input readonly: boolean from unknown
+  input required: boolean from unknown
+  input testId: string | null
+  input time: boolean from unknown
+  input touched: boolean from unknown
+  input value: NasDateRangeValue, two-way
+  output committed: void
+  output entered: void
+  output left: void
+  output touch: void
+  output typing: void
+  focus(options?: FocusOptions): void
+  focusTarget(): HTMLElement | null
+  get choiceWords(): readonly string[]
+  get valueDisabled(): boolean
+  labelTarget(): HTMLElement | null
+  readonly active: Signal<boolean>
+  readonly fieldFrames: NasFieldFrames
+  readonly fieldStatus: Signal<NasFieldStatus>
+  readonly order: Signal<boolean>
+  reset(): void
+  writeValueText(text: string): boolean
+interface NasDateRangePreset { readonly id: string; readonly label: string; readonly range: () => NasDateRangeValue; }
+interface NasDateRangeValue { readonly from: string | null; readonly to: string | null; }
+
+# @naswerks/ui-kit/forms/field
+class NasField implements NasFieldFrame, AfterViewChecked
+  selector nas-field
+  input clearable: boolean from unknown
+  input fieldControl: NasFieldControl | null
+  input hint: string | null
+  input label: string, required
+  input size: NasFieldSize
+  input state: NasFieldState
+  input submitted: boolean from unknown
+  input testId: string | null
+  slot *
+  slot [field-badges]
+  slot [field-leading]
+  ngAfterViewChecked(): void
+  readonly errorShown: Signal<boolean>
+class NasFieldInput implements NasFieldControl, OnInit
+  selector input[nasFieldInput], textarea[nasFieldInput], select[nasFieldInput]
+  clear(): void
+  focusTarget(): HTMLElement | null
+  ngOnInit(): void
+  readonly fieldFrames: NasFieldFrames
+  readonly fieldStatus: Signal<NasFieldStatus>
+type NasFieldSize = 'md' | 'sm';
+type NasFieldState = 'editable' | 'loading' | 'preview' | 'read-only';
+
+# @naswerks/ui-kit/forms/menu
+class NasContextMenu
+  selector [nasContextMenu]
+  exportAs nasContextMenu
+  input nasContextMenu: readonly NasMenuItem[], required
+  input nasContextMenuDisabled: boolean from unknown
+  input nasContextMenuLabel: string | null
+  input nasContextMenuTestId: string | null
+  output closed: void
+  output opened: void
+  output picked: string
+  close(refocus?: boolean): void
+  readonly open: Signal<boolean>
+  show(at?: { x: number; y: number; }): void
+class NasMenu
+  selector nas-menu
+  input align: 'end' | 'start'
+  input disabled: boolean from unknown
+  input items: readonly NasMenuItem[]
+  input label: string, required
+  input size: NasPickerSize
+  input testId: string | null
+  input variant: 'icon' | 'pill'
+  output closed: void
+  output opened: void
+  output picked: string
+  readonly open: Signal<boolean>
+  show(): void
+
+# @naswerks/ui-kit/forms/money-box
+class NasMoneyBox extends NasControlState implements FormValueControl<number | null>, NasValueControl
+  selector nas-money-box
+  input decimals: number
+  input digits: number
+  input dirty: boolean from unknown
+  input disabled: boolean from unknown
+  input disabledReasons: readonly WithOptionalFieldTree<DisabledReason>[]
+  input errors: readonly WithOptionalFieldTree<ValidationError>[]
+  input format: ((value: number, decimals: number) => string) | null
+  input hidden: boolean from unknown
+  input invalid: boolean from unknown
+  input label: string | null
+  input max: number | undefined
+  input min: number | undefined
+  input name: string
+  input pending: boolean from unknown
+  input placeholder: string
+  input readonly: boolean from unknown
+  input required: boolean from unknown
+  input testId: string | null
+  input touched: boolean from unknown
+  input value: number | null, two-way
+  output committed: void
+  output entered: void
+  output left: void
+  output touch: void
+  output typing: void
+  focus(options?: FocusOptions): void
+  focusTarget(): HTMLElement | null
+  get valueDisabled(): boolean
+  readonly active: Signal<boolean>
+  readonly choiceWords: readonly string[]
+  readonly fieldFrames: NasFieldFrames
+  readonly fieldStatus: Signal<NasFieldStatus>
+  reset(): void
+  writeValueText(text: string): boolean
+
+# @naswerks/ui-kit/forms/multi-select
+class NasMultiSelect extends NasPickerInputs<string> implements FormValueControl<readonly string[]>, NasValueControl
+  selector nas-multi-select
+  input dirty: boolean from unknown
+  input disabled: boolean from unknown
+  input disabledReasons: readonly WithOptionalFieldTree<DisabledReason>[]
+  input errors: readonly WithOptionalFieldTree<ValidationError>[]
+  input failed: boolean from unknown
+  input hidden: boolean from unknown
+  input invalid: boolean from unknown
+  input key: NasPickerKey<string>
+  input label: string | null
+  input loading: boolean from unknown
+  input name: string
+  input options: readonly NasOption<string>[]
+  input pending: boolean from unknown
+  input pickedOptions: readonly NasOption<string>[]
+  input placeholder: string | null
+  input placement: NasPickerPlacement
+  input readonly: boolean from unknown
+  input required: boolean from unknown
+  input search: 'auto' | boolean
+  input selectAll: boolean from unknown
+  input size: NasPickerSize
+  input suggest: NasSuggest<string> | null
+  input summaryAfter: number | null
+  input testId: string | null
+  input touched: boolean from unknown
+  input triggerTitle: string | null
+  input value: readonly string[], two-way
+  input variant: NasPickerVariant
+  output closed: void
+  output committed: void
+  output entered: void
+  output left: void
+  output opened: void
+  output retry: void
+  output touch: void
+  output typing: void
+  focus(options?: FocusOptions): void
+  focusTarget(): HTMLElement | null
+  get choiceWords(): readonly string[]
+  get valueDisabled(): boolean
+  readonly active: Signal<boolean>
+  readonly fieldFrames: NasFieldFrames
+  readonly fieldStatus: Signal<NasFieldStatus>
+  readonly open: Signal<boolean>
+  reset(): void
+  show(): void
+  writeValueText(text: string): boolean
+
+# @naswerks/ui-kit/forms/popover
+class NasPopover implements OnDestroy
+  selector [nasPopover]
+  exportAs nasPopover
+  input nasPopover (content): TemplateRef<unknown>, required
+  input nasPopoverAlign (align): 'end' | 'start'
+  input nasPopoverPanelClass (panelClass): string
+  input nasPopoverPlacement (placement): 'above' | 'below'
+  input nasPopoverWidth (width): string | null
+  output nasPopoverClosed (closed): void
+  output nasPopoverOpened (opened): void
+  close(refocus: boolean): void
+  ngOnDestroy(): void
+  readonly open: Signal<boolean>
+  show(): void
+
+# @naswerks/ui-kit/forms/select
+class NasSelect<T = string> extends NasPickerInputs<T> implements FormValueControl<T | null>, NasValueControl
+  selector nas-select
+  input clearable: boolean from unknown
+  input dirty: boolean from unknown
+  input disabled: boolean from unknown
+  input disabledReasons: readonly WithOptionalFieldTree<DisabledReason>[]
+  input errors: readonly WithOptionalFieldTree<ValidationError>[]
+  input failed: boolean from unknown
+  input hidden: boolean from unknown
+  input invalid: boolean from unknown
+  input key: NasPickerKey<T>
+  input label: string | null
+  input loading: boolean from unknown
+  input name: string
+  input options: readonly NasOption<T>[]
+  input pending: boolean from unknown
+  input pickedOptions: readonly NasOption<T>[]
+  input placeholder: string | null
+  input placement: NasPickerPlacement
+  input readonly: boolean from unknown
+  input required: boolean from unknown
+  input search: 'auto' | boolean
+  input size: NasPickerSize
+  input staleLabel: string | null
+  input suggest: NasSuggest<T> | null
+  input testId: string | null
+  input touched: boolean from unknown
+  input triggerTitle: string | null
+  input value: T | null, two-way
+  input variant: NasPickerVariant
+  input wrap: boolean from unknown
+  output closed: void
+  output committed: void
+  output entered: void
+  output left: void
+  output opened: void
+  output retry: void
+  output touch: void
+  output typing: void
+  focus(options?: FocusOptions): void
+  focusTarget(): HTMLElement | null
+  get choiceWords(): readonly string[]
+  get valueDisabled(): boolean
+  readonly active: Signal<boolean>
+  readonly fieldFrames: NasFieldFrames
+  readonly fieldStatus: Signal<NasFieldStatus>
+  readonly open: Signal<boolean>
+  reset(): void
+  show(): void
+  writeValueText(text: string): boolean
+
+# @naswerks/ui-kit/grow
+class NasGrow
+  selector textarea[nasGrow]
+  input nasGrow: number from unknown
+
+# @naswerks/ui-kit/identity-band
+class NasIdentityBand
+  selector nas-identity-band
+  input part: string | null
+  input testId: string | null
+  slot [band-actions]
+  slot [band-figures]
+  slot [band-name]
+
+# @naswerks/ui-kit/layouts
+const confirmLeave: CanDeactivateFn<NasLeavePage>
+function injectLeaveGuard(unsaved: () => boolean, options?: NasLeaveGuardOptions): NasLeaveGuard;
+class NasDashboardFrame
+  selector nas-dashboard-frame
+  input back: boolean from unknown
+  input breadcrumbs: readonly NasBreadcrumb[]
+  input cardWidth: string
+  input heading: string, required
+  input testId: string | null
+  slot *
+  slot [frame-actions]
+  slot [frame-filters]
+class NasEditorFrame
+  selector nas-editor-frame
+  input back: boolean from unknown
+  input breadcrumbs: readonly NasBreadcrumb[]
+  input heading: string, required
+  input saveState: NasSaveState | null
+  input sections: readonly NasFrameSection[]
+  input testId: string | null
+  slot *
+  slot [frame-actions]
+  slot [frame-side]
+interface NasFrameSection { readonly id: string; readonly label: string; }
+interface NasLeaveGuard { readonly unsaved: Signal<boolean>; ask(): Promise<boolean>; }
+interface NasLeaveGuardOptions { readonly testId?: string | null; }
+interface NasLeavePage { readonly leaveGuard: NasLeaveGuard; }
+class NasListFrame
+  selector nas-list-frame
+  input back: boolean from unknown
+  input breadcrumbs: readonly NasBreadcrumb[]
+  input heading: string, required
+  input testId: string | null
+  slot *
+  slot [frame-actions]
+  slot [frame-selection]
+  slot [frame-toolbar]
+class NasMessageFrame
+  selector nas-message-frame
+  input glyph: string
+  input role: 'alert' | 'status' | null
+  input testId: string | null
+  input text: string, required
+  slot [frame-actions]
+class NasPageState
+  selector nas-page-state
+  input answered: boolean from unknown
+  input denied: boolean from unknown
+  input deniedText: string | null
+  input emptyText: string | null
+  input error: string | null
+  input hasData: boolean from unknown
+  input loading: boolean from unknown
+  input testId: string | null
+  output retry: void
+  slot *
+  slot [state-action]
+  readonly arm: Signal<NasPageStateArm>
+type NasPageStateArm = 'content' | 'denied' | 'empty' | 'error' | 'loading';
+interface NasPageStateFacts { readonly hasData: boolean; readonly loading: boolean; readonly error?: boolean | string | null; readonly denied?: boolean; readonly answered?: boolean; }
+class NasReportFrame
+  selector nas-report-frame
+  input back: boolean from unknown
+  input breadcrumbs: readonly NasBreadcrumb[]
+  input heading: string, required
+  input testId: string | null
+  slot *
+  slot [frame-actions]
+  slot [frame-filters]
+  slot [frame-side]
+type NasSaveState = 'failed' | 'saved' | 'saving' | 'unsaved';
+class NasSettingsFrame
+  selector nas-settings-frame
+  input back: boolean from unknown
+  input breadcrumbs: readonly NasBreadcrumb[]
+  input heading: string, required
+  input testId: string | null
+  slot *
+  slot [frame-actions]
+class NasWizardFrame
+  selector nas-wizard-frame
+  input breadcrumbs: readonly NasBreadcrumb[]
+  input busy: boolean from unknown
+  input canNext: boolean from unknown
+  input heading: string, required
+  input nextReason: string | null
+  input step: number, two-way
+  input steps: readonly NasWizardStep[]
+  input testId: string | null
+  output finished: void
+  slot *
+interface NasWizardStep { readonly id: string; readonly label: string; readonly state?: 'blocked' | 'failed' | null; readonly reason?: string | null; }
+function pageStateOf(facts: NasPageStateFacts): NasPageStateArm;
+
+# @naswerks/ui-kit/lists/reorder
+interface NasReordered<T> { readonly item: T; readonly from: number; readonly to: number; }
+class NasReorderItem
+  selector ng-template[nasReorderItem]
+  readonly template: TemplateRef<NasReorderItemContext<unknown>>
+interface NasReorderItemContext<T> { readonly $implicit: T; readonly index: number; }
+class NasReorderList<T = unknown>
+  selector nas-reorder-list
+  input disabled: boolean from unknown
+  input itemLabel: (item: T) => string
+  input items: readonly T[], two-way
+  input key: (item: T) => string
+  input label: string, required
+  input testId: string | null
+  output moved: NasReordered<T>
+class NasReorderTabs
+  selector nas-tabs[nasReorderTabs]
+  output moved: NasTabMoved
+interface NasTabMoved { readonly id: string; readonly from: number; readonly to: number; }
+
+# @naswerks/ui-kit/lists/tree
+function checkedState(nodes: readonly NasTreeNode[], value: readonly string[], key: string): NasCheckedState;
+type NasCheckedState = 'checked' | 'mixed' | 'unchecked';
+class NasTree extends NasControlState implements FormValueControl<readonly string[]>, NasValueControl
+  selector nas-tree
+  input checkable: boolean from unknown
+  input dirty: boolean from unknown
+  input disabled: boolean from unknown
+  input disabledReasons: readonly WithOptionalFieldTree<DisabledReason>[]
+  input errors: readonly WithOptionalFieldTree<ValidationError>[]
+  input expanded: readonly string[], two-way
+  input height: string
+  input hidden: boolean from unknown
+  input invalid: boolean from unknown
+  input label: string | null
+  input name: string
+  input nodes: readonly NasTreeNode[]
+  input pending: boolean from unknown
+  input readonly: boolean from unknown
+  input required: boolean from unknown
+  input rowHeight: number
+  input search: 'auto' | boolean
+  input testId: string | null
+  input touched: boolean from unknown
+  input value: readonly string[], two-way
+  input virtualAfter: number
+  output activated: NasTreeNode
+  output committed: void
+  output entered: void
+  output left: void
+  output touch: void
+  output typing: void
+  focus(options?: FocusOptions): void
+  focusTarget(): HTMLElement | null
+  get choiceWords(): readonly string[]
+  get valueDisabled(): boolean
+  readonly active: Signal<boolean>
+  readonly fieldFrames: NasFieldFrames
+  readonly fieldStatus: Signal<NasFieldStatus>
+  reset(): void
+  writeValueText(text: string): boolean
+interface NasTreeNode { readonly key: string; readonly label: string; readonly children?: readonly NasTreeNode[]; readonly disabled?: boolean; readonly note?: string | null; }
+function toggleChecked(nodes: readonly NasTreeNode[], value: readonly string[], key: string): string[];
+
+# @naswerks/ui-kit/loading-spinner
+class NasLoadingSpinner
+  selector nas-loading-spinner
+  input loading: boolean from unknown
+  input testId: string | null
+
+# @naswerks/ui-kit/modal-band
+type NasHeadingLevel = 1 | 2 | 3 | 4 | 5 | 6;
+class NasModalBand
+  selector nas-modal-band
+  input context: string | null
+  input contextKind: 'mono' | 'text'
+  input dismissDisabled: boolean from unknown
+  input dismissReason: string | null
+  input heading: string, required
+  input level: NasHeadingLevel
+  input testId: string | null
+  output dismiss: void
+  slot [band-badges]
+  slot [band-icon]
+  readonly headingId: string
+
+# @naswerks/ui-kit/ngxs
+const NAS_LAYOUT_DEFAULTS: NasLayoutModel
+const NAS_LAYOUT_STORAGE_KEYS: readonly string[]
+interface NasLayoutModel { readonly theme: NasThemeId | null; readonly scheme: NasScheme | null; readonly showSideBar: boolean; readonly showMobileMenu: boolean; }
+class NasLayoutState
+  setScheme(ctx: StateContext<NasLayoutModel>, action: NasSetScheme): void
+  setTheme(ctx: StateContext<NasLayoutModel>, action: NasSetTheme): void
+  showMobileMenu(ctx: StateContext<NasLayoutModel>, action: NasShowMobileMenu): void
+  static scheme(state: NasLayoutModel): NasScheme | null
+  static showMobileMenu(state: NasLayoutModel): boolean
+  static showSideBar(state: NasLayoutModel): boolean
+  static theme(state: NasLayoutModel): NasThemeId | null
+  toggleScheme(ctx: StateContext<NasLayoutModel>): void
+  toggleSidebar(ctx: StateContext<NasLayoutModel>): void
+class NasSetScheme
+  constructor(scheme: NasScheme | null)
+  readonly scheme: NasScheme | null
+  static readonly type = '[NasLayout] Set Scheme'
+class NasSetTheme
+  constructor(theme: NasThemeId | null)
+  readonly theme: NasThemeId | null
+  static readonly type = '[NasLayout] Set Theme'
+class NasShowMobileMenu
+  constructor(shown: boolean)
+  readonly shown: boolean
+  static readonly type = '[NasLayout] Show Mobile Menu'
+class NasToggleScheme
+  static readonly type = '[NasLayout] Toggle Scheme'
+class NasToggleSidebar
+  static readonly type = '[NasLayout] Toggle Sidebar'
+function provideNgxsLayout(): EnvironmentProviders;
+
+# @naswerks/ui-kit/page-header
+interface NasBreadcrumb { readonly label: string; readonly route?: string; }
+class NasPageHeader
+  selector nas-page-header
+  input back: boolean from unknown
+  input breadcrumbs: readonly NasBreadcrumb[]
+  input heading: string, required
+  input inlineTrail: boolean from unknown
+  input level: NasHeadingLevel
+  input renamable: boolean from unknown
+  input renameBusy: boolean from unknown
+  input renameLabel: string
+  input renameRefusal: string | null
+  input size: 'lg' | 'md' | 'sm'
+  input testId: string | null
+  output rename: string | null
+  slot [page-actions]
+  slot [page-badges]
+  slot [page-subheader]
+
+# @naswerks/ui-kit/pagination
+class NasPagination
+  selector nas-pagination
+  input currentPage: number, required
+  input label: string | null
+  input testId: string | null
+  input totalPages: number, required
+  output pageChange: number
+
+# @naswerks/ui-kit/progress
+class NasProgress
+  selector nas-progress
+  input kind: NasProgressKind
+  input label: string, required
+  input max: number
+  input testId: string | null
+  input value: number | null
+type NasProgressKind = 'error' | 'primary' | 'success' | 'warning';
+
+# @naswerks/ui-kit/record-grid
+function markChanged(previous: NasChangedMark | null, id: number | string): NasChangedMark;
+const NAS_FLASH_MS = 1000
+interface NasChangedMark { readonly id: string; readonly seq: number; }
+class NasRowExpansion
+  has(id: number | string): boolean
+  readonly open: Signal<ReadonlySet<string>>
+  show(id: number | string): void
+  toggle(id: number | string): boolean
+class NasRowFlash
+  constructor()
+  flash(id: number | string): void
+  has(id: number | string): boolean
+  readonly ids: Signal<ReadonlySet<string>>
+class NasRowTabs
+  of(id: number | string): string | null
+  readonly active: Signal<ReadonlyMap<string, string>>
+  set(id: number | string, tab: string | null): void
+
+# @naswerks/ui-kit/record-view
+class NasRecordView
+  selector nas-record-view
+  input heading: string, required
+  input subheading: string | null
+  input testId: string | null
+  output closed: void
+  output opened: void
+  slot *
+  slot [band-icon]
+  slot [view-actions]
+  slot [view-badges]
+  close(): void
+  readonly open: Signal<boolean>
+  show(): void
+
+# @naswerks/ui-kit/shell
+function badgeCount<A>(config: NasShellConfig<A>, key: string | undefined): number;
+function badgeTone<A>(config: NasShellConfig<A>, key: string | undefined): NasBadgeTone;
+function dockItems<A>(groups: readonly NasNavGroup<A>[], canShow?: (item: NasNavItem<A>) => boolean): NasNavItem<A>[];
+function dockOverflow<A>(groups: readonly NasNavGroup<A>[]): string[];
+function injectMenuExpansion<A>(items: () => readonly NasNavItem<A>[], canShow: (item: NasNavItem<A>) => boolean, openSections: () => readonly string[]): NasMenuExpansion<A>;
+function isOnOrUnder(route: string | null, path: string): boolean;
+function menuHasIcons<A>(groups: readonly NasNavGroup<A>[]): boolean;
+function menuOf<A>(config: NasShellConfig<A>): Signal<readonly NasNavGroup<A>[]>;
+const NAS_ACTIVE_ROW: IsActiveMatchOptions
+const NAS_DOCK_MAX = 5
+const NAS_SHELL: InjectionToken<NasShellConfig<unknown>>
+const NAS_SHELL_KEYS: { readonly showSideBar: 'nasLayout.showSideBar'; }
+type NasBadgeTone = 'info' | 'warning';
+class NasFooter
+  selector nas-footer
+  input inSheet: boolean
+  input testId: string | null
+interface NasMenuExpansion<A = unknown> { isOpen(item: NasNavItem<A>): boolean; toggle(item: NasNavItem<A>): void; }
+class NasMobileMenu
+  selector nas-mobile-menu
+  input testId: string | null
+  close(): void
+class NasNavbar
+  selector nas-navbar
+  input testId: string | null
+  slot [navbar-center]
+  slot [navbar-end]
+interface NasNavGroup<A = unknown> { readonly label: string; readonly icon?: string; readonly tone?: NasNavTone; readonly collapsible?: boolean; readonly separator?: boolean; readonly items: readonly NasNavItem<A>[]; }
+interface NasNavItem<A = unknown> { readonly label: string; readonly route: string | null; readonly href?: string; readonly icon?: string; readonly children?: readonly NasNavItem<A>[]; readonly badge?: string; readonly tag?: string; readonly access?: A; readonly dock?: boolean; }
+type NasNavTone = 'accent' | 'info' | 'primary' | 'secondary';
+class NasNavTree
+  selector nas-nav-tree
+  input collapsed: boolean
+  input form: NasNavTreeForm
+  input menu: readonly NasNavGroup<unknown>[] | null
+  input openSections: readonly string[]
+  input testId: string | null
+  output linkPressed: void
+  output railSectionPressed: void
+type NasNavTreeForm = 'mobile-menu' | 'sidebar';
+class NasShell
+  selector nas-shell
+  input contentAttributes: Readonly<Record<string, string>>
+  input contentId: string | null
+  input ground: NasShellGround
+  input testId: string | null
+  slot *
+  slot [shell-backdrop]
+  slot [shell-footer]
+  slot [shell-navbar]
+  slot [shell-sidebar]
+interface NasShellConfig<A = unknown> { readonly appName: string; readonly menu: Signal<readonly NasNavGroup<A>[]> | readonly NasNavGroup<A>[]; readonly links?: readonly NasShellLink[]; readonly logo?: string; readonly icon?: Type<unknown>; readonly footerEnd?: Type<unknown>; readonly badges?: Readonly<Record<string, Signal<number>>>; readonly badgeTones?: Readonly<Record<string, NasBadgeTone>>; canShow?(item: NasNavItem<A>): boolean; }
+type NasShellGround = 'raised' | 'well';
+class NasShellIcon
+  selector nas-shell-icon
+  input icon: string, required
+interface NasShellLink { readonly label: string; readonly href: string; readonly icon?: string; }
+class NasShellSignals extends NasShellState
+  readonly mobileMenuShown: Signal<boolean>
+  readonly sidebarOpen: Signal<boolean>
+  showMobileMenu(shown: boolean): void
+  toggleSidebar(): void
+abstract class NasShellState
+  abstract readonly mobileMenuShown: Signal<boolean>
+  abstract readonly sidebarOpen: Signal<boolean>
+  abstract showMobileMenu(shown: boolean): void
+  abstract toggleSidebar(): void
+class NasSidebar
+  selector nas-sidebar
+  input testId: string | null
+function openOnPath<A>(items: readonly NasNavItem<A>[], path: string, canShow?: (item: NasNavItem<A>) => boolean): NasNavItem<A>[];
+const pathOf: (url: string) => string
+function provideNasShell<A>(config: (() => NasShellConfig<A>) | NasShellConfig<A>): Provider;
+const sectionsNamed: <A>(items: readonly NasNavItem<A>[], labels: readonly string[]) => NasNavItem<A>[]
+const showEveryItem: () => boolean
+function showsItem<A>(item: NasNavItem<A>, canShow?: (item: NasNavItem<A>) => boolean): boolean;
+function visibleMenu<A>(groups: readonly NasNavGroup<A>[], canShow?: (item: NasNavItem<A>) => boolean): NasNavGroup<A>[];
+
+# @naswerks/ui-kit/side-panel
+class NasSidePanel
+  selector nas-side-panel
+  input context: string | null
+  input heading: string, required
+  input level: NasHeadingLevel
+  input modal: boolean from unknown
+  input side: 'end' | 'start'
+  input testId: string | null
+  input width: 'lg' | 'md' | 'sm' | 'xl'
+  output closed: void
+  output opened: void
+  slot *
+  slot [panel-actions]
+  slot [panel-badges]
+  slot [panel-icon]
+  close(): void
+  readonly open: Signal<boolean>
+  show(): void
+type NasSidePanelWidth = keyof typeof WIDTH;
+
+# @naswerks/ui-kit/splitter
+class NasSplitter
+  selector nas-splitter
+  input label: string | null
+  input minEnd: number
+  input minStart: number
+  input orientation: 'horizontal' | 'vertical'
+  input size: number, two-way
+  input step: number
+  input storageKey: string | null
+  input testId: string | null
+  output resized: number
+  slot [split-end]
+  slot [split-start]
+
+# @naswerks/ui-kit/steps
+interface NasStep { readonly id: string; readonly label: string; readonly state: NasStepState; readonly reason?: string | null; }
+class NasSteps
+  selector nas-steps
+  input label: string | null
+  input orientation: 'horizontal' | 'responsive' | 'vertical'
+  input steps: readonly NasStep[]
+  input testId: string | null
+type NasStepState = 'blocked' | 'current' | 'done' | 'failed' | 'upcoming';
+
+# @naswerks/ui-kit/table/cell-error
+class NasCellError
+  selector nas-cell-error
+  input message: string, required
+  input testId: string | null
+
+# @naswerks/ui-kit/table/columns
+function columnsOf(rows: readonly Readonly<Record<string, unknown>>[], options?: NasColumnsOptions): NasColumn[];
+interface NasColumn { readonly key: string; readonly label: string; readonly width: number; }
+interface NasColumnsOptions { readonly skip?: readonly string[]; readonly label?: (key: string) => string; readonly min?: number; readonly max?: number; readonly charWidth?: number; }
+
+# @naswerks/ui-kit/table/filters
+class NasColumnFilter
+  selector input[nasColumnFilter], select[nasColumnFilter]
+  input nasColumnFilter: string, required
+  input nasColumnFilterDelay: number
+  input nasColumnFilterOf: NasTableSource<unknown, unknown, Readonly<Record<string, unknown>>> | null
+type NasColumnFilters = Readonly<Record<string, unknown>>;
+class NasFilterChips
+  selector nas-filter-chips
+  input format: ((key: string, value: unknown) => string) | null
+  input labels: Readonly<Record<string, string>>
+  input source: NasTableSource<unknown, unknown, Readonly<Record<string, unknown>>>, required
+  input testId: string | null
+function setColumnFilter(source: NasTableSource<unknown, unknown, NasColumnFilters>, key: string, value: unknown): Promise<void>;
+
+# @naswerks/ui-kit/table/infinite-scroll
+class NasInfiniteScroll
+  selector table[nasInfiniteScroll]
+  input nasInfiniteScrollMargin: number
+
+# @naswerks/ui-kit/table/pin
+class NasColumnPin
+  selector [nasColumnPin]
+
+# @naswerks/ui-kit/table/resize
+class NasColumnResize
+  selector th[nasColumnResize]
+  input nasColumnResizeLabel: string | null
+  input nasColumnResizeMax: number
+  input nasColumnResizeMin: number
+  output resized: number
+
+# @naswerks/ui-kit/table/row
+class NasTableRow<K = unknown>
+  selector tr[nasTableRow]
+  input nasTableRow: K, required
+  readonly element: HTMLTableRowElement
+class NasTableRowLink
+  selector [nasTableRowLink]
+  readonly element: HTMLElement
+
+# @naswerks/ui-kit/table/scroll-area
+class NasStickyHeader
+  selector thead[nasStickyHeader]
+class NasTableScroll
+  selector [nasTableScroll]
+  exportAs nasTableScroll
+  input nasTableScrollFill: boolean from unknown
+  readonly element: HTMLElement
+
+# @naswerks/ui-kit/table/select
+class NasRowSelect<K = unknown>
+  selector input[type="checkbox"][nasRowSelect]
+  input nasRowSelect: K, required
+class NasRowSelectAll
+  selector input[type="checkbox"][nasRowSelectAll]
+
+# @naswerks/ui-kit/table/sort
+class NasColumnSort
+  selector th[nasColumnSort]
+  input nasColumnSort: string, required
+  slot *
+
+# @naswerks/ui-kit/table/source
+function localRows<Row, F = unknown>(rows: (() => readonly Row[]) | readonly Row[], options?: { readonly filter?: (row: Row, filter: NonNullable<F>) => boolean; }): (request: NasTableRequest<F, unknown>) => Promise<NasTableAnswer<Row>>;
+class NasTable<Row = unknown, K = unknown, F = unknown>
+  selector table[nasTable]
+  exportAs nasTable
+  input nasTable: NasTableSource<Row, K, F>, required
+  drawsWindow(): () => void
+  readonly headerRows: Signal<number>
+  readonly windowed: Signal<boolean>
+  rowIndexOf(key: K): number | null
+type NasTableAnswer<Row> = { readonly denied: true; readonly reason?: string; } | { readonly rows: readonly Row[]; readonly total: number | null; };
+type NasTableMode = 'append' | 'pages';
+interface NasTableOptions<Row, K = string, F = unknown> { key(row: Row): K; load(request: NasTableRequest<F, K>): Promise<NasTableAnswer<Row>>; loadRow?(key: K, signal: AbortSignal): Promise<Row | null>; readonly pageSize?: number; readonly maxCount?: number; readonly mode?: NasTableMode; readonly sort?: readonly NasTableSortKey[]; readonly filter?: F; locked?(row: Row): string | null; readonly near?: number; readonly keepRowsOnError?: boolean; }
+interface NasTableRequest<F = unknown, K = string> { readonly start: number; readonly count: number; readonly sort: readonly NasTableSortKey[]; readonly filter: F; readonly parentKey?: K; readonly signal: AbortSignal; }
+interface NasTableSelection<K> { readonly keys: ReadonlySet<K>; readonly matching: boolean; readonly except: ReadonlySet<K>; }
+interface NasTableSortKey { readonly key: string; readonly dir: 'asc' | 'desc'; }
+class NasTableSource<Row, K = string, F = unknown>
+  attach(): void
+  childrenDeniedReasonOf(parentKey: K): string | null
+  childrenOf(parentKey: K): readonly Row[] | null
+  childrenStateOf(parentKey: K): NasTableStateArm | null
+  clearSelection(): void
+  constructor(options: NasTableOptions<Row, K, F>)
+  forgetChildren(parentKey: K): void
+  indexOf(key: K): number
+  isSelected(key: K): boolean
+  keepScroll(top: number | null): void
+  keyFor(row: Row): K
+  loadChildren(parentKey: K): Promise<void>
+  loadMore(): Promise<void>
+  lockOf(key: K): string | null
+  pause(): void
+  readonly deniedReason: Signal<string | null>
+  readonly error: Signal<unknown>
+  readonly expansion: NasRowExpansion
+  readonly failed: Signal<boolean>
+  readonly filter: Signal<F>
+  readonly keptScroll: Signal<number | null>
+  readonly maxCount: Signal<number>
+  readonly mode: NasTableMode
+  readonly page: Signal<number>
+  readonly pageSize: Signal<number>
+  readonly pages: Signal<number | null>
+  readonly paused: Signal<boolean>
+  readonly refreshing: Signal<boolean>
+  readonly rows: Signal<readonly Row[]>
+  readonly selectedCount: Signal<number | null>
+  readonly selection: Signal<NasTableSelection<K>>
+  readonly sort: Signal<readonly NasTableSortKey[]>
+  readonly start: Signal<number>
+  readonly state: Signal<NasTableStateArm>
+  readonly tail: Signal<NasTableTailArm>
+  readonly total: Signal<number | null>
+  refresh(): Promise<void>
+  refreshRow(key: K): Promise<void>
+  removeRow(key: K): void
+  reset(): void
+  resume(): void
+  retry(): Promise<void>
+  rowOf(key: K): Row | undefined
+  saving<T>(work: (() => Promise<T>) | Promise<T>): Promise<T>
+  select(key: K, on?: boolean): void
+  selectLoaded(on: boolean): void
+  selectMatching(): void
+  setFilter(filter: F): Promise<void>
+  setPage(page: number): Promise<void>
+  setPageSize(size: number): Promise<void>
+  setRow(row: Row): void
+  setSort(key: string, how?: { readonly add?: boolean; readonly dir?: 'asc' | 'desc' | null; }): Promise<void>
+  setVisibleRange(start: number, count: number): void
+  targetsOf(key: K): NasTableTargets<K>
+type NasTableStateArm = 'denied' | 'empty' | 'error' | 'loading' | 'ready';
+type NasTableTailArm = 'end' | 'error' | 'idle' | 'loading';
+interface NasTableTargets<K> { readonly keys: readonly K[]; readonly matching: boolean; readonly except: readonly K[]; }
+function tableSource<Row, K = string, F = unknown>(options: NasTableOptions<Row, K, F>): NasTableSource<Row, K, F>;
+
+# @naswerks/ui-kit/table/state
+class NasTableState
+  selector tbody[nasTableState]
+  input empty: string | null
+  input placeholders: number
+  input testId: string | null
+  slot [state-empty]
+
+# @naswerks/ui-kit/table/tree
+function groupRows<Row>(rows: () => readonly Row[], options: { readonly by: (row: Row) => readonly string[]; readonly key: (row: Row) => unknown; }): NasTreeRows<Row>;
+interface NasSourceTreeRows<Row> extends NasTreeRows<Row> { rowsOf(top: readonly Row[]): readonly NasTreeRow<Row>[]; }
+interface NasTreeRow<Row> { readonly kind: 'group' | 'row'; readonly key: string; readonly depth: number; readonly row: Row | null; readonly label: string | null; readonly count: number; readonly open: boolean; readonly opens: boolean; readonly parent: string | null; readonly children: NasTableStateArm | null; }
+interface NasTreeRows<Row> { readonly rows: Signal<readonly NasTreeRow<Row>[]>; isOpen(key: string): boolean; toggle(key: string): void; }
+function treeRows<Row, K>(source: NasTableSource<Row, K, unknown>, options: { readonly hasChildren: (row: Row) => boolean; }): NasSourceTreeRows<Row>;
+
+# @naswerks/ui-kit/table/virtual-rows
+class NasVirtualRows<Row = unknown, K = unknown, F = unknown>
+  selector tbody[nasVirtualRows]
+  exportAs nasVirtualRows
+  input estimate: number
+  input nasVirtualRows: NasTableSource<Row, K, F>, required
+  input overscan: number
+  slot *
+  readonly rows: Signal<Row[]>
+  readonly window: Signal<Window>
+
+# @naswerks/ui-kit/tabs
+interface NasTab { readonly id: string; readonly label: string; readonly count?: number | null; readonly tone?: 'error' | 'warning' | null; }
+class NasTabEnd
+  selector ng-template[nasTabEnd]
+  readonly template: TemplateRef<NasTabEndContext>
+interface NasTabEndContext { readonly $implicit: NasTab; }
+class NasTabPanel
+  selector [nasTabPanel]
+  input nasTabPanel: NasTabs | null | undefined, required
+class NasTabs implements NasValueControl
+  selector nas-tabs
+  input active: string | null, two-way
+  input aliases: Readonly<Record<string, string>>
+  input label: string | null
+  input queryParam: string | null
+  input size: 'md' | 'sm'
+  input tabs: readonly NasTab[]
+  input testId: string | null
+  input variant: NasTabsVariant
+  input wrap: boolean from unknown
+  attachPanel(): () => void
+  get choiceWords(): readonly string[]
+  readonly activeTabId: Signal<string | null>
+  readonly panelId: string
+  readonly valueDisabled = false
+  writeValueText(text: string): boolean
+type NasTabsVariant = 'border' | 'lift';
+
+# @naswerks/ui-kit/testing
+function fakeScreen(initial: NasScreenShape): NasFakeScreen;
+function installJsdomStandIns(target?: typeof globalThis): string[];
+function multiSelectChips(scope: ParentNode): string[];
+function multiSelectRows(scope: ParentNode): NasMultiSelectRow[];
+const NAS_DESKTOP: NasScreenShape
+const NAS_KEY: { readonly tab: 9; readonly enter: 13; readonly escape: 27; readonly space: 32; readonly up: 38; readonly down: 40; }
+const NAS_LANDSCAPE: NasScreenShape
+const NAS_PHONE: NasScreenShape
+interface NasFakeScreen { set(next: Partial<NasScreenShape>): void; listeners(query: string): number; restore(): void; }
+interface NasMultiSelectRow { readonly label: string; readonly ticked: boolean; readonly locked: boolean; readonly reason: string | null; readonly toggle: () => void; }
+interface NasScreenShape { readonly width: number; readonly coarse: boolean; readonly height?: number; }
+interface NasSelectRow { readonly label: string; readonly selected: boolean; readonly disabled: boolean; readonly pick: () => void; }
+interface NasSelectState { readonly options: readonly { readonly value: string; readonly label: string; readonly disabled: boolean; readonly note: string | null; readonly reason: string | null; readonly group: string | null; readonly title: string | null; }[]; readonly value: string; readonly label: string; readonly disabled: boolean; readonly pick: (text: string) => boolean; }
+function onPage(testId: string, attribute?: string): Element | null;
+function openMultiSelect(scope: ParentNode): void;
+function openPopover(trigger: Element | null | undefined): void;
+function openSelect(scope: ParentNode): void;
+function pickInSelect(scope: ParentNode, label: string, settle: () => Promise<unknown>): Promise<void>;
+function pressKey(target: EventTarget, key: string, keyCode: number): KeyboardEvent;
+function selectedLabel(scope: ParentNode): string;
+function selectRows(scope: ParentNode): NasSelectRow[];
+function selectState(root: DebugElement, selector: string, index?: number): NasSelectState;
+function selectStateOf(element: Element | null | undefined): NasSelectState;
+function toggleInMultiSelect(scope: ParentNode, label: string, settle: () => Promise<unknown>): Promise<void>;
+
+# @naswerks/ui-kit/theme
+function engineThemeOf(registry: NasThemeRegistry, id: NasThemeId | null): NasThemeDefinition | undefined;
+function injectOsScheme(): Signal<'dark' | 'light'>;
+function injectShownScheme(): Signal<NasScheme>;
+const NAS_OS_DARK_QUERY = '(prefers-color-scheme: dark)'
+const NAS_STORAGE_PREFIX: InjectionToken<string>
+const NAS_THEME_KEYS: { readonly theme: 'nasLayout.theme'; readonly scheme: 'nasLayout.scheme'; }
+const NAS_THEMES: InjectionToken<NasThemeRegistry>
+interface NasPlainTheme { readonly id: string; readonly name: string; readonly tag?: string; }
+abstract class NasStorage
+  abstract read(key: string): string | null
+  abstract write(key: string, value: string): void
+  watch?(key: string, changed: () => void): () => void
+class NasThemeMenu
+  selector nas-theme-menu
+  input testId: string | null
+  slot [extra-rows]
+interface NasThemeOptions { readonly defaultTheme?: NasThemeId; readonly resolve?: (saved: string) => NasThemeId | null; readonly plain?: readonly (NasPlainTheme | string)[]; }
+class NasThemeRegion
+  selector [nasThemeRegion]
+  input nasThemeRegion: NasThemeId, required
+  input scheme: NasScheme | null
+interface NasThemeRegistry { readonly themes: readonly NasThemeDefinition[]; readonly plain: readonly NasPlainTheme[]; readonly defaultTheme: NasThemeId | null; readonly resolve: (saved: string | null) => NasThemeId | null; }
+class NasThemeSignals extends NasThemeState
+  constructor()
+  readonly scheme: Signal<NasScheme | null>
+  readonly shownScheme: Signal<NasScheme>
+  readonly shownTheme: Signal<(string & {}) | null>
+  readonly theme: Signal<NasThemeId | null>
+  setScheme(scheme: NasScheme | null): void
+  setTheme(theme: NasThemeId | null): void
+  toggleScheme(): void
+abstract class NasThemeState
+  abstract readonly scheme: Signal<NasScheme | null>
+  abstract readonly shownScheme: Signal<NasScheme>
+  abstract readonly shownTheme: Signal<NasThemeId | null>
+  abstract readonly theme: Signal<NasThemeId | null>
+  abstract setScheme(scheme: NasScheme | null): void
+  abstract setTheme(theme: NasThemeId | null): void
+  abstract toggleScheme(): void
+function provideThemes(themes: readonly NasThemeDefinition[], options?: NasThemeOptions): EnvironmentProviders;
+function readJson(storage: NasStorage, key: string): unknown;
+function schemeOf(value: unknown): NasScheme | null;
+function shownSchemeOf(registry: NasThemeRegistry, theme: NasThemeId | null, scheme: NasScheme | null, os: 'dark' | 'light'): NasScheme;
+function themeNameOf(registry: NasThemeRegistry, id: NasThemeId): string;
+
+# @naswerks/ui-kit/toast
+interface NasShownToast extends NasToastOptions { readonly id: string; readonly kind: NasToastKind; readonly stillRunning: boolean; }
+class NasToast
+  close(id: string): void
+  error(message: string, options?: Omit<NasToastOptions, 'kind' | 'message'>): string
+  info(message: string, options?: Omit<NasToastOptions, 'kind' | 'message'>): string
+  readonly toasts: Signal<readonly NasShownToast[]>
+  replace(id: string, options: NasToastOptions): boolean
+  show(options: NasToastOptions): string
+  success(message: string, options?: Omit<NasToastOptions, 'kind' | 'message'>): string
+  update(id: string, change: Partial<NasToastOptions>): boolean
+  warning(message: string, options?: Omit<NasToastOptions, 'kind' | 'message'>): string
+class NasToastHost
+  selector nas-toast-host
+  input testId: string | null
+type NasToastKind = 'error' | 'info' | 'success' | 'waiting' | 'warning';
+interface NasToastOptions { readonly message: string; readonly kind?: NasToastKind; readonly action?: { readonly label: string; readonly run: () => void; } | null; readonly link?: { readonly label: string; readonly href: string; } | null; readonly press?: (() => void) | null; readonly closeAfterMs?: number | null; readonly stillRunningAfterMs?: number | null; readonly testId?: string | null; }
+
+# @naswerks/ui-kit/tooltip
+class NasTooltip
+  selector [nasTooltip]
+  exportAs nasTooltip
+  input nasTooltip: string | null | undefined
+  input nasTooltipDescription: string | null | undefined
+  input nasTooltipOnFocus: boolean from unknown
+  input nasTooltipWhen: 'always' | 'cut'
+  output closed: void
+  output opened: void
+  close(): void
+  owns(element: Element): boolean
+  readonly describedId: Signal<string | null>
+  readonly open: Signal<boolean>
+  show(): void
+  toggle(): void
+function placeTooltip(host: { left: number; right: number; top: number; bottom: number; }, bubble: { width: number; height: number; }, screen: { width: number; height: number; }, margin?: number): { left: number; top: number; };
+
+# @naswerks/ui-kit/tooltip-button
+class NasTooltipButton
+  selector nas-tooltip-button
+  input label: string, required
+  input testId: string | null
+  input text: string, required
+
+# @naswerks/ui-kit/value
+function asNumber(value: number | string): number | null;
+const NAS_GENERAL_VALUE_KINDS: Readonly<Record<string, NasValueKindDef>>
+const NAS_VALUE_KINDS: InjectionToken<Readonly<Record<string, NasValueKindDef>>>
+class NasValue
+  selector nas-value
+  input kind: string
+  input testId: string | null
+  input title: string | null
+  input unit: string | null
+  input value: number | string | null | undefined
+interface NasValueContext { readonly unit: string | null; readonly title: string | null; readonly formats: NasFormats; readonly units: NasUnitWords; readonly ago: (age: string) => string; readonly duration: (hours: number, minutes: number, seconds: number) => string; readonly now: number; }
+type NasValueKind = string;
+interface NasValueKindDef { readonly color: string; readonly format: (value: number | string, at: NasValueContext) => string | null; readonly look: ((unit: string | null) => NasValueLook) | NasValueLook; readonly glyph?: { readonly name: string; readonly look: string; }; readonly hover?: (value: number | string, at: NasValueContext) => string | null; readonly exact?: (value: number | string, at: NasValueContext) => string | null; readonly time?: true; }
+interface NasValueLook { readonly box: string; readonly figure?: string; readonly unit?: string; readonly word?: string; }
+function provideValueKinds(kinds: Readonly<Record<string, NasValueKindDef>>): Provider[];

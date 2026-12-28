@@ -1,0 +1,17 @@
+node_modules/
+dist/
+.angular/
+coverage/
+out-tsc/
+test-results/
+playwright-report/
+*.tgz
+*.received.*
+consumer/node_modules/
+consumer/dist/
+consumer/.angular/
+consumer/src/examples/
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

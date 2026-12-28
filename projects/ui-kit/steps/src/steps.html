@@ -1,0 +1,33 @@
+<ol class="steps m-0 w-full p-0" [class]="listClass()" [attr.aria-label]="label()"
+    [nasTestId]="testId()" data-part="steps">
+  @for (step of steps(); track step.id; let i = $index) {
+    <li class="step" [class.step-primary]="step.state === 'done' || step.state === 'current'" [class.step-warning]="step.state === 'blocked'"
+        [class.step-error]="step.state === 'failed'" [attr.aria-current]="step.state === 'current' ? 'step' : null" [attr.data-step]="step.id"
+        [attr.data-state]="step.state" [nasTestId]="stepTestId(step)" data-part="step">
+      <span class="step-icon" aria-hidden="true">
+        @switch (step.state) {
+          @case ('done') {
+            <nas-glyph name="check" class="h-4 w-4" />
+          }
+          @case ('blocked') {
+            <nas-glyph name="warning" class="h-4 w-4" />
+          }
+          @case ('failed') {
+            <nas-glyph name="cross" class="h-4 w-4" />
+          }
+          @default {
+            {{ i + 1 }}
+          }
+        }
+      </span>
+      <span class="min-w-0 whitespace-normal break-words" [class]="labelClass()" [class.font-semibold]="step.state === 'current'" data-part="step-label"
+        >{{ step.label }}<span class="sr-only">, {{ words[step.state] }}</span>
+        @if ((step.state === 'blocked' || step.state === 'failed') && step.reason) {
+          <span class="block text-xs" [class.nas-text-warning]="step.state === 'blocked'" [class.nas-text-error]="step.state === 'failed'" data-part="step-reason">{{
+            step.reason
+          }}</span>
+        }
+      </span>
+    </li>
+  }
+</ol>

@@ -1,0 +1,163 @@
+{
+  "name": "@naswerks/ui-kit",
+  "version": "0.8.0",
+  "description": "Angular components and directives styled with Tailwind CSS and daisyUI: pickers, form controls, tables, dialogs and page layouts, accessible and server-rendered.",
+  "author": "The naswerks authors",
+  "license": "MIT",
+  "keywords": [
+    "angular",
+    "daisyui",
+    "tailwindcss",
+    "ui",
+    "components",
+    "signal-forms",
+    "accessibility"
+  ],
+  "homepage": "https://github.com/naswerks/ui-kit-private#readme",
+  "bugs": {
+    "url": "https://github.com/naswerks/ui-kit-private/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/naswerks/ui-kit-private.git"
+  },
+  "publishConfig": {
+    "registry": "https://npm.pkg.github.com"
+  },
+  "files": [
+    "fesm2022/*.mjs",
+    "fesm2022/*.mjs.map",
+    "types/",
+    "styles/",
+    "pages/",
+    "docs/",
+    "skills/",
+    "examples-manifest.json",
+    "first-paint.js",
+    "README.md",
+    "CHANGELOG.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": "^22.22.3 || ^24.15.0 || >=26.0.0"
+  },
+  "peerDependencies": {
+    "@angular/aria": "^22.2.0",
+    "@angular/cdk": "^22.2.0",
+    "@angular/common": "^22.2.0",
+    "@angular/core": "^22.2.0",
+    "@angular/forms": "^22.2.0",
+    "@angular/platform-browser": "^22.2.0",
+    "@angular/router": "^22.2.0",
+    "@ngxs/store": "^22.0.0",
+    "daisyui": "^5.0.0",
+    "rxjs": "^7.4.0",
+    "tailwindcss": "^4.1.0"
+  },
+  "peerDependenciesMeta": {
+    "@ngxs/store": {
+      "optional": true
+    }
+  },
+  "dependencies": {
+    "tslib": "^2.9.1"
+  },
+  "sideEffects": [
+    "./styles/*.css"
+  ],
+  "exports": {
+    ".": "./src/public-api.ts",
+    "./core": "./core/src/public-api.ts",
+    "./alert-banner": "./alert-banner/src/public-api.ts",
+    "./auto-close": "./auto-close/src/public-api.ts",
+    "./avatar": "./avatar/src/public-api.ts",
+    "./click-outside": "./click-outside/src/public-api.ts",
+    "./confirm": "./confirm/src/public-api.ts",
+    "./copy-button": "./copy-button/src/public-api.ts",
+    "./detail-list": "./detail-list/src/public-api.ts",
+    "./dialog": "./dialog/src/public-api.ts",
+    "./editable-title": "./editable-title/src/public-api.ts",
+    "./empty-state": "./empty-state/src/public-api.ts",
+    "./file-drop": "./file-drop/src/public-api.ts",
+    "./floating": "./floating/src/public-api.ts",
+    "./follow-bottom": "./follow-bottom/src/public-api.ts",
+    "./grow": "./grow/src/public-api.ts",
+    "./identity-band": "./identity-band/src/public-api.ts",
+    "./loading-spinner": "./loading-spinner/src/public-api.ts",
+    "./modal-band": "./modal-band/src/public-api.ts",
+    "./page-header": "./page-header/src/public-api.ts",
+    "./pagination": "./pagination/src/public-api.ts",
+    "./progress": "./progress/src/public-api.ts",
+    "./record-grid": "./record-grid/src/public-api.ts",
+    "./record-view": "./record-view/src/public-api.ts",
+    "./side-panel": "./side-panel/src/public-api.ts",
+    "./splitter": "./splitter/src/public-api.ts",
+    "./steps": "./steps/src/public-api.ts",
+    "./tabs": "./tabs/src/public-api.ts",
+    "./toast": "./toast/src/public-api.ts",
+    "./tooltip": "./tooltip/src/public-api.ts",
+    "./tooltip-button": "./tooltip-button/src/public-api.ts",
+    "./value": "./value/src/public-api.ts",
+    "./forms/combobox": "./forms/combobox/src/public-api.ts",
+    "./forms/common": "./forms/common/src/public-api.ts",
+    "./forms/config-field": "./forms/config-field/src/public-api.ts",
+    "./forms/field": "./forms/field/src/public-api.ts",
+    "./forms/menu": "./forms/menu/src/public-api.ts",
+    "./forms/multi-select": "./forms/multi-select/src/public-api.ts",
+    "./forms/popover": "./forms/popover/src/public-api.ts",
+    "./forms/select": "./forms/select/src/public-api.ts",
+    "./forms/date-range": "./forms/date-range/src/public-api.ts",
+    "./forms/calendar": "./forms/calendar/src/public-api.ts",
+    "./forms/money-box": "./forms/money-box/src/public-api.ts",
+    "./forms/bullet-list": "./forms/bullet-list/src/public-api.ts",
+    "./lists/tree": "./lists/tree/src/public-api.ts",
+    "./lists/reorder": "./lists/reorder/src/public-api.ts",
+    "./table/source": "./table/source/src/public-api.ts",
+    "./table/scroll-area": "./table/scroll-area/src/public-api.ts",
+    "./table/sort": "./table/sort/src/public-api.ts",
+    "./table/row": "./table/row/src/public-api.ts",
+    "./table/state": "./table/state/src/public-api.ts",
+    "./table/infinite-scroll": "./table/infinite-scroll/src/public-api.ts",
+    "./table/virtual-rows": "./table/virtual-rows/src/public-api.ts",
+    "./table/select": "./table/select/src/public-api.ts",
+    "./table/pin": "./table/pin/src/public-api.ts",
+    "./table/resize": "./table/resize/src/public-api.ts",
+    "./table/filters": "./table/filters/src/public-api.ts",
+    "./table/cell-error": "./table/cell-error/src/public-api.ts",
+    "./table/tree": "./table/tree/src/public-api.ts",
+    "./table/columns": "./table/columns/src/public-api.ts",
+    "./engine": "./engine/src/public-api.ts",
+    "./theme": "./theme/src/public-api.ts",
+    "./shell": "./shell/src/public-api.ts",
+    "./layouts": "./layouts/src/public-api.ts",
+    "./ngxs": "./ngxs/src/public-api.ts",
+    "./testing": "./testing/src/public-api.ts",
+    "./examples": "./examples/src/public-api.ts",
+    "./styles/ui-kit.css": {
+      "style": "./styles/ui-kit.css",
+      "default": "./styles/ui-kit.css"
+    },
+    "./styles/refinements.css": {
+      "style": "./styles/refinements.css",
+      "default": "./styles/refinements.css"
+    },
+    "./styles/touch.css": {
+      "style": "./styles/touch.css",
+      "default": "./styles/touch.css"
+    },
+    "./styles/engine.css": {
+      "style": "./styles/engine.css",
+      "default": "./styles/engine.css"
+    },
+    "./styles/example-theme.css": {
+      "style": "./styles/example-theme.css",
+      "default": "./styles/example-theme.css"
+    },
+    "./styles/examples.css": {
+      "style": "./styles/examples.css",
+      "default": "./styles/examples.css"
+    },
+    "./examples-manifest.json": "./examples-manifest.json",
+    "./first-paint.js": "./first-paint.js"
+  }
+}

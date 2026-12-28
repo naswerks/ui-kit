@@ -1,0 +1,19 @@
+<dialog #dialog class="modal" [class.modal-start]="side() === 'start'" [class.modal-end]="side() === 'end'"
+        [class.pointer-events-none]="!modal()" [class.bg-transparent]="!modal()" [nasTestId]="testId()" [nasLabelledBy]="band.headingId"
+        [attr.data-side]="side()" (close)="onClosed()">
+  <div class="modal-box pointer-events-auto flex max-w-full flex-col overflow-hidden p-0 shadow-xl" [class]="widthClass()" data-part="side-panel">
+    <nas-modal-band #band [heading]="heading()" [context]="context()" [level]="level()" [testId]="testId()" (dismiss)="close()">
+      <ng-container ngProjectAs="[band-icon]"><ng-content select="[panel-icon]" /></ng-container>
+      <ng-container ngProjectAs="[band-badges]"><ng-content select="[panel-badges]" /></ng-container>
+    </nas-modal-band>
+    <div class="min-h-0 flex-1 overflow-y-auto px-6 py-4 max-md:px-4" data-part="side-panel-body">
+      <ng-content />
+    </div>
+    <div class="modal-action mt-0 px-6 pb-4 empty:hidden max-md:px-4" data-part="side-panel-actions"><ng-content select="[panel-actions]" /></div>
+  </div>
+  @if (modal()) {
+    <!-- The backdrop is the pointer's way out; the keyboard has the close mark and Escape, so it is no Tab stop and no second Close -->
+    <form method="dialog" class="modal-backdrop" data-part="side-panel-backdrop"><button type="submit" tabindex="-1" aria-hidden="true">{{ words.close }}</button></form>
+  }
+  <nas-live-region />
+</dialog>

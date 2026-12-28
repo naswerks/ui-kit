@@ -1,0 +1,23 @@
+name: Feature
+description: Propose a part, an input, an output or an export.
+labels: [feature]
+body:
+  - type: textarea
+    id: need
+    attributes:
+      label: What you need
+      description: The screen, what a person does there, and what the kit gives today.
+    validations:
+      required: true
+  - type: textarea
+    id: outside
+    attributes:
+      label: What you tried in your own application
+      description: >-
+        Something an application can do itself, without reaching into a part, becomes a page in the guide's recipes. Say what stops you
+        there, so we can tell which this is.
+  - type: textarea
+    id: shape
+    attributes:
+      label: The shape you propose
+      description: The names (the part's selector, its inputs, outputs and exports) and how a host would use them.

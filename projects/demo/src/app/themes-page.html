@@ -1,0 +1,24 @@
+<article class="flex max-w-4xl flex-col gap-6" data-demo-themes>
+  <h1 class="text-2xl font-bold">themes</h1>
+  <section class="flex flex-col gap-2" aria-label="Role text">
+    <!-- Whole class names, so the demo's build mints each one -->
+    <p class="text-primary" data-role-text="primary">Primary text</p>
+    <p class="text-secondary" data-role-text="secondary">Secondary text</p>
+    <p class="text-accent" data-role-text="accent">Accent text</p>
+    <p class="text-info" data-role-text="info">Info text</p>
+    <p class="text-success" data-role-text="success">Success text</p>
+    <p class="text-warning" data-role-text="warning">Warning text</p>
+    <p class="text-error" data-role-text="error">Error text</p>
+  </section>
+  <label class="flex flex-col gap-1">
+    <span class="text-sm font-medium">A native date input</span>
+    <input type="date" class="input w-48" data-date-input />
+  </label>
+  <div class="rounded-box bg-base-100 p-4 text-base-content" nasThemeRegion="dark" data-region="dark">
+    <p class="nas-text-primary" data-region-ink>A region on dark</p>
+  </div>
+  <div class="rounded-box bg-base-100 p-4 text-base-content" nasThemeRegion="nas-example" data-region="nas-example">
+    <p class="nas-text-primary" data-region-ink>A region on the example theme</p>
+  </div>
+  <p class="nas-text-primary" data-page-ink>The page's own ink</p>
+</article>

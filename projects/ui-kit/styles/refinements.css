@@ -1,0 +1,372 @@
+/*
+ * @naswerks/ui-kit — the refinements, opt-in: one look for every field, the fieldset's words, one focus ring, the outline
+ * button's hover, the muted rung, the table's header row, and the text inks of every colored variant. Import it after the
+ * required stylesheet:
+ *
+ *   @import "@naswerks/ui-kit/styles/refinements.css";
+ *
+ * It changes these daisyUI classes: input, textarea, select (and their color modifiers), fieldset-legend, fieldset-label,
+ * stat-title, stat-desc, tab, table (its thead, tfoot and a cell holding one square control), a card's first and last
+ * scroller (.card > .overflow-x-auto), btn, checkbox, toggle, radio (focus ring), btn in a group that says its state
+ * (aria-pressed, aria-checked, aria-current), btn-outline (hover, focus, press, open),
+ * btn-{role} and btn-link (text ink), badge-{role} soft, outline and dash (text ink), alert-{status} soft, outline and dash (text
+ * ink), and link-{role} (text ink).
+ *
+ * Every color is a daisyUI variable or a mix over one. Each text ink reads `--ink-{role}`, a role's ink a theme engine may
+ * define; with none, the role's own color.
+ *
+ * Where it sits in the cascade: daisyUI 5 emits each control inside a nested layer, utilities > daisyui. This sheet writes into
+ * its own nested layer, utilities > nas, declared after daisyUI's, so a rule here beats daisyUI's own, and a plain utility in a
+ * template (`w-full`, `bg-base-200`) still beats both. Two rules sit in daisyUI's own layers instead, and say why.
+ */
+@layer utilities {
+  /* A button in a group keeps its look when it says its state. daisyUI draws `aria-pressed`, `aria-checked` and `aria-current` on
+     a button as its pressed look; in a group or a radio group, a segmented switch, the host's own classes say which one is picked.
+     daisyUI's rule for the three sits in its layer `l1.l2`, over each look's own in `l3` and under hover, focus and press in `l1`:
+     taken back in the same layer, what is left is the button as it is without the attribute, in every look and state. A `btn-active`
+     button keeps its own. */
+  @layer daisyui.l1.l2 {
+    :is([role='group'], [role='radiogroup'])
+      .btn:is([aria-pressed='true'], [aria-checked='true'], [aria-current]:not([aria-current='false'], [aria-current=''])):not(
+        .btn-active
+      ) {
+      --btn-bg: revert-layer;
+      --btn-border: revert-layer;
+      --btn-border-style: revert-layer;
+      --btn-inset: revert-layer;
+      --btn-shadow: revert-layer;
+      color: revert-layer;
+      isolation: revert-layer;
+    }
+  }
+
+  /* daisyUI's press, which leaves out a button that carries one of the three: written again for one in a group. */
+  @layer daisyui.l1 {
+    :is([role='group'], [role='radiogroup'])
+      .btn:is([aria-pressed='true'], [aria-checked='true'], [aria-current]:not([aria-current='false'], [aria-current=''])):not(
+        .btn-active
+      ):active {
+      --btn-bg: color-mix(in oklab, var(--btn-color, var(--color-base-200)), black 5%);
+      --btn-border: color-mix(in oklab, var(--btn-color, var(--color-base-200)), black 7%);
+      --btn-border-style: solid;
+      --btn-inset: 0 0 0 0 transparent;
+      --btn-shadow: 0 0 0 0 transparent;
+      color: var(--btn-fg, var(--color-base-content));
+      translate: 0 0.5px;
+    }
+  }
+
+  @layer nas {
+    /* The field family: one tone per field, primary unless a daisyUI color modifier names another, carried through every
+       state. A fill one step off the card, a tinted edge at rest that brightens on hover, the tone with a soft ring when
+       focused or open, an error coloring every state. daisyUI drives a field's edge and focus outline through one variable,
+       --input-color; this sets it per state. */
+    :is(.input-secondary, .textarea-secondary, .select-secondary) {
+      --field-tone: var(--color-secondary);
+    }
+    :is(.input-accent, .textarea-accent, .select-accent) {
+      --field-tone: var(--color-accent);
+    }
+    :is(.input-neutral, .textarea-neutral, .select-neutral) {
+      --field-tone: var(--color-neutral);
+    }
+    :is(.input-info, .textarea-info, .select-info) {
+      --field-tone: var(--color-info);
+    }
+    :is(.input-success, .textarea-success, .select-success) {
+      --field-tone: var(--color-success);
+    }
+    :is(.input-warning, .textarea-warning, .select-warning) {
+      --field-tone: var(--color-warning);
+    }
+
+    :is(.input, .textarea, .select):not(.input-ghost, .textarea-ghost, .select-ghost) {
+      --input-color: color-mix(in oklch, var(--field-tone, var(--color-primary)) 38%, var(--color-base-content) 8%);
+      background-color: color-mix(in oklch, var(--color-base-100) 55%, var(--color-base-200));
+      transition:
+        border-color 0.2s ease-out,
+        outline-color 0.2s ease-out,
+        background-color 0.2s ease-out;
+    }
+
+    :is(.input, .textarea, .select):not(.input-ghost, .textarea-ghost, .select-ghost):hover {
+      --input-color: color-mix(in oklch, var(--field-tone, var(--color-primary)) 70%, transparent);
+    }
+
+    :is(.input, .textarea, .select):not(.input-ghost, .textarea-ghost, .select-ghost):is(:focus, :focus-within, [aria-expanded='true']) {
+      --input-color: var(--field-tone, var(--color-primary));
+      outline: 3px solid color-mix(in oklch, var(--field-tone, var(--color-primary)) 24%, transparent);
+      outline-offset: 0;
+    }
+
+    :is(
+      .input-error,
+      .textarea-error,
+      .select-error,
+      .input[aria-invalid='true'],
+      .textarea[aria-invalid='true'],
+      .select[aria-invalid='true'],
+      :is(.input, .textarea, .select):has(> :is(input, textarea, select)[aria-invalid='true'])
+    ),
+    :is(
+      .input-error,
+      .textarea-error,
+      .select-error,
+      .input[aria-invalid='true'],
+      .textarea[aria-invalid='true'],
+      .select[aria-invalid='true'],
+      :is(.input, .textarea, .select):has(> :is(input, textarea, select)[aria-invalid='true'])
+    ):hover {
+      --input-color: var(--color-error);
+    }
+
+    :is(
+      .input-error,
+      .textarea-error,
+      .select-error,
+      .input[aria-invalid='true'],
+      .textarea[aria-invalid='true'],
+      .select[aria-invalid='true'],
+      :is(.input, .textarea, .select):has(> :is(input, textarea, select)[aria-invalid='true'])
+    ):is(:focus, :focus-within, [aria-expanded='true']) {
+      --input-color: var(--color-error);
+      outline-color: color-mix(in oklch, var(--color-error) 24%, transparent);
+    }
+
+    /* Disabled: quiet, flat, and plainly not for typing; one still reachable by the keyboard (aria-disabled) keeps its ring. */
+    :is(.input, .textarea, .select):not(.input-ghost, .textarea-ghost, .select-ghost):is(
+        :disabled,
+        [disabled],
+        [aria-disabled='true'],
+        :has(> :is(input, select, textarea)[disabled])
+      ),
+    fieldset:disabled :is(.input, .textarea, .select):not(.input-ghost, .textarea-ghost, .select-ghost) {
+      --input-color: color-mix(in oklch, var(--color-base-content) 10%, transparent);
+      background-color: color-mix(in oklch, var(--color-base-200) 60%, transparent);
+      color: color-mix(in oklch, var(--color-base-content) 45%, transparent);
+      box-shadow: none;
+      cursor: not-allowed;
+    }
+
+    /* A placeholder is essential text: the muted rung (70 %), never a fainter opacity. */
+    :is(.input, .textarea) ::placeholder,
+    :is(.input, .textarea)::placeholder {
+      color: color-mix(in oklch, var(--color-base-content) 70%, transparent);
+    }
+
+    /* The fieldset's words. */
+    .fieldset-legend {
+      color: color-mix(in oklch, var(--color-base-content) 85%, transparent);
+      font-weight: 600;
+      letter-spacing: 0.01em;
+    }
+
+    .fieldset-label {
+      color: color-mix(in oklch, var(--color-base-content) 70%, transparent);
+    }
+
+    /* The muted rung: muted text is base-content at 70 %, where daisyUI mutes at 50 to 60 %. */
+    :is(.stat-title, .stat-desc),
+    .table :where(tfoot),
+    .tab:not(:checked, label:has(:checked), :hover, .tab-active, [aria-selected='true'], [aria-current='true'], [aria-current='page']) {
+      color: color-mix(in oklch, var(--color-base-content) 70%, transparent);
+    }
+
+    /* The table's header row stands apart: its words in the primary role's ink, small, semibold and in capitals, on the well's
+       ground; a table inside a row's cell keeps the ground it is on. */
+    .table :where(thead) {
+      color: var(--ink-primary, color-mix(in oklab, var(--color-primary) var(--nas-ink-share-primary, 25%), var(--color-base-content)));
+    }
+    .table :where(thead) :where(th) {
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+    .table :where(thead) :where(tr) {
+      background: var(--color-base-200);
+    }
+    /* A pinned header cell stands on the header row's ground, so the row stays one color under it. */
+    .table :where(thead) {
+      --nas-pin-ground: var(--color-base-200);
+    }
+    :where(td) .table :where(thead) :where(tr) {
+      background: transparent;
+    }
+    /* A cell holding one small square control and nothing else (a row's expand chevron, a checkbox) keeps a hairline of
+       padding and centers its control, so the control stays in its own narrow column. */
+    .table :is(td, th):has(> :is(.btn-square, .btn-circle, .checkbox):only-child) {
+      padding-inline: 0.125rem;
+      text-align: center;
+    }
+
+    /* A table's scroller at a card's edge keeps the card's corners: a card rounds itself but does not clip what it holds. */
+    .card > .overflow-x-auto:first-child {
+      border-start-start-radius: inherit;
+      border-start-end-radius: inherit;
+    }
+    .card > .overflow-x-auto:last-child {
+      border-end-start-radius: inherit;
+      border-end-end-radius: inherit;
+    }
+
+    /* One focus ring. */
+    :is(.btn, .checkbox, .toggle, .radio):focus-visible {
+      outline: 2px solid var(--color-primary);
+      outline-offset: 2px;
+    }
+
+    /* The outline button: a tint on hover, never a fill. daisyUI's outline falls back to a solid fill on hover, focus or press;
+       here they tint it instead, and a press tints it deeper. A checked or active button keeps daisyUI's fill: that is its
+       state. Hover only where a pointer hovers, so a tap never leaves the tint behind. */
+    @media (hover: hover) {
+      .btn-outline:hover:not(.btn-active, :active, :checked, :disabled, [disabled], .btn-disabled) {
+        --btn-bg: color-mix(in oklch, var(--btn-color, var(--color-base-content)) 12%, transparent);
+        --btn-fg: var(--btn-rest-fg, var(--btn-color, var(--color-base-content)));
+        --btn-border: var(--btn-color, var(--color-base-content));
+        --btn-shadow: 0 0 0 0 transparent;
+        --btn-noise: none;
+      }
+    }
+
+    .btn-outline:focus-visible:not(.btn-active, :active, :checked, :disabled, [disabled], .btn-disabled) {
+      --btn-bg: color-mix(in oklch, var(--btn-color, var(--color-base-content)) 12%, transparent);
+      --btn-fg: var(--btn-rest-fg, var(--btn-color, var(--color-base-content)));
+      --btn-border: var(--btn-color, var(--color-base-content));
+      --btn-shadow: 0 0 0 0 transparent;
+      --btn-noise: none;
+    }
+
+    .btn-outline:active:not(.btn-active, :checked, :disabled, [disabled], .btn-disabled) {
+      --btn-bg: color-mix(in oklch, var(--btn-color, var(--color-base-content)) 20%, transparent);
+      --btn-fg: var(--btn-rest-fg, var(--btn-color, var(--color-base-content)));
+      --btn-border: var(--btn-color, var(--color-base-content));
+      --btn-shadow: 0 0 0 0 transparent;
+    }
+
+    /* A trigger whose list is open holds its tint, so the open control reads as the one in use. */
+    .btn-outline:is([aria-expanded='true'], details[open] > summary):not(:checked, :disabled, [disabled], .btn-disabled) {
+      --btn-bg: color-mix(in oklch, var(--btn-color, var(--color-base-content)) 16%, transparent);
+      --btn-fg: var(--btn-rest-fg, var(--btn-color, var(--color-base-content)));
+      --btn-border: var(--btn-color, var(--color-base-content));
+      --btn-shadow: 0 0 0 0 transparent;
+      --btn-noise: none;
+    }
+
+    /* The inks: a colored variant's text reads its role's ink, never its fill, which a light fill (a warning) cannot carry as
+       text. Each fill, edge and soft tint keeps the fill color, and a solid control is untouched. A button's rest text is
+       daisyUI's own hook, --btn-rest-fg; a badge's soft, outline and dash text is its color; an alert has the four status
+       roles. With no ink defined, each falls back to the role's own color. */
+    .btn-primary {
+      --btn-rest-fg: var(
+        --ink-primary,
+        color-mix(in oklab, var(--color-primary) var(--nas-ink-share-primary, 25%), var(--color-base-content))
+      );
+    }
+    .btn-secondary {
+      --btn-rest-fg: var(
+        --ink-secondary,
+        color-mix(in oklab, var(--color-secondary) var(--nas-ink-share-secondary, 25%), var(--color-base-content))
+      );
+    }
+    .btn-accent {
+      --btn-rest-fg: var(
+        --ink-accent,
+        color-mix(in oklab, var(--color-accent) var(--nas-ink-share-accent, 25%), var(--color-base-content))
+      );
+    }
+    .btn-info {
+      --btn-rest-fg: var(--ink-info, color-mix(in oklab, var(--color-info) var(--nas-ink-share-info, 25%), var(--color-base-content)));
+    }
+    .btn-success {
+      --btn-rest-fg: var(
+        --ink-success,
+        color-mix(in oklab, var(--color-success) var(--nas-ink-share-success, 25%), var(--color-base-content))
+      );
+    }
+    .btn-warning {
+      --btn-rest-fg: var(
+        --ink-warning,
+        color-mix(in oklab, var(--color-warning) var(--nas-ink-share-warning, 25%), var(--color-base-content))
+      );
+    }
+    .btn-error {
+      --btn-rest-fg: var(--ink-error, color-mix(in oklab, var(--color-error) var(--nas-ink-share-error, 25%), var(--color-base-content)));
+    }
+    .btn-link {
+      color: var(
+        --btn-rest-fg,
+        var(--ink-primary, color-mix(in oklab, var(--color-primary) var(--nas-ink-share-primary, 25%), var(--color-base-content)))
+      );
+    }
+
+    .badge-primary:is(.badge-soft, .badge-outline, .badge-dash) {
+      color: var(--ink-primary, color-mix(in oklab, var(--color-primary) var(--nas-ink-share-primary, 25%), var(--color-base-content)));
+    }
+    .badge-secondary:is(.badge-soft, .badge-outline, .badge-dash) {
+      color: var(
+        --ink-secondary,
+        color-mix(in oklab, var(--color-secondary) var(--nas-ink-share-secondary, 25%), var(--color-base-content))
+      );
+    }
+    .badge-accent:is(.badge-soft, .badge-outline, .badge-dash) {
+      color: var(--ink-accent, color-mix(in oklab, var(--color-accent) var(--nas-ink-share-accent, 25%), var(--color-base-content)));
+    }
+    .badge-info:is(.badge-soft, .badge-outline, .badge-dash) {
+      color: var(--ink-info, color-mix(in oklab, var(--color-info) var(--nas-ink-share-info, 25%), var(--color-base-content)));
+    }
+    .badge-success:is(.badge-soft, .badge-outline, .badge-dash) {
+      color: var(--ink-success, color-mix(in oklab, var(--color-success) var(--nas-ink-share-success, 25%), var(--color-base-content)));
+    }
+    .badge-warning:is(.badge-soft, .badge-outline, .badge-dash) {
+      color: var(--ink-warning, color-mix(in oklab, var(--color-warning) var(--nas-ink-share-warning, 25%), var(--color-base-content)));
+    }
+    .badge-error:is(.badge-soft, .badge-outline, .badge-dash) {
+      color: var(--ink-error, color-mix(in oklab, var(--color-error) var(--nas-ink-share-error, 25%), var(--color-base-content)));
+    }
+
+    .alert-info:is(.alert-soft, .alert-outline, .alert-dash) {
+      color: var(--ink-info, color-mix(in oklab, var(--color-info) var(--nas-ink-share-info, 25%), var(--color-base-content)));
+    }
+    .alert-success:is(.alert-soft, .alert-outline, .alert-dash) {
+      color: var(--ink-success, color-mix(in oklab, var(--color-success) var(--nas-ink-share-success, 25%), var(--color-base-content)));
+    }
+    .alert-warning:is(.alert-soft, .alert-outline, .alert-dash) {
+      color: var(--ink-warning, color-mix(in oklab, var(--color-warning) var(--nas-ink-share-warning, 25%), var(--color-base-content)));
+    }
+    .alert-error:is(.alert-soft, .alert-outline, .alert-dash) {
+      color: var(--ink-error, color-mix(in oklab, var(--color-error) var(--nas-ink-share-error, 25%), var(--color-base-content)));
+    }
+
+    .link-primary {
+      color: var(--ink-primary, color-mix(in oklab, var(--color-primary) var(--nas-ink-share-primary, 25%), var(--color-base-content)));
+    }
+    .link-secondary {
+      color: var(
+        --ink-secondary,
+        color-mix(in oklab, var(--color-secondary) var(--nas-ink-share-secondary, 25%), var(--color-base-content))
+      );
+    }
+    .link-accent {
+      color: var(--ink-accent, color-mix(in oklab, var(--color-accent) var(--nas-ink-share-accent, 25%), var(--color-base-content)));
+    }
+    .link-info {
+      color: var(--ink-info, color-mix(in oklab, var(--color-info) var(--nas-ink-share-info, 25%), var(--color-base-content)));
+    }
+    .link-success {
+      color: var(--ink-success, color-mix(in oklab, var(--color-success) var(--nas-ink-share-success, 25%), var(--color-base-content)));
+    }
+    .link-warning {
+      color: var(--ink-warning, color-mix(in oklab, var(--color-warning) var(--nas-ink-share-warning, 25%), var(--color-base-content)));
+    }
+    .link-error {
+      color: var(--ink-error, color-mix(in oklab, var(--color-error) var(--nas-ink-share-error, 25%), var(--color-base-content)));
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      :is(.input, .textarea, .select) {
+        transition: none;
+      }
+    }
+  }
+}

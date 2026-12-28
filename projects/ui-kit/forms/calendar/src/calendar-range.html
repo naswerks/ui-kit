@@ -1,0 +1,17 @@
+<nas-calendar-month
+  [range]="true"
+  [(month)]="month"
+  [from]="from()"
+  [to]="to()"
+  [min]="least()"
+  [max]="most()"
+  [dayDisabled]="dayDisabled()"
+  [label]="label()"
+  [testId]="testId()"
+  [disabled]="disabled()"
+  [readonly]="readonly()"
+  [invalid]="errorShown()"
+  [required]="required()"
+  [busy]="pending()"
+  (picked)="pick($event)"
+/>

@@ -1,0 +1,30 @@
+<article class="flex flex-col gap-3" data-demo-part="scroller-lab">
+  <header class="flex flex-wrap items-center justify-between gap-2">
+    <h1 class="text-2xl font-bold">A list in the page's own scroller</h1>
+    <div class="flex flex-wrap items-center gap-2">
+      <span class="text-sm" role="status" data-testid="scroller-loaded">{{ list.rows().length }} of {{ list.total() ?? '…' }} loaded</span>
+      <button type="button" class="btn btn-sm" data-testid="scroller-fail" (click)="failNext()">Fail the next read</button>
+      <button type="button" class="btn btn-sm" data-testid="scroller-refresh" (click)="list.refresh()">Push a refresh</button>
+    </div>
+  </header>
+  <div class="h-[28rem] overflow-y-auto rounded-box border border-base-300 bg-base-100" role="region" tabindex="0" aria-label="Records"
+       data-testid="scroller">
+    <table class="table table-fixed w-full" [nasTable]="list" nasInfiniteScroll data-testid="scroller-table">
+      <thead nasStickyHeader>
+        <tr>
+          <th class="w-1/2" nasColumnSort="name">Name</th>
+          <th class="w-1/2" nasColumnSort="status">Status</th>
+        </tr>
+      </thead>
+      <tbody [nasVirtualRows]="list" #shown="nasVirtualRows">
+        @for (row of shown.rows(); track row.id) {
+          <tr [nasTableRow]="row.id" [attr.data-testid]="'scroller-row-' + row.id">
+            <td><button type="button" class="link link-hover text-start font-medium" nasTableRowLink>{{ row.name }}</button></td>
+            <td>{{ row.status }}</td>
+          </tr>
+        }
+      </tbody>
+      <tbody nasTableState testId="scroller-state"></tbody>
+    </table>
+  </div>
+</article>

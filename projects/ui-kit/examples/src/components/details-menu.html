@@ -1,0 +1,7 @@
+<details class="relative" nasAutoClose [nasAutoCloseFocus]="true" #menu="nasAutoClose">
+  <summary class="btn btn-outline btn-primary btn-sm nas-btn-ink">Account</summary>
+  <div class="nas-float absolute start-0 z-(--nas-z-menu) mt-1 flex w-48 flex-col gap-1 rounded-box border border-base-300 bg-base-100 p-1 shadow-xl">
+    <button type="button" class="btn btn-ghost btn-sm justify-start" (click)="menu.close()">Profile</button>
+    <button type="button" class="btn btn-ghost btn-sm justify-start" (click)="menu.close()">Sign out</button>
+  </div>
+</details>

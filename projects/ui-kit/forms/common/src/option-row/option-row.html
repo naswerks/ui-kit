@@ -1,0 +1,27 @@
+@if (template(); as row) {
+  <ng-container *ngTemplateOutlet="row; context: { $implicit: option(), selected: selected() }" />
+} @else {
+  @switch (mark()) {
+    @case ('checkbox') {
+      <!-- The row is the option; its box only draws the state, so it is inert: never a control inside a control -->
+      <input type="checkbox" class="checkbox checkbox-primary checkbox-sm pointer-events-none" tabindex="-1" aria-hidden="true" inert
+             [checked]="selected()" [indeterminate]="partly() && !selected()" [disabled]="!!option().disabled" />
+    }
+    @case ('check') {
+      <span class="flex h-4 w-4 shrink-0 items-center justify-center nas-text-primary" aria-hidden="true" data-part="option-check">
+        @if (selected()) {
+          <nas-glyph name="check" class="h-4 w-4" />
+        }
+      </span>
+    }
+  }
+  <span class="min-w-0 flex-1 truncate" [class.truncate]="!wrap()" [class.whitespace-normal]="wrap()" [class.break-words]="wrap()" data-part="option-label" [class.font-medium]="selected()" [class.nas-text-primary]="selected() && mark() === 'check'">{{ option().label }}</span>
+  @for (badge of option().badges ?? []; track badge.text) {
+    <span class="shrink-0 whitespace-nowrap" [class]="badgeClass(badge)">{{ badge.text }}</span>
+  }
+  @if (option().disabled && option().disabledReason; as reason) {
+    <span class="shrink-0 text-xs text-base-content/70" data-part="option-note">{{ reason }}</span>
+  } @else if (option().note; as note) {
+    <span class="max-w-[50%] shrink-0 truncate text-xs text-base-content/70" data-part="option-note" [nasTooltip]="note">{{ note }}</span>
+  }
+}

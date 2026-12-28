@@ -1,0 +1,53 @@
+<nas-dialog [heading]="options().heading" [context]="options().context ?? null" size="sm" [busy]="running()" [testId]="options().testId ?? null"
+            (closed)="onClosed()">
+  @if (options().glyph; as glyph) {
+    <nas-glyph dialog-icon [name]="glyph" class="h-5 w-5" />
+  }
+  <div class="space-y-3" data-part="confirm-body">
+    @if (bodyTemplate(); as template) {
+      <ng-container *ngTemplateOutlet="template" />
+    } @else if (bodyText(); as text) {
+      <p class="m-0">{{ text }}</p>
+    }
+    @if (affected().length > 0) {
+      <ul class="m-0 list-disc space-y-0.5 ps-5 text-sm" [id]="listId" data-part="confirm-affected">
+        @for (thing of shownAffected(); track $index) {
+          <li>{{ thing }}</li>
+        }
+      </ul>
+      @if (hidden() > 0) {
+        <button type="button" class="btn btn-link btn-sm h-auto min-h-0 p-0" [attr.aria-expanded]="showAll()" [nasControls]="listId"
+                data-part="confirm-more" (click)="showAll.set(!showAll())">
+          {{ showAll() ? words.fewer : words.more(hidden()) }}
+        </button>
+      }
+    }
+    @if (options().phrase; as phrase) {
+      <div class="fieldset" data-part="confirm-phrase">
+        <label class="fieldset-legend" [attr.for]="phraseId">{{ words.phrase(phrase) }}</label>
+        <input type="text" class="input w-full font-mono" [id]="phraseId" autocomplete="off" spellcheck="false" [value]="typed()"
+               [nasTestId]="phraseTestId()" (input)="onTyped($event)" />
+      </div>
+    }
+    @if (!ready()) {
+      <p class="m-0 flex items-center gap-2 text-sm text-base-content/70" role="status" data-part="confirm-loading">
+        <span class="loading loading-spinner loading-xs" aria-hidden="true"></span>{{ words.loading }}
+      </p>
+    }
+    @if (failure(); as failed) {
+      <div class="alert alert-error" role="alert" data-part="confirm-failure">
+        <span><strong>{{ words.failed }}</strong> {{ failed }}</span>
+      </div>
+    }
+  </div>
+  <button dialog-actions type="button" class="btn" [class.btn-error]="!!options().danger" [class.btn-primary]="!options().danger"
+          [attr.aria-disabled]="canAct() ? null : 'true'" [class.btn-disabled]="!canAct() && !running()" [nasTestId]="confirmId()"
+          data-part="confirm-act" (click)="act()">
+    @if (running()) {
+      <span class="loading loading-spinner loading-xs" aria-hidden="true"></span>
+    }
+    {{ options().act }}
+  </button>
+  <button dialog-actions type="button" class="btn btn-outline btn-primary nas-btn-ink" [attr.aria-disabled]="running() ? 'true' : null"
+          [nasTestId]="cancelId()" data-part="confirm-cancel" (click)="cancel()">{{ words.cancel }}</button>
+</nas-dialog>

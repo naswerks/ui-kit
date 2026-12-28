@@ -1,0 +1,44 @@
+/*
+ * @naswerks/ui-kit — the example theme's seed, opt-in: import it after styles/engine.css, and pass NAS_EXAMPLE_THEME to
+ * provideThemes. The first block is written by the seed writer from the registration, never by hand:
+ *
+ *   themeSeedCss(NAS_EXAMPLE_THEME)
+ *
+ * The second is the theme's own shape, over the engine's.
+ */
+[data-theme='nas-example'] {
+  --nas-t-ground-h: 200;
+  --nas-t-ground-c: 0.014;
+  --nas-t-voice-h: 185;
+  --nas-t-voice-c: 0.12;
+  --nas-t-second-h: 310;
+  --nas-t-second-c: 0.07;
+  --nas-t-spark-h: 340;
+  --nas-t-spark-c: 0.17;
+  --nas-t-error-h: 20;
+  --nas-t-error-c: 0.19;
+  --nas-t-warning-h: 72;
+  --nas-t-warning-c: 0.16;
+  --nas-t-success-h: 158;
+  --nas-t-success-c: 0.14;
+  --nas-t-info-h: 250;
+  --nas-t-info-c: 0.12;
+  --nas-t-dv1-r: 0;
+  --nas-t-dv2-r: 2;
+  --nas-t-dv3-r: 4;
+  --nas-t-dv4-r: 1;
+  --nas-t-dv5-r: 3;
+  --nas-t-dv6-r: 1;
+  --nas-t-dv7-r: 1;
+  --nas-t-dv8-r: 3;
+  --nas-t-dv4-h: 57.5;
+  --nas-t-dv5-h: 86.8;
+  --nas-t-dv6-h: 115;
+  --nas-t-dv7-h: 226.2;
+  --nas-t-dv8-h: 234.1;
+}
+
+/* A checkbox takes this radius, and at half its width it is a circle, which reads as a radio button: the smallest is 1rem wide. */
+[data-theme='nas-example'] {
+  --radius-selector: 0.25rem;
+}

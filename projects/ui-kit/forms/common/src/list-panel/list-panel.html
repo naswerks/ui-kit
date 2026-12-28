@@ -1,0 +1,41 @@
+<ng-template cdkConnectedOverlay [cdkConnectedOverlayOrigin]="at()" [cdkConnectedOverlayOpen]="open()" [cdkConnectedOverlayPositions]="positions()"
+             [cdkConnectedOverlayMinWidth]="minWidth()" [cdkConnectedOverlayMatchWidth]="width() === 'exact'" [cdkConnectedOverlayUsePopover]="popoverLocation()"
+             [cdkConnectedOverlayViewportMargin]="8" [cdkConnectedOverlayPush]="true"
+             [cdkConnectedOverlayDisableClose]="true" (attach)="onAttach()" (detach)="onDetach()" (overlayKeydown)="layer.hear($event)">
+  @if (actions(); as actions) {
+    <!-- A menu: @angular/aria's, its items and their submenus a level each; its keys are the engine's, and Escape and Tab ask to close it -->
+    <!-- eslint-disable-next-line @angular-eslint/template/interactive-supports-focus -- the engine moves focus through its items -->
+    <div ngMenu [id]="listId()" [class]="panelClass()" [attr.aria-label]="label()" [attr.data-part]="part()" [nasTestId]="panelId()"
+         (itemSelected)="onItemSelected($event)" (keydown)="onOwnKeydown($event)">
+      <nas-menu-items [items]="actions" [testId]="testId()" [row]="row()" [panelClass]="panelClass()" (ticked)="ticked.emit($event)" />
+    </div>
+  } @else if (inPopup && search()) {
+    <!-- The popup with a search box at its top: the box and the list are one widget of the popup, so focus may sit in the box
+         while the list follows the keys it is handed. -->
+    <!-- eslint-disable-next-line @angular-eslint/template/interactive-supports-focus -- the engine sends the trigger's moves here; focus stays in the box -->
+    <div #searchPanel ngComboboxWidget [activeDescendant]="highlight() ? searchList.activeDescendant() : undefined" [class]="panelClass()"
+         [style.min-width]="leastWidth()" data-part="list-search-panel" (mousedown)="onSearchPanelPress($event)" (keydown)="onRelayed($event, searchList.element)">
+      <ng-content select="[panel-search]" />
+      <nas-option-list ngListbox #searchList="ngListbox" focusMode="activedescendant" selectionMode="explicit" tabindex="-1" [multi]="multi()"
+                       [softDisabled]="!skipDisabled()" [id]="listId()" [attr.aria-label]="label()" [attr.data-part]="part()" [nasTestId]="panelId()"
+                       [value]="value()" (valueChange)="onValueChange($event)" (keydown)="onListKeydown($event)" [options]="options()" [key]="key()"
+                       [mark]="mark()" [highlight]="highlight()" [row]="row()" [empty]="empty()" [more]="more()" [picked]="picked()" [lead]="lead()" [busy]="busy()" [failed]="failed()"
+                       [wrap]="wrap()" [testId]="testId()" />
+    </div>
+  } @else if (inPopup) {
+    <!-- The popup's list: focus stays on the trigger, and a press anywhere in the list (a row, its scrollbar) keeps it there. -->
+    <nas-option-list ngListbox ngComboboxWidget #list="ngListbox" [activeDescendant]="highlight() ? list.activeDescendant() : undefined"
+                     focusMode="activedescendant" selectionMode="explicit" tabindex="-1" [multi]="multi()" [softDisabled]="!skipDisabled()"
+                     [id]="listId()" [attr.aria-label]="label()" [attr.data-part]="part()" [nasTestId]="panelId()" [value]="value()" (valueChange)="onValueChange($event)"
+                     (keydown)="onListKeydown($event)" (mousedown)="$event.preventDefault()" [extraClass]="panelClass()"
+                     [options]="options()" [key]="key()" [mark]="mark()" [highlight]="highlight()" [row]="row()" [empty]="empty()" [more]="more()"
+                     [picked]="picked()" [lead]="lead()" [busy]="busy()" [failed]="failed()" [wrap]="wrap()" [testId]="testId()" />
+  } @else {
+    <!-- At a point: the list takes focus and owns its keys. -->
+    <nas-option-list ngListbox focusMode="activedescendant" selectionMode="explicit" tabindex="0" [multi]="multi()" [softDisabled]="!skipDisabled()"
+                     [id]="listId()" [attr.aria-label]="label()" [attr.data-part]="part()" [nasTestId]="panelId()" [value]="value()" (valueChange)="onValueChange($event)"
+                     (keydown)="onOwnKeydown($event); onListKeydown($event)" [extraClass]="panelClass()"
+                     [options]="options()" [key]="key()" [mark]="mark()" [highlight]="highlight()" [row]="row()" [empty]="empty()" [more]="more()"
+                     [picked]="picked()" [lead]="lead()" [busy]="busy()" [failed]="failed()" [wrap]="wrap()" [testId]="testId()" />
+  }
+</ng-template>

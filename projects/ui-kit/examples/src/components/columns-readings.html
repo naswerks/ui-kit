@@ -1,0 +1,22 @@
+<div class="max-w-2xl overflow-x-auto rounded-box border border-base-300 bg-base-100" tabindex="0" aria-label="Readings by station">
+  <table class="table table-fixed" [style.width.px]="width()" [nasTable]="readings">
+    <thead>
+      <tr>
+        <th class="w-40" nasColumnPin>Station</th>
+        @for (column of columns(); track column.key) {
+          <th class="text-end" [style.width.px]="column.width">{{ column.label }}</th>
+        }
+      </tr>
+    </thead>
+    <tbody>
+      @for (row of readings.rows(); track row['station']) {
+        <tr>
+          <td class="font-medium" nasColumnPin>{{ row['station'] }}</td>
+          @for (column of columns(); track column.key) {
+            <td class="text-end tabular-nums">{{ row[column.key] }}</td>
+          }
+        </tr>
+      }
+    </tbody>
+  </table>
+</div>

@@ -1,0 +1,20 @@
+<div class="flex flex-col gap-2">
+  <div class="card border border-base-300 bg-base-100">
+    <div class="overflow-x-auto">
+      <table class="table table-fixed w-full">
+        <thead>
+          <tr><th class="w-3/5">Room</th><th class="w-1/5 text-end">Seats</th></tr>
+        </thead>
+        <tbody>
+          @for (room of rooms; track room.name) {
+            <tr class="hover:bg-base-200" nasTableRow>
+              <td><button type="button" class="link link-hover text-start font-medium" nasTableRowLink (click)="opened.set(room.name)">{{ room.name }}</button></td>
+              <td class="text-end">{{ room.seats }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <p class="m-0 text-sm" role="status">{{ opened() ? 'Opened: ' + opened() : '' }}</p>
+</div>

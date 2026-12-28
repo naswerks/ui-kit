@@ -1,0 +1,9 @@
+<div class="overflow-hidden rounded-box border border-base-300">
+  <nas-identity-band part="order-band" testId="order">
+    <span band-name class="truncate font-semibold">Order 1042</span>
+    <span band-name class="badge badge-sm badge-soft" [class.badge-warning]="held()" [class.badge-success]="!held()">{{ held() ? 'On hold' : 'Packing' }}</span>
+    <span band-figures class="whitespace-nowrap text-sm tabular-nums">38 lines</span>
+    <button band-actions type="button" class="btn btn-ghost btn-sm" (click)="held.set(!held())">{{ held() ? 'Release' : 'Hold' }}</button>
+  </nas-identity-band>
+  <p class="m-0 p-4 text-sm">The order's lines go here.</p>
+</div>

@@ -1,0 +1,58 @@
+/*
+ * The demo's stylesheet: Tailwind scanning the demo's own folder alone, daisyUI with its light, dark and cupcake themes and an
+ * invented stress theme, then the kit's sheets by path, as a host imports them from the package: the theme engine and the
+ * example theme's seed among them. The kit's classes reach the build through its class lists, never a scan of its source.
+ */
+@import 'tailwindcss' source('.');
+@plugin 'daisyui' {
+  themes:
+    light --default,
+    dark,
+    cupcake;
+}
+
+/*
+ * The stress theme: every role at a hue and a lightness no stock theme uses, each content color a readable pair with its fill,
+ * so a color that leaks from a stock theme shows at once.
+ */
+@plugin 'daisyui/theme' {
+  name: 'stress';
+  default: false;
+  prefersdark: false;
+  color-scheme: light;
+  --color-base-100: oklch(0.95 0.03 95);
+  --color-base-200: oklch(0.9 0.04 95);
+  --color-base-300: oklch(0.82 0.05 95);
+  --color-base-content: oklch(0.25 0.06 300);
+  --color-primary: oklch(0.42 0.17 330);
+  --color-primary-content: oklch(0.98 0.02 330);
+  --color-secondary: oklch(0.4 0.12 200);
+  --color-secondary-content: oklch(0.98 0.02 200);
+  --color-accent: oklch(0.45 0.15 120);
+  --color-accent-content: oklch(0.98 0.02 120);
+  --color-neutral: oklch(0.3 0.05 40);
+  --color-neutral-content: oklch(0.97 0.01 40);
+  --color-info: oklch(0.42 0.13 260);
+  --color-info-content: oklch(0.98 0.02 260);
+  --color-success: oklch(0.43 0.13 165);
+  --color-success-content: oklch(0.98 0.02 165);
+  --color-warning: oklch(0.5 0.15 70);
+  --color-warning-content: oklch(0.99 0.01 70);
+  --color-error: oklch(0.45 0.19 15);
+  --color-error-content: oklch(0.98 0.02 15);
+  --radius-selector: 0.75rem;
+  --radius-field: 0.4rem;
+  --radius-box: 0.9rem;
+  --size-selector: 0.25rem;
+  --size-field: 0.25rem;
+  --border: 1px;
+  --depth: 1;
+  --noise: 0;
+}
+
+@import '../../ui-kit/styles/ui-kit.css';
+@import '../../ui-kit/styles/engine.css';
+@import '../../ui-kit/styles/example-theme.css';
+@import '../../ui-kit/styles/refinements.css';
+@import '../../ui-kit/styles/touch.css';
+@import '../../ui-kit/styles/examples.css';

@@ -1,0 +1,46 @@
+<!-- From md, one bar high (h-16, the sidebar's top row and the footer) with the sidebar's hairline, so the two lines meet. A
+     header outside the page's area is the page's banner landmark, so the phone row's mark and name sit inside a landmark -->
+<header
+  class="nas-float flex items-center justify-between border-base-content/10 bg-base-100 px-4 py-3 md:h-16 md:justify-start md:border-b md:py-0"
+  [nasTestId]="testId()"
+>
+  <!-- The menu's button on a phone: a square ghost at the touch size, its state live -->
+  <div class="-ms-2 shrink-0 md:hidden">
+    <button
+      type="button"
+      class="btn btn-ghost btn-square"
+      aria-haspopup="dialog"
+      [attr.aria-expanded]="shown()"
+      [nasTestId]="menuId()"
+      (click)="toggleMobileMenu()"
+    >
+      <span class="sr-only">{{ words.openMenu }}</span>
+      <nas-glyph name="menu" class="h-6 w-6" />
+    </button>
+  </div>
+
+  <!-- The application's mark and name on a phone (the sidebar carries them from md); the name gives way first -->
+  <div class="flex min-w-0 items-center justify-start md:hidden">
+    @if (logo) {
+      <span class="block h-10 w-10 shrink-0" data-part="shell-logo">
+        <ng-container *ngComponentOutlet="iconComponent; inputs: { icon: logo }" />
+      </span>
+    }
+    <b class="truncate text-sm font-bold">{{ appName }}</b>
+  </div>
+
+  <div class="flex flex-1 items-center justify-end md:justify-between">
+    <!-- [navbar-center]: a host's top-level tabs, from md -->
+    <div class="hidden min-w-0 md:flex md:flex-grow md:items-center md:justify-center" data-part="navbar-center">
+      <ng-content select="[navbar-center]" />
+    </div>
+    <!-- [navbar-end]: a host's own end of the bar, in its own order; one line at 360 -->
+    <div class="ms-3 flex shrink-0 flex-nowrap items-center gap-2" data-part="navbar-end">
+      <ng-content select="[navbar-end]" />
+    </div>
+  </div>
+</header>
+<!-- The menu on a phone: a <dialog> side sheet, in the page below md (or while it is shown), never on a desktop -->
+@if (shown() || !wide()) {
+  <nas-mobile-menu [testId]="mobileMenuId()" />
+}

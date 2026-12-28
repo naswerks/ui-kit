@@ -1,0 +1,6 @@
+<button type="button" class="btn btn-primary" [attr.aria-disabled]="busy() || null" [attr.aria-busy]="busy() || null" (click)="save()">
+  @if (busy()) {
+    <span class="loading loading-spinner loading-xs" aria-hidden="true"></span>
+  }
+  Save
+</button>

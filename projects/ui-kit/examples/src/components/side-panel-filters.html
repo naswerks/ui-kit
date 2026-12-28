@@ -1,0 +1,15 @@
+<div class="flex flex-wrap gap-2">
+  <button type="button" class="btn btn-primary btn-sm" (click)="modal.show()">Filters</button>
+  <button type="button" class="btn btn-outline btn-primary btn-sm nas-btn-ink" (click)="beside.show()">Filters beside the list</button>
+</div>
+<nas-side-panel #modal heading="Filters" testId="filters">
+  <fieldset class="fieldset">
+    <legend class="fieldset-legend">State</legend>
+    <label class="flex cursor-pointer items-center gap-2 text-sm"><input type="checkbox" class="checkbox" checked /> Open</label>
+    <label class="flex cursor-pointer items-center gap-2 text-sm"><input type="checkbox" class="checkbox" /> Closed</label>
+  </fieldset>
+  <button panel-actions type="button" class="btn btn-primary" (click)="modal.close()">Apply</button>
+</nas-side-panel>
+<nas-side-panel #beside heading="Filters" [modal]="false" side="start" width="sm" testId="filters-beside">
+  <p class="m-0 text-sm">The list stays usable while this panel is open.</p>
+</nas-side-panel>

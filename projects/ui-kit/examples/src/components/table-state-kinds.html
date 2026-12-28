@@ -1,0 +1,24 @@
+<div class="flex flex-col gap-2">
+  <div class="join" role="group" aria-label="The next answer">
+    @for (each of answers; track each) {
+      <button type="button" class="btn btn-sm join-item" [class.btn-active]="answer() === each" [attr.aria-pressed]="answer() === each" (click)="show(each)">
+        {{ each }}
+      </button>
+    }
+  </div>
+  <div class="card border border-base-300 bg-base-100">
+    <div class="overflow-x-auto">
+      <table class="table table-fixed w-full" [nasTable]="orders">
+        <thead>
+          <tr><th>Order</th></tr>
+        </thead>
+        <tbody>
+          @for (row of orders.rows(); track row.id) {
+            <tr><td>{{ row.item }}</td></tr>
+          }
+        </tbody>
+        <tbody nasTableState empty="No orders yet" testId="orders"></tbody>
+      </table>
+    </div>
+  </div>
+</div>

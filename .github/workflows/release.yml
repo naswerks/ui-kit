@@ -1,0 +1,144 @@
+# A release, three ways in:
+#   - a dispatch with a `version` releases the dispatched branch's open pull request: the version must be the package's and the
+#     pull request ready and green on the dispatched head. The run packs the package, merges the pull request as a merge commit,
+#     tags the merge commit, publishes the packed file to the registry its publishConfig names, and writes the GitHub release from
+#     the CHANGELOG's section. Run again on the same version, it resumes from what exists: it never merges twice, never moves a tag
+#     and never publishes a version the registry holds.
+#   - a dispatch with no `version` is a rehearsal: it builds and packs, reads the package version's notes, and sends nothing.
+#   - a pushed `v*` tag publishes its version, unless the registry already holds it. CI must be green on the tagged commit.
+# Each decision is scripts/release.mjs, with its tests in scripts/release.test.mjs.
+#
+# Two jobs, so no package's install script runs beside a token that can write: `pack` installs and builds with read access and
+# hands over one file; `send` merges, tags and publishes that file, and installs nothing. No check runs here: `plan` refuses a
+# commit CI has not passed.
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "The version to release, equal to projects/ui-kit/package.json's (1.2.3). Empty: a rehearsal that sends nothing."
+        required: false
+        type: string
+
+# One release of a version at a time: a tag's run waits for the dispatch that pushed it, then finds the version published.
+concurrency:
+  group: release-${{ github.event_name == 'push' && github.ref_name || (inputs.version != '' && format('v{0}', inputs.version)) || format('rehearsal-{0}', github.ref_name) }}
+  cancel-in-progress: false
+
+permissions: {}
+
+jobs:
+  pack:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      pull-requests: read # the branch's pull request and its files
+      actions: read # CI's run on the commit
+      packages: read # whether the registry holds the version
+    outputs:
+      version: ${{ steps.plan.outputs.version }}
+      pr: ${{ steps.plan.outputs.pr }}
+      merge_commit: ${{ steps.plan.outputs.merge_commit }}
+      merge: ${{ steps.plan.outputs.merge }}
+      tag: ${{ steps.plan.outputs.tag }}
+      publish: ${{ steps.plan.outputs.publish }}
+      release: ${{ steps.plan.outputs.release }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          registry-url: https://npm.pkg.github.com
+          scope: '@naswerks'
+      - name: What this run does, its refusals first
+        id: plan
+        run: node scripts/release.mjs plan
+        env:
+          VERSION: ${{ inputs.version }}
+          GH_TOKEN: ${{ github.token }}
+          NODE_AUTH_TOKEN: ${{ github.token }}
+      - name: The release's notes, from the CHANGELOG
+        if: steps.plan.outputs.build == 'true' || steps.plan.outputs.release == 'true'
+        run: |
+          mkdir -p packed
+          node scripts/release-notes.mjs "v$VERSION" > packed/release-notes.md
+        env:
+          VERSION: ${{ steps.plan.outputs.version }}
+      - if: steps.plan.outputs.build == 'true'
+        run: npm ci
+      - name: Build, and read the package once more as a consumer receives it
+        if: steps.plan.outputs.build == 'true'
+        run: |
+          npm run build
+          npm run check:pack
+          npm run check:publish
+      - name: Pack
+        if: steps.plan.outputs.build == 'true'
+        run: npm pack ./dist/ui-kit --pack-destination packed
+      - name: Hand the file and its notes over
+        if: steps.plan.outputs.build == 'true' || steps.plan.outputs.release == 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: packed
+          path: packed/
+          if-no-files-found: error
+          retention-days: 7
+
+  send:
+    needs: pack
+    if: >-
+      needs.pack.outputs.merge == 'true' || needs.pack.outputs.tag == 'true' ||
+      needs.pack.outputs.publish == 'true' || needs.pack.outputs.release == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write # the merge, the tag and the GitHub release
+      pull-requests: write # the merge
+      packages: write # the package
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          registry-url: https://npm.pkg.github.com
+          scope: '@naswerks'
+      - name: The packed file and its notes
+        if: needs.pack.outputs.publish == 'true' || needs.pack.outputs.release == 'true'
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: packed
+          path: packed
+      - name: Merge the pull request
+        id: merge
+        if: needs.pack.outputs.merge == 'true'
+        run: node scripts/release.mjs merge
+        env:
+          PR: ${{ needs.pack.outputs.pr }}
+          GH_TOKEN: ${{ github.token }}
+      - name: Tag the merge commit
+        if: needs.pack.outputs.tag == 'true'
+        run: node scripts/release.mjs tag
+        env:
+          VERSION_TO_RELEASE: ${{ needs.pack.outputs.version }}
+          MERGE_COMMIT: ${{ steps.merge.outputs.merge_commit || needs.pack.outputs.merge_commit }}
+      - name: Publish
+        if: needs.pack.outputs.publish == 'true'
+        run: npm publish "./packed/naswerks-ui-kit-$VERSION.tgz" --ignore-scripts
+        env:
+          VERSION: ${{ needs.pack.outputs.version }}
+          NODE_AUTH_TOKEN: ${{ github.token }}
+      - name: The GitHub release
+        if: needs.pack.outputs.release == 'true'
+        run: gh release create "v$VERSION" --title "v$VERSION" --notes-file packed/release-notes.md --verify-tag
+        env:
+          VERSION: ${{ needs.pack.outputs.version }}
+          GH_TOKEN: ${{ github.token }}

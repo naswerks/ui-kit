@@ -1,0 +1,9 @@
+<button type="button" class="inline-flex max-w-full cursor-pointer items-center gap-1 rounded-field text-start [text-transform:inherit]"
+        data-part="column-sort-button" [attr.aria-description]="description()" (click)="clicked($event)" (keydown)="keydown($event)" (blur)="left()">
+  <span class="min-w-0 truncate"><ng-content /></span>
+  <nas-glyph name="chevronDown" class="h-3.5 w-3.5 shrink-0 transition-transform motion-reduce:transition-none" data-part="column-sort-arrow"
+             [class.invisible]="!dir()" [class.rotate-180]="dir() === 'asc'" />
+  @if (place(); as at) {
+    <span class="text-xs tabular-nums" data-part="column-sort-place" aria-hidden="true">{{ at }}</span>
+  }
+</button>

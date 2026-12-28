@@ -1,0 +1,27 @@
+<nas-page-header [heading]="heading()" [breadcrumbs]="breadcrumbs()" [back]="back()" [testId]="testId()">
+  <ng-container ngProjectAs="[page-actions]"><ng-content select="[frame-actions]" /></ng-container>
+</nas-page-header>
+@if (saveState(); as state) {
+  <p class="m-0 text-sm" [class.text-base-content/70]="state !== 'failed'" [class.nas-text-error]="state === 'failed'" role="status"
+     [attr.data-state]="state" [nasTestId]="saveId()" data-part="frame-save">
+    @if (state === 'saving') {
+      <span class="loading loading-spinner loading-xs me-1 align-middle" aria-hidden="true"></span>
+    }
+    {{ words[state] }}
+  </p>
+}
+<!-- Side by side from lg. Below it the side column sits under the body, which keeps at least half the height: where the two do not
+     fit, they scroll as one -->
+<div class="flex min-h-0 flex-1 flex-col gap-4 overflow-auto lg:flex-row lg:overflow-visible" data-part="frame-columns">
+  @if (sections().length > 0) {
+    <nav class="hidden w-48 shrink-0 lg:block" [attr.aria-label]="words.sections" data-part="frame-sections">
+      <ul class="menu menu-sm w-full p-0">
+        @for (section of sections(); track section.id) {
+          <li><button type="button" [attr.data-section]="section.id" [nasTestId]="sectionId(section)" (click)="jump(section)">{{ section.label }}</button></li>
+        }
+      </ul>
+    </nav>
+  }
+  <div class="min-h-1/2 min-w-0 flex-1 overflow-auto lg:min-h-0" data-part="frame-body"><ng-content /></div>
+  <aside class="min-w-0 empty:hidden lg:w-80 lg:shrink-0" data-part="frame-side"><ng-content select="[frame-side]" /></aside>
+</div>

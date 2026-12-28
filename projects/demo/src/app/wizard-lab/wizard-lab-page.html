@@ -1,0 +1,18 @@
+<article class="flex h-[calc(100dvh-6rem)] flex-col gap-3" data-demo-part="wizard-lab">
+  <a routerLink="/tabs" class="link self-start" data-testid="wizard-away">Leave for the tabs page</a>
+  <nas-wizard-frame heading="New project" testId="lab" [steps]="steps" [(step)]="step" [canNext]="canNext()" nextReason="Give it a name first"
+                    (finished)="done.set(true)">
+    @switch (step()) {
+      @case (0) {
+        <label class="fieldset-legend" for="lab-name">Name</label>
+        <input id="lab-name" class="input w-full max-w-md" data-testid="lab-name" [value]="name()" (input)="name.set($any($event.target).value)" />
+      }
+      @case (1) {
+        <p class="m-0">Who works on {{ name() }}.</p>
+      }
+      @case (2) {
+        <p class="m-0" data-testid="lab-result">{{ done() ? 'Created.' : 'Ready to create ' + name() + '.' }}</p>
+      }
+    }
+  </nas-wizard-frame>
+</article>

@@ -1,0 +1,8 @@
+<button type="button" class="btn btn-outline btn-primary btn-sm nas-btn-ink" (click)="view.show()">View Avery Lane</button>
+<nas-record-view #view heading="Avery Lane" subheading="#4127" testId="customer">
+  <span view-badges class="badge badge-sm badge-soft badge-success">Active</span>
+  @if (view.open()) {
+    <nas-detail-list [items]="details" />
+  }
+  <button view-actions type="button" class="btn btn-primary btn-sm" (click)="view.close()">Edit</button>
+</nas-record-view>

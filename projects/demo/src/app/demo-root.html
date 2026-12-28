@@ -1,0 +1,28 @@
+<div class="flex min-h-dvh flex-col bg-base-100 text-base-content md:flex-row">
+  <nav class="border-base-300 bg-base-200 p-3 md:w-56 md:shrink-0 md:border-e" aria-label="Parts">
+    <ul class="menu w-full p-0">
+      @for (part of parts; track part) {
+        <li><a [routerLink]="['/', part]" routerLinkActive="menu-active" [attr.data-part-link]="part">{{ part }}</a></li>
+      }
+      <li><a routerLink="/test-hooks" routerLinkActive="menu-active" data-part-link="test-hooks">test-hooks</a></li>
+      <li><a routerLink="/themes" routerLinkActive="menu-active" data-part-link="themes">themes</a></li>
+      @for (screen of tableScreens; track screen) {
+        <li><a [routerLink]="['/', screen]" routerLinkActive="menu-active" [attr.data-part-link]="screen">{{ screen }}</a></li>
+      }
+      @for (screen of screens; track screen) {
+        <li><a [routerLink]="['/', screen]" routerLinkActive="menu-active" [attr.data-screen-link]="screen">{{ screen }}</a></li>
+      }
+    </ul>
+  </nav>
+  <div class="flex min-w-0 flex-1 flex-col">
+    <header class="flex flex-wrap items-center justify-between gap-2 border-b border-base-300 px-4 py-2">
+      <span class="font-semibold">UI kit</span>
+      <nas-theme-menu data-demo-theme-menu />
+    </header>
+    <main class="min-w-0 flex-1 p-4" id="main">
+      <router-outlet />
+    </main>
+  </div>
+</div>
+<!-- The toasts, placed once in the root: the demo has no shell -->
+<nas-toast-host />

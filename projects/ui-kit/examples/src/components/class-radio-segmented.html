@@ -1,0 +1,12 @@
+<div role="radiogroup" aria-label="Range" class="join">
+  @for (range of ranges; track range.id) {
+    <input
+      type="radio"
+      name="class-radio-segmented"
+      class="btn btn-sm join-item checked:forced-color-adjust-none"
+      [attr.aria-label]="range.name"
+      [checked]="range.id === picked()"
+      (change)="picked.set(range.id)"
+    />
+  }
+</div>

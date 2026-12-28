@@ -1,0 +1,25 @@
+<article class="flex max-w-4xl flex-col gap-4" data-demo-part="classes-lab">
+  <h1 class="text-2xl font-bold">classes-lab</h1>
+  @for (look of looks; track look) {
+    <div class="flex flex-wrap items-center gap-6">
+      <div role="group" [attr.aria-label]="look + ', a choice'">
+        <button type="button" [class]="look" aria-pressed="true" data-in="group">Day</button>
+      </div>
+      <div role="radiogroup" [attr.aria-label]="look + ', joined'" class="join">
+        <button type="button" [class]="look + ' join-item'" role="radio" aria-checked="true" data-in="radiogroup">Week</button>
+        <button type="button" [class]="look + ' join-item'" role="radio" aria-checked="false">Month</button>
+      </div>
+      <div role="group" [attr.aria-label]="look + ', pages'">
+        <a [class]="look" href="#page" aria-current="page" data-in="links">Year</a>
+      </div>
+      <button type="button" [class]="look" aria-pressed="true" data-in="nothing">Alone</button>
+    </div>
+  }
+  <!-- daisyUI's radio tabs, each panel beside its tab in the markup and drawn under the row -->
+  <div class="tabs tabs-border" data-panel-tabs>
+    <input type="radio" name="panel-tabs" class="tab" aria-label="One" checked />
+    <div class="tab-content p-4" data-panel>The first panel</div>
+    <input type="radio" name="panel-tabs" class="tab" aria-label="Two" />
+    <div class="tab-content p-4">The second panel</div>
+  </div>
+</article>

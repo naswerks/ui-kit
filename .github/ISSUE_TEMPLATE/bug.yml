@@ -1,0 +1,47 @@
+name: Bug
+description: A part does something wrong.
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happens, and what you expected
+      description: The part, what you did, what it did, and what it should have done.
+    validations:
+      required: true
+  - type: input
+    id: kit
+    attributes:
+      label: Version of the kit
+      placeholder: 0.1.0
+    validations:
+      required: true
+  - type: input
+    id: angular
+    attributes:
+      label: Version of Angular
+      placeholder: 22.3.0
+    validations:
+      required: true
+  - type: input
+    id: styles
+    attributes:
+      label: Versions of Tailwind and daisyUI
+      placeholder: tailwindcss 4.3.5, daisyui 5.8.3
+    validations:
+      required: true
+  - type: input
+    id: browser
+    attributes:
+      label: Browser and its version
+      placeholder: Chrome 140 on a phone
+    validations:
+      required: true
+  - type: textarea
+    id: example
+    attributes:
+      label: The smallest example that shows it
+      description: A component and its template, or a link to a small repository. Leave out anything the bug does not need.
+      render: ts
+    validations:
+      required: true

@@ -1,0 +1,63 @@
+<article class="flex flex-col gap-3" data-demo-part="table-matching">
+  <header class="flex flex-wrap items-center justify-between gap-2">
+    <h1 class="text-2xl font-bold">Matching</h1>
+    <span class="text-sm" role="status" data-testid="matching-held">{{ held() ? 'Refreshes wait while you work in the table' : '' }}</span>
+  </header>
+  <div class="rounded-box border border-base-300 bg-base-100" nasTableScroll tabindex="0" aria-label="Matches" data-testid="matching-scroll">
+    <table #matches class="table table-fixed table-sm w-full min-w-[64rem]" [nasTable]="list" data-testid="matching" (focusin)="entered()"
+           (focusout)="left()">
+      <thead nasStickyHeader>
+        <tr>
+          <th class="w-10"><span class="sr-only">Move</span></th>
+          <th class="w-[13%]">Entry</th>
+          <th class="w-[16%]">Region</th>
+          <th class="w-[16%]">Country</th>
+          <th class="w-[16%]">City</th>
+          <th class="w-[16%]">Site</th>
+          <th class="w-[11%]">Confidence</th>
+          <th class="w-[8%] text-center">Approve</th>
+        </tr>
+      </thead>
+      <tbody cdkDropList (cdkDropListDropped)="drop($event)">
+        @for (row of list.rows(); track row.id) {
+          <tr cdkDrag [attr.data-testid]="'matching-row-' + row.id">
+            <td>
+              <button type="button" class="btn btn-ghost btn-xs btn-square cursor-grab" cdkDragHandle [attr.aria-label]="'Move ' + row.entry">
+                <svg class="h-4 w-4" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor">
+                  <circle cx="9" cy="6" r="1.5" /><circle cx="15" cy="6" r="1.5" /><circle cx="9" cy="12" r="1.5" /><circle cx="15" cy="12" r="1.5" />
+                  <circle cx="9" cy="18" r="1.5" /><circle cx="15" cy="18" r="1.5" />
+                </svg>
+              </button>
+            </td>
+            <th class="truncate font-medium" scope="row">{{ row.entry }}</th>
+            <td>
+              <nas-select size="xs" [search]="true" [label]="row.entry + ' region'" [options]="choices(row, 'region')" [value]="row.region"
+                          [testId]="'matching-region-' + row.id" (valueChange)="pick(row, 'region', $event)" />
+            </td>
+            <td>
+              <nas-select size="xs" [search]="true" [label]="row.entry + ' country'" [options]="choices(row, 'country')" [value]="row.country"
+                          [disabled]="!row.region" [testId]="'matching-country-' + row.id" (valueChange)="pick(row, 'country', $event)" />
+            </td>
+            <td>
+              <nas-select size="xs" [search]="true" [label]="row.entry + ' city'" [options]="choices(row, 'city')" [value]="row.city"
+                          [disabled]="!row.country" [testId]="'matching-city-' + row.id" (valueChange)="pick(row, 'city', $event)" />
+            </td>
+            <td>
+              <nas-select size="xs" [search]="true" [label]="row.entry + ' site'" [options]="choices(row, 'site')" [value]="row.site"
+                          [disabled]="!row.city" [testId]="'matching-site-' + row.id" (valueChange)="pick(row, 'site', $event)" />
+            </td>
+            <td>
+              <span class="badge badge-outline badge-sm" [attr.data-confidence]="confidence(row.score)">{{ confidence(row.score) }}</span>
+            </td>
+            <td class="text-center">
+              <input type="checkbox" class="checkbox checkbox-sm" [checked]="row.approved" [attr.aria-label]="'Approve ' + row.entry"
+                     [attr.data-testid]="'matching-approve-' + row.id" (change)="approve(row, $any($event.target).checked)" />
+            </td>
+          </tr>
+        }
+      </tbody>
+      <tbody nasTableState></tbody>
+    </table>
+  </div>
+  <nas-pagination [currentPage]="list.page()" [totalPages]="list.pages() ?? 1" testId="matching-pages" (pageChange)="list.setPage($event)" />
+</article>

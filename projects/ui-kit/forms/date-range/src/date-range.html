@@ -1,0 +1,62 @@
+<div #group class="flex flex-wrap items-end gap-2" role="group" [attr.aria-label]="label()" data-part="date-range">
+  <div class="flex min-w-0 flex-col gap-1">
+    <label class="text-xs text-base-content/70" [for]="fromId">{{ words.from }}</label>
+    <input
+      #from
+      class="input"
+      [type]="type()"
+      [id]="fromId"
+      [value]="range().from ?? ''"
+      [attr.min]="least()"
+      [attr.max]="most()"
+      [disabled]="disabled()"
+      [readonly]="readonly()"
+      [attr.name]="name() ? name() + '-from' : null"
+      [attr.aria-invalid]="wrong('from') || null"
+      [attr.aria-required]="required() || null"
+      [attr.aria-busy]="pending() || null"
+      [nasTestId]="ids().from"
+      data-part="date-range-from"
+      (input)="onInput('from', $event)"
+      (change)="onChange('from', $event)"
+      (keyup)="onLook('from', $event)"
+      (blur)="onLook('from', $event)"
+    />
+  </div>
+  <div class="flex min-w-0 flex-col gap-1">
+    <label class="text-xs text-base-content/70" [for]="toId">{{ words.to }}</label>
+    <input
+      #to
+      class="input"
+      [type]="type()"
+      [id]="toId"
+      [value]="range().to ?? ''"
+      [attr.min]="least()"
+      [attr.max]="most()"
+      [disabled]="disabled()"
+      [readonly]="readonly()"
+      [attr.name]="name() ? name() + '-to' : null"
+      [attr.aria-invalid]="wrong('to') || order() || null"
+      [attr.aria-required]="required() || null"
+      [attr.aria-busy]="pending() || null"
+      [nasDescribedBy]="order() ? orderId : null"
+      [nasTestId]="ids().to"
+      data-part="date-range-to"
+      (input)="onInput('to', $event)"
+      (change)="onChange('to', $event)"
+      (keyup)="onLook('to', $event)"
+      (blur)="onLook('to', $event)"
+    />
+  </div>
+  @if (presets().length > 0) {
+    <div class="flex flex-wrap gap-1" role="group" [attr.aria-label]="words.presets" data-part="date-range-presets">
+      @for (preset of presets(); track preset.id) {
+        <button type="button" class="btn btn-outline btn-primary btn-sm nas-btn-ink" [disabled]="disabled() || readonly()" [nasTestId]="presetId(preset)"
+                (click)="pick(preset)">{{ preset.label }}</button>
+      }
+    </div>
+  }
+</div>
+@if (order()) {
+  <p class="m-0 mt-1 text-xs nas-text-error" [id]="orderId" data-part="date-range-order">{{ words.order }}</p>
+}

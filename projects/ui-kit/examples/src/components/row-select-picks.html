@@ -1,0 +1,39 @@
+<div class="flex flex-col gap-2">
+  <div class="flex min-h-8 flex-wrap items-center gap-2" role="status">
+    @if (files.selectedCount(); as picked) {
+      <span class="text-sm">{{ picked }} picked</span>
+      @if (!files.selection().matching) {
+        <button type="button" class="btn btn-ghost btn-xs" (click)="files.selectMatching()">Pick all {{ files.total() }}</button>
+      }
+      <button type="button" class="btn btn-ghost btn-xs" (click)="files.clearSelection()">Clear</button>
+    }
+  </div>
+  <div class="card border border-base-300 bg-base-100">
+    <div class="overflow-x-auto">
+      <table class="table table-fixed w-full" [nasTable]="files">
+        <thead>
+          <tr>
+            <th class="w-12"><input type="checkbox" class="checkbox checkbox-sm" nasRowSelectAll /></th>
+            <th>File</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (row of files.rows(); track row.id) {
+            <tr class="data-[selected]:bg-base-200" [attr.data-selected]="files.isSelected(row.id) || null">
+              <td><input type="checkbox" class="checkbox checkbox-sm" [nasRowSelect]="row.id" [attr.aria-label]="'Pick ' + row.name" /></td>
+              <td>{{ row.name }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div class="join" role="group" aria-label="Pages">
+    @for (page of [1, 2]; track page) {
+      <button type="button" class="btn btn-sm join-item" [class.btn-active]="files.page() === page" [attr.aria-current]="files.page() === page ? 'page' : null"
+              (click)="files.setPage(page)">
+        {{ page }}
+      </button>
+    }
+  </div>
+</div>

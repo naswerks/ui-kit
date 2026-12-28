@@ -1,0 +1,35 @@
+<!-- The menu on a phone: a native <dialog> side sheet; showModal() gives it the top layer, the scrim, the focus trap and Escape -->
+<dialog
+  #sheet
+  class="nas-float m-0 h-dvh max-h-dvh w-80 max-w-[85vw] border-0 bg-base-100 p-0 text-base-content shadow-lg backdrop:bg-base-content/40"
+  [attr.aria-label]="words.menu"
+  data-part="mobile-menu"
+  [nasTestId]="testId()"
+  (cancel)="onCancel($event)"
+  (close)="onClosed()"
+>
+  <div
+    class="flex h-full flex-col overflow-y-auto pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] ps-[env(safe-area-inset-left)] rtl:ps-[env(safe-area-inset-right)]"
+  >
+    <!-- Its head: the application's mark and name, and the close button -->
+    <div class="flex items-center justify-between px-5 pt-4 pb-2">
+      <div class="flex min-w-0 items-center gap-2">
+        @if (logo) {
+          <span class="block h-10 w-10 shrink-0" data-part="shell-logo">
+            <ng-container *ngComponentOutlet="iconComponent; inputs: { icon: logo }" />
+          </span>
+        }
+        <b class="truncate text-base font-bold">{{ appName }}</b>
+      </div>
+      <button type="button" class="btn btn-ghost btn-square" [attr.aria-label]="words.closeMenu" [nasTestId]="idOf('close')" (click)="close()">
+        <nas-glyph name="close" class="h-5 w-5" />
+      </button>
+    </div>
+    <!-- The menu tree in the mobile menu's form: a row's link closes it -->
+    <div class="flex-1 px-5 pb-4">
+      <nas-nav-tree form="mobile-menu" [testId]="idOf('tree')" (linkPressed)="close()" />
+    </div>
+    <!-- In an application with a dock the footer is not drawn on a phone: its content sits here, one tap away -->
+    <nas-footer [inSheet]="true" [testId]="idOf('footer')" />
+  </div>
+</dialog>

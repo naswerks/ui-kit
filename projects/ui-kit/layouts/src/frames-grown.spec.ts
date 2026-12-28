@@ -1,0 +1,136 @@
+import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { NasDashboardFrame } from './dashboard-frame';
+import { NasEditorFrame, type NasSaveState } from './editor-frame';
+import { NasReportFrame } from './report-frame';
+import { NasWizardFrame } from './wizard-frame';
+
+@Component({
+  imports: [NasReportFrame, NasEditorFrame, NasDashboardFrame, NasWizardFrame],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  template: `
+    <nas-report-frame heading="Sales" testId="report">
+      <button frame-actions type="button" class="btn">Export</button>
+      <input frame-filters class="input" aria-label="Region" />
+      <table data-report-table></table>
+      <div frame-side data-totals>Totals</div>
+    </nas-report-frame>
+    <nas-editor-frame heading="Invoice 1042" testId="editor" [saveState]="save()" [sections]="[{ id: 'lines', label: 'Lines' }]">
+      <section id="lines" tabindex="-1">Lines</section>
+    </nas-editor-frame>
+    <nas-dashboard-frame heading="Today" testId="dash" cardWidth="20rem"><div class="card" data-card>One</div></nas-dashboard-frame>
+    <nas-wizard-frame
+      heading="New project"
+      testId="wizard"
+      [steps]="steps"
+      [(step)]="step"
+      [canNext]="canNext()"
+      nextReason="Name it first"
+      (finished)="finished = finished + 1"
+    >
+      <p data-step-body>{{ step() }}</p>
+    </nas-wizard-frame>
+  `,
+})
+class Host {
+  readonly save = signal<NasSaveState | null>('saving');
+  readonly steps = [
+    { id: 'name', label: 'Name' },
+    { id: 'people', label: 'People' },
+    { id: 'review', label: 'Review' },
+  ];
+  readonly step = signal(0);
+  readonly canNext = signal(true);
+  finished = 0;
+}
+
+async function settle(fixture: ComponentFixture<unknown>) {
+  for (let i = 0; i < 2; i++) {
+    fixture.detectChanges();
+    await fixture.whenStable();
+    await new Promise((done) => setTimeout(done, 0));
+  }
+}
+
+describe('the report, editor, dashboard and wizard frames', () => {
+  const render = async () => {
+    const fixture = TestBed.createComponent(Host);
+    document.body.appendChild(fixture.nativeElement);
+    await settle(fixture);
+    const el = fixture.nativeElement as HTMLElement;
+    const by = (id: string) => el.querySelector<HTMLElement>(`[data-testid="${id}"]`);
+    return { fixture, host: fixture.componentInstance, el, by, done: () => fixture.nativeElement.remove() };
+  };
+
+  it("the report frame places its filters, its body and its side column; Export is among the header's acts", async () => {
+    const { el, done } = await render();
+    const frame = el.querySelector('nas-report-frame')!;
+    expect(frame.querySelector('[data-part="frame-filters"] input')).not.toBeNull();
+    expect(frame.querySelector('[data-part="frame-body"] [data-report-table]')).not.toBeNull();
+    expect(frame.querySelector('[data-part="frame-side"] [data-totals]')).not.toBeNull();
+    expect(frame.querySelector('nas-page-header')?.textContent).toContain('Export');
+    done();
+  });
+
+  it("the editor frame says its save state in a status line, and a section's link brings it into focus", async () => {
+    const { fixture, host, el, by, done } = await render();
+    const save = by('editor-save')!;
+    expect([save.getAttribute('role'), save.textContent?.trim()]).toEqual(['status', 'Saving']);
+    host.save.set('failed');
+    await settle(fixture);
+    expect([save.textContent?.trim(), save.classList.contains('nas-text-error')]).toEqual(['Could not save', true]);
+    by('editor-section-lines')!.click();
+    expect(document.activeElement).toBe(el.querySelector('#lines'));
+    done();
+  });
+
+  it("the dashboard frame's cards wrap in a grid, each column at least its card width", async () => {
+    const { el, done } = await render();
+    const grid = el.querySelector<HTMLElement>('nas-dashboard-frame [data-part="frame-cards"]')!;
+    expect(grid.style.gridTemplateColumns).toContain('minmax(min(100%, 20rem), 1fr)');
+    // The default width is a class, so a server render writes no style attribute for it.
+    const plain = TestBed.createComponent(NasDashboardFrame);
+    plain.componentRef.setInput('heading', 'Today');
+    await settle(plain);
+    const cards = (plain.nativeElement as HTMLElement).querySelector('[data-part="frame-cards"]')!;
+    expect(cards.hasAttribute('style')).toBe(false);
+    expect(cards.className).toContain('grid-cols-[repeat(auto-fill,minmax(min(100%,18rem),1fr))]');
+    expect(grid.querySelector('[data-card]')).not.toBeNull();
+    done();
+  });
+
+  it('the wizard frame: steps done up to the current one; Next and Back move; focus goes to the body, named by its step', async () => {
+    const { fixture, host, el, by, done } = await render();
+    const states = () => [...el.querySelectorAll('nas-wizard-frame [data-part="step"]')].map((s) => s.getAttribute('data-state'));
+    expect(states()).toEqual(['current', 'upcoming', 'upcoming']);
+    expect((by('wizard-back') as HTMLButtonElement).disabled).toBe(true);
+    by('wizard-next')!.click();
+    await settle(fixture);
+    expect(host.step()).toBe(1);
+    expect(states()).toEqual(['done', 'current', 'upcoming']);
+    expect(document.activeElement).toBe(by('wizard-body'));
+    expect(by('wizard-body')!.getAttribute('aria-label')).toBe('People');
+    by('wizard-back')!.click();
+    await settle(fixture);
+    expect(host.step()).toBe(0);
+    done();
+  });
+
+  it('Next waits while the step cannot go on, its reason on its tooltip; the last step reads Finish and finishes', async () => {
+    const { fixture, host, by, done } = await render();
+    host.canNext.set(false);
+    await settle(fixture);
+    const next = by('wizard-next')!;
+    expect(next.getAttribute('aria-disabled')).toBe('true');
+    next.click();
+    await settle(fixture);
+    expect(host.step()).toBe(0);
+    host.canNext.set(true);
+    host.step.set(2);
+    await settle(fixture);
+    expect(next.textContent?.trim()).toBe('Finish');
+    next.click();
+    expect(host.finished).toBe(1);
+    done();
+  });
+});

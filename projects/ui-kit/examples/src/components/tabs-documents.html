@@ -1,0 +1,9 @@
+<div class="max-w-md">
+  <nas-tabs label="Open documents" testId="documents" [tabs]="tabs()" [(active)]="open" (keydown)="onKeydown($event)">
+    <ng-template nasTabEnd let-tab>
+      <button type="button" class="btn btn-ghost btn-xs btn-square" tabindex="-1" aria-hidden="true" [title]="'Close ' + tab.label" (click)="close(tab.id)">
+        ×
+      </button>
+    </ng-template>
+  </nas-tabs>
+</div>

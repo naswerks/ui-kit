@@ -1,0 +1,20 @@
+@if (totalPages() > 1) {
+  <!-- One markup at every width: the arrows on both, every page number from md, "3 of 12" in their place on a phone.
+       Each arrow carries the page it goes to and says where in its name. -->
+  <nav class="flex justify-center" [attr.aria-label]="label() ?? words.nav" data-part="pagination" [nasTestId]="testId()">
+    <div class="join">
+      <button type="button" class="join-item btn btn-sm" [attr.aria-label]="words.first" [disabled]="first()" [attr.data-page]="first() ? null : 1" [nasTestId]="idOf('first')" (click)="changePage(1)"><nas-glyph name="first" class="h-4 w-4" /></button>
+      <button type="button" class="join-item btn btn-sm" [attr.aria-label]="words.previous" [disabled]="first()" [attr.data-page]="first() ? null : currentPage() - 1" [nasTestId]="idOf('previous')" (click)="changePage(currentPage() - 1)"><nas-glyph name="previous" class="h-4 w-4" /></button>
+      @for (page of pages(); track $index) {
+        @if (page === '...') {
+          <span class="join-item btn btn-sm btn-disabled hidden md:inline-flex" data-part="pagination-gap">...</span>
+        } @else {
+          <button type="button" class="join-item btn btn-sm hidden md:inline-flex" [class.btn-active]="page === currentPage()" [attr.aria-current]="page === currentPage() ? 'page' : null" [attr.data-page]="page" [nasTestId]="idOf('page-' + page)" (click)="changePage(page)">{{ page }}</button>
+        }
+      }
+      <span class="join-item btn btn-sm pointer-events-none tabular-nums md:hidden" aria-current="page" data-part="pagination-phone">{{ words.page(currentPage(), totalPages()) }}</span>
+      <button type="button" class="join-item btn btn-sm" [attr.aria-label]="words.next" [disabled]="last()" [attr.data-page]="last() ? null : currentPage() + 1" [nasTestId]="idOf('next')" (click)="changePage(currentPage() + 1)"><nas-glyph name="next" class="h-4 w-4" /></button>
+      <button type="button" class="join-item btn btn-sm" [attr.aria-label]="words.last" [disabled]="last()" [attr.data-page]="last() ? null : totalPages()" [nasTestId]="idOf('last')" (click)="changePage(totalPages())"><nas-glyph name="last" class="h-4 w-4" /></button>
+    </div>
+  </nav>
+}

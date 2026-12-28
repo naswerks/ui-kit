@@ -1,0 +1,19 @@
+@if (message()) {
+  <div class="alert" [class]="alertClass()" [nasTestId]="testId()">
+    <nas-glyph [name]="kind()" class="h-6 w-6" />
+    <div class="flex min-w-0 flex-col gap-1" data-part="alert-text">
+      <span>{{ message() }}</span>
+      <div class="text-sm empty:hidden" data-part="alert-details"><ng-content select="[banner-details]" /></div>
+    </div>
+    <div class="flex flex-wrap items-center gap-2 empty:hidden" data-part="alert-actions">
+      @if (retryable()) {
+        <button type="button" class="btn btn-sm" [nasTestId]="retryId()" (click)="retry.emit()">{{ retryWords() }}</button>
+      }
+      <ng-content select="[banner-actions]" />
+      @if (closable()) {
+        <button type="button" class="btn btn-ghost btn-sm btn-square text-inherit hover:bg-current/10" [attr.aria-label]="closeWords" [nasTestId]="closeId()"
+                data-part="alert-close" (click)="dismiss.emit()"><nas-glyph name="close" class="h-4 w-4" /></button>
+      }
+    </div>
+  </div>
+}

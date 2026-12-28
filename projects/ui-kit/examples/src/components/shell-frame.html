@@ -1,0 +1,15 @@
+<!-- The frame fills the screen's height; here a sized box holds it -->
+<div class="h-96 overflow-hidden rounded-box border border-base-300 **:data-[part=shell-frame]:h-96">
+  <nas-shell>
+    <nas-sidebar shell-sidebar />
+    <nas-navbar shell-navbar>
+      <nav navbar-center class="join" aria-label="Views">
+        <a class="btn join-item btn-sm" href="#list">List</a>
+        <a class="btn join-item btn-sm" href="#board">Board</a>
+      </nav>
+    </nas-navbar>
+    <h2 class="text-lg font-semibold">Sources</h2>
+    <p class="text-sm">The page's own content scrolls here.</p>
+    <nas-footer shell-footer />
+  </nas-shell>
+</div>

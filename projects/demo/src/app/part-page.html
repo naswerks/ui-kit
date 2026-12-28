@@ -1,0 +1,19 @@
+@if (entry(); as part) {
+  <article class="flex max-w-4xl flex-col gap-6" [attr.data-demo-part]="part.id">
+    <header class="flex flex-col gap-1">
+      <h1 class="text-2xl font-bold">{{ part.id }}</h1>
+      <p class="text-base-content/70">{{ part.description }}</p>
+    </header>
+    @for (item of examples(); track item.example.id) {
+      <section class="flex flex-col gap-2" [attr.data-example]="item.example.id">
+        <h2 class="text-lg font-semibold">{{ item.example.name }}</h2>
+        @if (item.example.caption) {
+          <p class="text-sm text-base-content/70">{{ item.example.caption }}</p>
+        }
+        <div class="rounded-box border border-base-300 p-4" data-example-stage>
+          <ng-container *ngComponentOutlet="item.draws; inputs: item.inputs; injector: item.injector" />
+        </div>
+      </section>
+    }
+  </article>
+}

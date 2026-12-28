@@ -1,0 +1,34 @@
+<article class="flex max-w-md flex-col items-start gap-3" data-demo-part="tooltip-lab">
+  <h1 class="text-2xl font-bold">tooltip-lab</h1>
+
+  <nas-select label="Plan" [options]="plans" [search]="true" [(value)]="plan" testId="select" />
+  <button type="button" class="btn btn-sm" nasTooltip="Next to the select" data-testid="after-select">After the select</button>
+
+  <nas-multi-select label="Plans" [options]="plans" [search]="true" testId="multi-select" />
+  <button type="button" class="btn btn-sm" nasTooltip="Next to the multi-select" data-testid="after-multi-select">After the multi-select</button>
+
+  <nas-combobox label="Any plan" [options]="plans" testId="combobox" />
+  <button type="button" class="btn btn-sm" nasTooltip="Next to the combobox" data-testid="after-combobox">After the combobox</button>
+
+  <nas-menu label="Actions" [items]="items" testId="menu" />
+  <button type="button" class="btn btn-sm" nasTooltip="Next to the menu" data-testid="after-menu">After the menu</button>
+
+  <div class="rounded-box border border-base-300 p-4" tabindex="0" nasTooltip="Right-click it" data-testid="context-menu" [nasContextMenu]="items"
+       nasContextMenuLabel="Card actions" nasContextMenuTestId="card-menu">
+    A card
+  </div>
+  <button type="button" class="btn btn-sm" nasTooltip="Next to the card" data-testid="after-context-menu">After the card</button>
+
+  <button type="button" class="btn btn-sm" [nasPopover]="details" data-testid="popover">Details</button>
+  <ng-template #details><button type="button" class="btn btn-xs" data-testid="in-popover">Copy</button></ng-template>
+  <button type="button" class="btn btn-sm" nasTooltip="Next to the popover" data-testid="after-popover">After the popover</button>
+
+  <button type="button" class="btn btn-sm" nasTooltip="Asks for a name" data-testid="dialog" (click)="dialog.show()">Open the dialog</button>
+  <button type="button" class="btn btn-sm" nasTooltip="Next to the dialog" data-testid="after-dialog">After the dialog</button>
+  <nas-dialog #dialog heading="Rename" testId="named" />
+
+  <button type="button" class="btn btn-sm" data-testid="panel" (click)="panel.show()">Open the panel</button>
+  <nas-side-panel #panel heading="Notes" [modal]="false" testId="notes">
+    <span class="badge" nasTooltip="Words long enough to rest a pointer on" data-testid="in-panel">3 new</span>
+  </nas-side-panel>
+</article>

@@ -1,0 +1,8 @@
+<div class="flex max-w-xl flex-col gap-4" data-demo-part="test-hooks">
+  <nas-page-header heading="Test hooks" testId="hooks-header" />
+  <nas-select label="Region" [options]="options" [(value)]="region" testId="region" />
+  <nas-multi-select label="Regions" [options]="options" [(value)]="regions" testId="regions" />
+  <nas-menu label="Actions" [items]="[{ id: 'one', label: 'One' }, { id: 'two', label: 'Two' }]" testId="actions" />
+  <nas-copy-button text="release/2.4" testId="copy" />
+  <nas-pagination [currentPage]="2" [totalPages]="5" testId="pages" />
+</div>

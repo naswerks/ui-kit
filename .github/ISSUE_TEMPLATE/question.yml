@@ -1,0 +1,18 @@
+name: Question
+description: Ask how to do something with the kit.
+labels: [question]
+body:
+  - type: textarea
+    id: question
+    attributes:
+      label: What do you want to do?
+      description: >-
+        The FAQ and "Which part do I use?" in the guide answer the common ones. If yours is not there, say what you want on the screen and
+        what you have tried. A few lines of code help.
+    validations:
+      required: true
+  - type: input
+    id: kit
+    attributes:
+      label: Version of the kit, if you use it already
+      placeholder: 0.6.0

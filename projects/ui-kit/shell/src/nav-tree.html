@@ -1,0 +1,248 @@
+<!-- The menu tree: the row shapes written once, each form's look its classes, and what a row shows beside its words -->
+<div [class.py-2]="form() === 'sidebar'" [nasTestId]="testId()">
+  @for (group of groups(); track $index) {
+    <div [class]="!collapsed() && (group.icon || group.section) ? '' : look().group">
+      <!-- The group's name, a section heading in the voice's ink; the icon rail has none. A collapsible group's is the button that
+           opens its rows, and one with an icon stands over the line its rows are beside -->
+      @if (!collapsed()) {
+        @if (group.section; as section) {
+          <button
+            type="button"
+            [class]="headingClass(group)"
+            [attr.aria-expanded]="isOpen(section)"
+            data-part="nav-group-toggle"
+            [nasTestId]="idOf('group', section)"
+            (click)="toggle(section)"
+          >
+            <ng-container *ngTemplateOutlet="groupName; context: { $implicit: group }" />
+            <nas-glyph
+              name="next"
+              class="ms-auto h-4 w-4 transition-transform motion-reduce:transition-none"
+              [class.rotate-90]="isOpen(section)"
+              [class.rtl:-rotate-90]="isOpen(section)"
+            />
+          </button>
+        } @else if (group.icon) {
+          <div [class]="headingClass(group)"><ng-container *ngTemplateOutlet="groupName; context: { $implicit: group }" /></div>
+        } @else {
+          <div [class]="look().heading">{{ group.label }}</div>
+        }
+      }
+      @if (!group.section || collapsed() || isOpen(group.section)) {
+        <ul [class]="rowsClass(group)" [attr.aria-label]="!collapsed() && (group.icon || group.section) ? group.label : null">
+          @for (node of group.nodes; track node.item) {
+            <li>
+              <ng-container *ngTemplateOutlet="entry; context: { $implicit: node, depth: 0, beside: !!group.icon && !collapsed() }" />
+            </li>
+          }
+        </ul>
+      }
+      @if (group.separator && form() === 'sidebar') {
+        <hr class="my-2 border-dashed border-base-300" />
+      }
+    </div>
+  }
+</div>
+
+<!-- A heading's icon, in the group's tone, and the group's name -->
+<ng-template #groupName let-group>
+  @if (group.icon) {
+    <span class="block h-5 w-5 shrink-0" [class]="group.tone.icon" data-part="nav-group-icon">
+      <ng-container *ngComponentOutlet="iconComponent; inputs: { icon: group.icon }" />
+    </span>
+  }
+  <span class="min-w-0">{{ group.label }}</span>
+</ng-template>
+
+<!-- One item: its row, and its children while it is open (the icon rail never draws them), nesting again. `beside` is a top row of a
+     group with an icon, which stands beside the group's line -->
+<ng-template #entry let-node let-depth="depth" let-beside="beside">
+  @if (form() === 'mobile-menu' && depth === 0 && !beside) {
+    <!-- The mobile menu's top row: its icon before the words, the row's own padding leaving it room -->
+    <div class="relative">
+      @if (node.item.icon) {
+        <span class="pointer-events-none absolute start-2 top-2 block h-5 w-5">
+          <ng-container *ngComponentOutlet="iconComponent; inputs: { icon: node.item.icon }" />
+        </span>
+      }
+      <ng-container *ngTemplateOutlet="row; context: { $implicit: node.item, depth: depth }" />
+    </div>
+  } @else {
+    <ng-container *ngTemplateOutlet="row; context: { $implicit: node.item, depth: depth, beside: beside }" />
+  }
+  @if (node.item.children?.length && !collapsed() && isOpen(node.item)) {
+    <div [class]="look().branch">
+      <ul [class]="look().branchList">
+        @for (child of node.children; track child.item) {
+          <li>
+            <ng-container *ngTemplateOutlet="entry; context: { $implicit: child, depth: depth + 1 }" />
+          </li>
+        }
+      </ul>
+    </div>
+  }
+</ng-template>
+
+<!-- One row, in the shape its item asks for. On the icon rail its name is an attribute and a tooltip, since its words are not drawn -->
+<ng-template #row let-item let-depth="depth" let-beside="beside">
+  @let rows = beside ? look().beside : depth === 0 ? look().top : look().under;
+  @if (item.href) {
+    <!-- Another site: a plain link that leaves this application, never the active row -->
+    <a
+      [class]="rows.link"
+      [href]="item.href"
+      [attr.aria-label]="railName(item)"
+      [nasTooltip]="railName(item)"
+      [nasTestId]="idOf('row', item)"
+      (click)="linkPressed.emit()"
+    >
+      <ng-container *ngTemplateOutlet="rowWords; context: { $implicit: item, depth: depth, beside: beside, active: false }" />
+    </a>
+  } @else if (item.route !== null) {
+    @if (item.children?.length) {
+      <!-- A page with children: the row is its link, and a chevron at its end opens the children without leaving -->
+      <div class="flex items-center">
+        <a
+          [class]="rows.parent"
+          [routerLink]="item.route"
+          [attr.aria-label]="railName(item)"
+          [nasTooltip]="railName(item)"
+          [nasTestId]="idOf('row', item)"
+          routerLinkActive="bg-primary/10"
+          [routerLinkActiveOptions]="activeRow"
+          ariaCurrentWhenActive="page"
+          #rla="routerLinkActive"
+          (click)="linkPressed.emit()"
+        >
+          <ng-container *ngTemplateOutlet="rowWords; context: { $implicit: item, depth: depth, beside: beside, active: rla.isActive }" />
+        </a>
+        @if (!collapsed()) {
+          <button
+            type="button"
+            [class]="rows.chevron"
+            [attr.aria-expanded]="isOpen(item)"
+            [attr.aria-label]="words.pagesIn(item.label)"
+            [nasTooltip]="words.pagesIn(item.label)"
+            [nasTestId]="idOf('toggle', item)"
+            (click)="toggle(item)"
+          >
+            <nas-glyph
+              name="next"
+              class="h-4 w-4 transition-transform motion-reduce:transition-none"
+              [class.rotate-90]="isOpen(item)"
+              [class.rtl:-rotate-90]="isOpen(item)"
+            />
+          </button>
+        }
+      </div>
+    } @else {
+      <!-- A page: its link, active on that page alone -->
+      <a
+        [class]="rows.link"
+        [routerLink]="item.route"
+        [attr.aria-label]="railName(item)"
+        [nasTooltip]="railName(item)"
+        [nasTestId]="idOf('row', item)"
+        routerLinkActive="bg-primary/10"
+        [routerLinkActiveOptions]="activeRow"
+        ariaCurrentWhenActive="page"
+        #rla="routerLinkActive"
+        (click)="linkPressed.emit()"
+      >
+        <ng-container *ngTemplateOutlet="rowWords; context: { $implicit: item, depth: depth, beside: beside, active: rla.isActive }" />
+      </a>
+    }
+  } @else if (item.children?.length) {
+    <!-- No page of its own: the whole row opens its children; on the icon rail, which draws none, the sidebar with them -->
+    <button
+      type="button"
+      [class]="rows.toggle"
+      [attr.aria-expanded]="!collapsed() && isOpen(item)"
+      [attr.aria-label]="railName(item)"
+      [nasTooltip]="railName(item)"
+      [nasTestId]="idOf('row', item)"
+      (click)="pressSection(item, $event)"
+    >
+      <ng-container *ngTemplateOutlet="rowWords; context: { $implicit: item, depth: depth, beside: beside, active: false }" />
+      @if (!collapsed()) {
+        <nas-glyph
+          name="next"
+          class="ms-auto h-4 w-4 transition-transform motion-reduce:transition-none"
+          [class.rotate-90]="isOpen(item)"
+          [class.rtl:-rotate-90]="isOpen(item)"
+        />
+      }
+    </button>
+  } @else {
+    <div
+      [class]="rows.plain"
+      [attr.role]="collapsed() ? 'img' : null"
+      [attr.aria-label]="railName(item)"
+      [nasTooltip]="railName(item)"
+      [nasTestId]="idOf('row', item)"
+    >
+      <ng-container *ngTemplateOutlet="rowWords; context: { $implicit: item, depth: depth, beside: beside, active: false }" />
+    </div>
+  }
+</ng-template>
+
+<!-- An item's tag: a short word beside its label -->
+<ng-template #tag let-item>
+  @if (item.tag) {
+    <span class="badge badge-outline badge-accent badge-xs ms-2 shrink-0 nas-text-accent" data-part="nav-tag">{{ item.tag }}</span>
+  }
+</ng-template>
+
+<!-- What a row shows: in the mobile menu its words (under a section, its icon before them); in the sidebar's top rows the icon, the
+     words and the live count; under a section there, the words alone. The active row's words are semibold. -->
+<ng-template #rowWords let-item let-depth="depth" let-beside="beside" let-active="active">
+  @if (form() === 'mobile-menu') {
+    @if ((depth > 0 || beside) && item.icon) {
+      <span class="me-2 block h-5 w-5 shrink-0">
+        <ng-container *ngComponentOutlet="iconComponent; inputs: { icon: item.icon }" />
+      </span>
+    }
+    <span class="truncate">{{ item.label }}</span>
+    <ng-container *ngTemplateOutlet="tag; context: { $implicit: item }" />
+  } @else if (depth > 0) {
+    <span class="text-sm" [class.font-semibold]="active">{{ item.label }}</span>
+    <ng-container *ngTemplateOutlet="tag; context: { $implicit: item }" />
+  } @else {
+    <!-- The icon always; with menu badges, the icon rail shows a count as a dot on it, the count in the row's name -->
+    @if (item.icon && hasBadges) {
+      <span class="relative block h-8 w-8 shrink-0">
+        <ng-container *ngComponentOutlet="iconComponent; inputs: { icon: item.icon }" />
+        @if (collapsed() && badgeCount(item) > 0) {
+          @if (badgeTone(item) === 'info') {
+            <span class="absolute -end-1 -top-1 h-2.5 w-2.5 rounded-full bg-info" aria-hidden="true"></span>
+          } @else {
+            <span
+              class="absolute -end-1 -top-1 h-2.5 w-2.5 animate-pulse rounded-full bg-warning motion-reduce:animate-none"
+              aria-hidden="true"
+            ></span>
+          }
+        }
+      </span>
+    } @else if (item.icon) {
+      <span class="block h-8 w-8 shrink-0">
+        <ng-container *ngComponentOutlet="iconComponent; inputs: { icon: item.icon }" />
+      </span>
+    }
+    <!-- The words only while open; the active row's are semibold -->
+    @if (!collapsed()) {
+      @if (item.icon) {
+        <span class="ms-3 mb-1 text-sm" [class.font-medium]="!active" [class.font-semibold]="active">{{ item.label }}</span>
+      } @else {
+        <span class="text-sm" [class.font-medium]="!active" [class.font-semibold]="active">{{ item.label }}</span>
+      }
+      <ng-container *ngTemplateOutlet="tag; context: { $implicit: item }" />
+      @if (badgeCount(item) > 0) {
+        @if (badgeTone(item) === 'info') {
+          <span class="badge badge-soft badge-info badge-sm ms-auto">{{ badgeCount(item) }}</span>
+        } @else {
+          <span class="badge badge-warning badge-sm ms-auto animate-pulse motion-reduce:animate-none">{{ badgeCount(item) }}</span>
+        }
+      }
+    }
+  }
+</ng-template>

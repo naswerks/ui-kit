@@ -1,0 +1,4 @@
+<h1 class="text-xl font-bold">{{ lines() }} lines</h1>
+@for (line of drawn(); track line) {
+  <p class="py-2" [attr.data-line]="line">Line {{ line }}</p>
+}

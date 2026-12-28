@@ -1,0 +1,42 @@
+<article class="overflow-hidden rounded-box border border-base-300" data-demo-part="picture">
+  <nas-shell>
+    <nas-sidebar shell-sidebar />
+    <nas-navbar shell-navbar />
+    <div class="flex flex-col gap-4">
+      <nas-page-header heading="Invoices">
+        <div page-actions class="flex items-center gap-2">
+          <nas-select class="w-56" label="Plan" [options]="plans" [(value)]="plan" testId="plan" />
+          <button type="button" class="btn btn-primary">New invoice</button>
+        </div>
+      </nas-page-header>
+      <nas-filter-chips [source]="invoices" [labels]="labels" />
+      <div class="card border border-base-300 bg-base-100">
+        <table class="table" [nasTable]="invoices">
+          <thead>
+            <tr>
+              <th class="w-12"><input type="checkbox" class="checkbox checkbox-sm" nasRowSelectAll /></th>
+              <th nasColumnSort="customer">Customer</th>
+              <th>Plan</th>
+              <th>State</th>
+              <th nasColumnSort="due">Due</th>
+              <th class="text-end">Amount</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (row of invoices.rows(); track row.id) {
+              <tr class="data-[selected]:bg-base-200">
+                <td><input type="checkbox" class="checkbox checkbox-sm" [nasRowSelect]="row.id" [attr.aria-label]="'Pick ' + row.customer" /></td>
+                <td class="font-medium">{{ row.customer }}</td>
+                <td>{{ row.plan }}</td>
+                <td><span class="badge badge-soft badge-sm" [class]="look[row.state]">{{ row.state }}</span></td>
+                <td>{{ row.due }}</td>
+                <td class="text-end tabular-nums">{{ row.amount }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      <nas-pagination class="self-end" [currentPage]="1" [totalPages]="4" />
+    </div>
+  </nas-shell>
+</article>

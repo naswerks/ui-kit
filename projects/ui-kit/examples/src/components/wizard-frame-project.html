@@ -1,0 +1,17 @@
+<div class="md:h-96">
+  <nas-wizard-frame heading="New project" testId="project" [steps]="steps" [(step)]="step" [canNext]="canNext()" nextReason="Give it a name first"
+                    (finished)="done.set(true)">
+    @switch (step()) {
+      @case (0) {
+        <label class="fieldset-legend" for="project-name">Name</label>
+        <input id="project-name" class="input w-full" [value]="name()" (input)="name.set($any($event.target).value)" />
+      }
+      @case (1) {
+        <p class="m-0">Who works on {{ name() }}.</p>
+      }
+      @case (2) {
+        <p class="m-0">{{ done() ? 'Created.' : 'Ready to create ' + name() + '.' }}</p>
+      }
+    }
+  </nas-wizard-frame>
+</div>

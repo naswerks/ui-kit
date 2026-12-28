@@ -1,0 +1,19 @@
+<input
+  #box
+  type="text"
+  inputmode="decimal"
+  autocomplete="off"
+  class="input w-full text-end tabular-nums"
+  [value]="text()"
+  [placeholder]="placeholder()"
+  [disabled]="disabled()"
+  [readonly]="readonly()"
+  [attr.name]="name() || null"
+  [attr.aria-label]="label()"
+  [attr.aria-invalid]="errorShown() || null"
+  [attr.aria-required]="required() || null"
+  [attr.aria-busy]="pending() || null"
+  [nasTestId]="testId()"
+  data-part="money-box"
+  (input)="onInput($event)"
+/>
