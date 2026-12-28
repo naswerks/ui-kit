@@ -391,6 +391,7 @@ function htmlToList(html: string): string[];
 function listToHtml(items: readonly string[]): string;
 class NasBulletList extends NasControlState implements FormValueControl<readonly string[]>, NasValueControl
   selector nas-bullet-list
+  input bullets: boolean from unknown
   input dirty: boolean from unknown
   input disabled: boolean from unknown
   input disabledReasons: readonly WithOptionalFieldTree<DisabledReason>[]

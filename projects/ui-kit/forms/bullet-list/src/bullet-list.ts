@@ -7,6 +7,7 @@ import {
   Directive,
   ElementRef,
   TemplateRef,
+  booleanAttribute,
   computed,
   contentChild,
   effect,
@@ -88,6 +89,8 @@ export class NasBulletList extends NasControlState implements FormValueControl<r
   readonly value = model<readonly string[]>([]);
   /** A name for the list, for screen readers. Not needed inside a field. @default null */
   readonly label = input<string | null>(null);
+  /** Shows a bullet before each item. @default false */
+  readonly bullets = input(false, { transform: booleanAttribute });
   /** The most rows a text box grows to before it scrolls. @default 4 */
   readonly rows = input<number>(4);
   /** The most items allowed. @default undefined */

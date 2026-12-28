@@ -63,6 +63,14 @@ Press Enter in the middle of an item to split it in two.
 bullet-list-steps
 ```
 
+### With bullets
+
+Set `bullets` to show a bullet before each item.
+
+```example
+bullet-list-bullets
+```
+
 ### With your own content
 
 This example shows a character count next to the current item, and the HTML it would save.

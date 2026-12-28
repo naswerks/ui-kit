@@ -3,6 +3,17 @@
 Every change a host can see is listed here, under the version that ships it. Under `0.x`, a removed or changed name is a minor
 release with a **Breaking** line, an addition is a minor release, and a fix is a patch.
 
+## Unreleased
+
+### Added
+
+- **Bullet list:** `bullets` shows a bullet before each item.
+
+### Changed
+
+- **Bullet list:** an item has no bullet before it unless you set `bullets`. It had one always.
+- **The docs' menu:** Forms is the first group of the Components menu, before Actions.
+
 ## 0.8.0 — 2026-12-27
 
 A calendar, a table from an array, docs a coding agent can read from the package, and plainer default text.

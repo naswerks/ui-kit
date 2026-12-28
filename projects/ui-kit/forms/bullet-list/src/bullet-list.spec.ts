@@ -11,6 +11,7 @@ import { NasBulletList, NasBulletSlot } from './bullet-list';
       testId="steps"
       [maxLength]="most()"
       [(value)]="items"
+      [bullets]="marks()"
       (committed)="told.push('committed')"
       (typing)="told.push('typing')"
     >
@@ -23,6 +24,7 @@ import { NasBulletList, NasBulletSlot } from './bullet-list';
 class Host {
   readonly items = signal<readonly string[]>(['Open the report', 'Press Export']);
   readonly most = signal<number | undefined>(undefined);
+  readonly marks = signal(false);
   readonly told: string[] = [];
 }
 
@@ -60,6 +62,17 @@ describe('nas-bullet-list', () => {
     };
     return { fixture, host: fixture.componentInstance, el, boxes, type, done: () => fixture.nativeElement.remove() };
   };
+
+  it('an item has no bullet before it until `bullets` is set; then each has one, which a screen reader never reads', async () => {
+    const { fixture, host, el, done } = await render();
+    const marks = () =>
+      [...el.querySelectorAll<HTMLElement>('[data-part="bullet-item"] > span')].filter((span) => span.textContent?.trim() === '•');
+    expect(marks().length).toBe(0);
+    host.marks.set(true);
+    await settle(fixture);
+    expect(marks().map((mark) => mark.getAttribute('aria-hidden'))).toEqual(['true', 'true']);
+    done();
+  });
 
   it('one box per item, each named by its place; the value is the texts', async () => {
     const { boxes, done } = await render();

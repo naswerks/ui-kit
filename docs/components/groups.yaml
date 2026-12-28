@@ -1,9 +1,9 @@
 groups:
-  - folder: actions
-    label: Actions
-    order: 1
   - folder: forms
     label: Forms
+    order: 1
+  - folder: actions
+    label: Actions
     order: 2
   - folder: data
     label: Data display

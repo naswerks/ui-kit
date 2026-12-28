@@ -808,6 +808,14 @@ export const NAS_EXAMPLES: readonly NasExampleEntry[] = [
         source: SOURCES['bullet-list-steps']!,
       },
       {
+        id: 'bullet-list-bullets',
+        name: 'bullets',
+        caption: 'A bullet before each item.',
+        inputs: { label: 'Release notes', bullets: true, value: ['Faster export', 'A clearer error'] },
+        poster: { kind: 'frame', height: '8.5rem' },
+        source: SOURCES['bullet-list-bullets']!,
+      },
+      {
         id: 'bullet-list-notes',
         name: 'notes',
         caption: 'The number moves to the item you are in.',
