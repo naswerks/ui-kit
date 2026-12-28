@@ -245,6 +245,8 @@ export interface NasWords {
     readonly cancelled: (item: string, place: number, count: number) => string;
     /** Said as a tab moves to a new place. */
     readonly moved: (item: string, place: number, count: number) => string;
+    /** How to move a tab from the keyboard, which describes every tab. */
+    readonly tabInstructions: string;
   };
   readonly editorFrame: {
     readonly saved: string;

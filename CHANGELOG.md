@@ -5,6 +5,10 @@ release with a **Breaking** line, an addition is a minor release, and a fix is a
 
 ## Unreleased
 
+### Breaking
+
+- **`NasWords`:** the `reorder` group gains `tabInstructions`. If you write the whole `NasWords` object, add it.
+
 ### Added
 
 - **Bullet list:** `bullets` shows a bullet before each item.
@@ -13,6 +17,12 @@ release with a **Breaking** line, an addition is a minor release, and a fix is a
 
 - **Bullet list:** an item has no bullet before it unless you set `bullets`. It had one always.
 - **The docs' menu:** Forms is the first group of the Components menu, before Actions.
+
+### Fixed
+
+- **Reorder tabs:** a screen reader hears how to move a tab. Each tab is described by "Alt+Shift+Left or Right moves the tab."
+- **Date and time:** the page says a day of the calendar is a cell of the grid, which is what a screen reader is given. It said a
+  button.
 
 ## 0.8.0 — 2026-12-27
 

@@ -70,4 +70,4 @@ reorder-list-tabs
 
 ## Accessibility
 
-Screen readers hear how to move an item and where it ends up.
+Screen readers hear how to move an item or a tab, and where it ends up. You can change the text with `words.reorder`.
