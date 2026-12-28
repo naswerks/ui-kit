@@ -9,12 +9,13 @@
       @for (chip of chips(); track chip.value) {
         @if (isStale(chip)) {
           <span class="badge badge-sm badge-outline whitespace-nowrap" [nasTooltip]="staleWords" data-part="multi-select-stale"
-            ><nas-glyph name="warning" class="h-3 w-3 nas-text-warning" />{{ chip.label }}</span
-          >
+            ><nas-glyph name="warning" class="h-3 w-3 nas-text-warning" />{{ chip.label }}<ng-container [ngTemplateOutlet]="removeControl" [ngTemplateOutletContext]="{ $implicit: chip }"
+          /></span>
         } @else {
           <span class="badge badge-sm whitespace-nowrap" [class.badge-primary]="!chip.disabled" [class.badge-outline]="chip.disabled"
                 [nasTooltip]="chip.disabled ? (chip.disabledReason ?? null) : null">
             {{ chip.label }}
+            <ng-container [ngTemplateOutlet]="removeControl" [ngTemplateOutletContext]="{ $implicit: chip }" />
           </span>
         }
       } @empty {
@@ -24,6 +25,19 @@
   </span>
   <nas-glyph name="chevronDown" class="h-4 w-4 opacity-70 transition-transform duration-150 motion-reduce:transition-none" [class.rotate-180]="open()" />
 </button>
+
+<!-- A chip's remove control, written once for a pick and for a value that is no longer an option. The trigger is a button, which
+     may hold no button and nothing with a tabindex: the control is a span with the button role, reached by a pointer and by a
+     screen reader's own cursor, never by Tab. Its box is 16px; the area that takes a press is 24px. -->
+<ng-template #removeControl let-chip>
+  @if (removes(chip)) {
+    <span role="button"
+          class="relative -ms-1 -me-1 inline-flex h-4 w-4 shrink-0 cursor-pointer items-center justify-center rounded-full after:absolute after:-inset-1 hover:bg-current/20"
+          [attr.aria-label]="words.remove(chip.label)" [nasTestId]="removeId(chip)" data-part="multi-select-remove" (click)="onRemove(chip, $event)">
+      <nas-glyph name="close" class="h-3 w-3" />
+    </span>
+  }
+</ng-template>
 
 <ng-template ngComboboxPopup [combobox]="combobox">
   <nas-list-panel [at]="trigger" [open]="open()" [placement]="placement()" [width]="variant() === 'pill' ? '16rem' : 'trigger'"

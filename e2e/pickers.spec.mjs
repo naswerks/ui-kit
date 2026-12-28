@@ -308,6 +308,33 @@ test('tabbed into, a money box holds its amount selected, and what is typed take
   await expect(box).toHaveValue('75');
 });
 
+test("a click on a chip's remove button takes that option off, the list staying shut or open as it was, focus on the trigger", async ({
+  page,
+}) => {
+  const errors = collectErrors(page);
+  await openAsIs(page, 'multi-select');
+  const trigger = within('multi-select-removable', '[data-part="multi-select-trigger"]')(page);
+  const chips = trigger.locator('.badge');
+  await expect(chips).toHaveText(['Admin', 'Editor', 'Reader']);
+  await expect(trigger.locator('[data-part="multi-select-remove"]'), 'the locked option has none').toHaveCount(2);
+  // Shut: the click is the chip's alone, and the list stays shut.
+  await trigger.getByRole('button', { name: 'Remove Admin' }).click();
+  await expect(chips).toHaveText(['Editor', 'Reader']);
+  await expect(trigger).toHaveAttribute('aria-expanded', 'false');
+  await expect(page.locator('[data-part="multi-select-list"]')).toHaveCount(0);
+  await expect(trigger).toBeFocused();
+  // Open: it stays open, and the option's row is cleared.
+  await page.keyboard.press('ArrowDown');
+  const list = page.locator('[data-part="multi-select-list"]');
+  await expect(list).toBeVisible();
+  await trigger.getByRole('button', { name: 'Remove Editor' }).click();
+  await expect(chips).toHaveText(['Reader']);
+  await expect(trigger).toHaveAttribute('aria-expanded', 'true');
+  await expect(list.getByRole('option', { name: 'Editor' })).toHaveAttribute('aria-selected', 'false');
+  await expect(trigger).toBeFocused();
+  expect(errors).toEqual([]);
+});
+
 test('typed as fast as keys come, a date keeps every part', async ({ page, browserName }) => {
   test.skip(browserName !== 'chromium', "the order a date box takes its parts in is each browser's own");
   await drawLate(page);

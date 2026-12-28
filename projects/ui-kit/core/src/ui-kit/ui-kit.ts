@@ -58,6 +58,8 @@ export interface NasWords {
     readonly selectAll: string;
     /** The trigger's words past `summaryAfter` picks. */
     readonly selected: (count: number) => string;
+    /** The name of a chip's remove control. */
+    readonly remove: (label: string) => string;
   };
   readonly combobox: {
     /** The list's line while suggestions are asked for. */

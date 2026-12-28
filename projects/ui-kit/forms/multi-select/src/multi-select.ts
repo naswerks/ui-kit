@@ -1,4 +1,5 @@
 import { Combobox, ComboboxPopup } from '@angular/aria/combobox';
+import { NgTemplateOutlet } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -23,6 +24,7 @@ import {
   NasGlyph,
   NasIds,
   NasTestId,
+  testIdKey,
   testIdOf,
   type NasValueControl,
   ɵinjectWords as injectWords,
@@ -85,12 +87,15 @@ const ALL = '\u0000all';
  * shows, or clears them, a locked choice staying as it is; it reads partly ticked while some are. Past `summaryAfter` picks the
  * trigger says how many are picked ("4 selected") in place of the chips, its accessible name still naming each.
  *
+ * With `removable`, each chip carries a remove control: a press on it takes that pick off as unticking its row does, the list
+ * staying as it is, open or shut. A locked choice has none, and neither has a control whose value cannot change.
+ *
  * A form control: it binds through `[formField]`, a reactive `FormControl`, `[(ngModel)]` or `[(value)]`; each tick a person makes
  * is `committed`, and a value the program set fires nothing.
  */
 @Component({
   selector: 'nas-multi-select',
-  imports: [NasAriaIds, NasTooltip, Combobox, ComboboxPopup, NasGlyph, NasListPanel, NasTestId],
+  imports: [NasAriaIds, NasTooltip, Combobox, ComboboxPopup, NasGlyph, NasListPanel, NasTestId, NgTemplateOutlet],
   templateUrl: './multi-select.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
@@ -125,6 +130,8 @@ export class NasMultiSelect extends NasPickerInputs<string> implements FormValue
   readonly selectAll = input(false, { transform: booleanAttribute });
   /** Shows a count instead of the labels when more options than this are selected. @default null */
   readonly summaryAfter = input<number | null>(null);
+  /** Shows a remove button on each selected option, except a locked one. @default false */
+  readonly removable = input(false, { transform: booleanAttribute });
   /** The list opened. */
   readonly opened = output<void>();
   /** The list closed. */
@@ -143,6 +150,7 @@ export class NasMultiSelect extends NasPickerInputs<string> implements FormValue
     search: 'Search',
     selectAll: 'Select all',
     selected: (count) => `${count} selected`,
+    remove: (label) => `Remove ${label}`,
   });
   protected readonly staleWords = injectWords('select', { stale: 'No longer available' }).stale;
   protected readonly rowTemplate = contentChild(NasRow);
@@ -256,6 +264,29 @@ export class NasMultiSelect extends NasPickerInputs<string> implements FormValue
   /** Whether a pick is known to be no longer one of the options. */
   protected isStale(pick: NasOption<string>): boolean {
     return this.complete() && !this.offeredByKey().has(this.key()(pick.value));
+  }
+
+  /** Whether a pick's chip carries a remove control: never a locked choice, and none while the value cannot change. */
+  protected removes(pick: NasOption<string>): boolean {
+    return this.removable() && this.changeable() && !pick.disabled;
+  }
+
+  protected removeId(pick: NasOption<string>): string | null {
+    return testIdOf(this.testId(), `remove-${testIdKey(this.key()(pick.value))}`);
+  }
+
+  /**
+   * A press on a chip's remove control takes that pick off, as unticking its row does. The press is the chip's alone: the trigger
+   * around it hears none, so its list neither opens nor closes. Focus goes to the trigger first, which a browser that gives a
+   * pressed button none would leave elsewhere, so the control has been entered before its value changes.
+   */
+  protected onRemove(pick: NasOption<string>, event: Event): void {
+    event.preventDefault();
+    event.stopPropagation();
+    if (!this.removes(pick)) return;
+    this.trigger().nativeElement.focus();
+    const key = this.key()(pick.value);
+    this.apply(this.picked().filter((k) => k !== key));
   }
 
   /** Moves focus to the button. */

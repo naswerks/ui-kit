@@ -524,6 +524,23 @@ export const NAS_EXAMPLES: readonly NasExampleEntry[] = [
         source: SOURCES['multi-select-none']!,
       },
       {
+        id: 'multi-select-removable',
+        name: 'removable',
+        caption: 'Each chip has a remove button, except the locked role.',
+        inputs: {
+          label: 'Roles',
+          options: [
+            { value: 'Admin', label: 'Admin' },
+            { value: 'Editor', label: 'Editor' },
+            { value: 'Reader', label: 'Reader', disabled: true, disabledReason: 'from the team' },
+          ],
+          value: ['Admin', 'Editor', 'Reader'],
+          removable: true,
+        },
+        poster: MARKUP,
+        source: SOURCES['multi-select-removable']!,
+      },
+      {
         id: 'multi-select-teams',
         name: 'teams',
         caption:

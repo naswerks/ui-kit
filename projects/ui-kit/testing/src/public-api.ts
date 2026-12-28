@@ -15,5 +15,12 @@ export {
   type NasSelectRow,
   type NasSelectState,
 } from './select';
-export { multiSelectChips, multiSelectRows, openMultiSelect, toggleInMultiSelect, type NasMultiSelectRow } from './multi-select';
+export {
+  multiSelectChips,
+  multiSelectRows,
+  openMultiSelect,
+  removeFromMultiSelect,
+  toggleInMultiSelect,
+  type NasMultiSelectRow,
+} from './multi-select';
 export { NAS_DESKTOP, NAS_LANDSCAPE, NAS_PHONE, fakeScreen, type NasFakeScreen, type NasScreenShape } from './screen';
