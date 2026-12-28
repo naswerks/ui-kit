@@ -14,7 +14,6 @@ api:
   - 'NasLeaveGuard'
   - 'NasLeaveGuardOptions'
   - 'NasLeavePage'
-status: 'experimental'
 since: '0.4.0'
 ---
 

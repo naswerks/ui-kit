@@ -1,12 +1,12 @@
 /**
  * The general parts' named scripts, in Chromium: what jsdom cannot scroll, lay out, touch or time. A swipe that starts on a tab a
  * person may reorder; an Escape in a dialog open over a side panel; a toast that keeps its time while it has focus, and two that are
- * both said; a tooltip while something else on the page scrolls, and as a dialog opens on its host; a row of tabs whose counts arrive
+ * both said; a click in place of each drag; a tooltip while something else on the page scrolls, and as a dialog opens on its host; a row of tabs whose counts arrive
  * later; a tall tree filled as it is drawn; a followed list that is replaced
  * by a short one; the record view's Tab stops; the page header's trail; the steps on a phone and on a desktop.
  */
 import { expect, test } from '@playwright/test';
-import { DEMO, collectErrors, openPart, settled } from './lane.mjs';
+import { DEMO, axe, collectErrors, openPart, settled } from './lane.mjs';
 
 test.skip(({ browserName }) => browserName !== 'chromium', 'the named scripts run in Chromium; the floating check runs in all three');
 
@@ -77,6 +77,20 @@ test.describe('on a touch screen, a row of tabs a person may reorder', () => {
     await swipe(-60, 0);
     await expect.poll(() => row.evaluate((element) => element.scrollLeft), { message: 'the row scrolled' }).toBeGreaterThan(10);
     expect(await order(page)).toEqual(['budget', 'roadmap', 'pricing', 'hiring']);
+  });
+
+  test('a finger that rests on a tab and does not move opens its menu of moves; moved after that, it drags nothing', async ({ page }) => {
+    const { x, y, cdp } = await openRow(page);
+    const touch = (type, at) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: at === null ? [] : [{ x: at, y }] });
+    await touch('touchStart', x);
+    const menu = page.locator('[data-part="tab-moves"]');
+    await expect(menu).toBeVisible();
+    for (let moved = 10; moved <= 120; moved += 10) await touch('touchMove', x + moved);
+    await touch('touchEnd', null);
+    expect(await order(page), 'no tab was dragged').toEqual(['budget', 'roadmap', 'pricing', 'hiring']);
+    await menu.getByRole('menuitem', { name: 'Move to end' }).tap();
+    await expect.poll(() => order(page)).toEqual(['roadmap', 'pricing', 'hiring', 'budget']);
+    await expect(menu).toHaveCount(0);
   });
 
   test('a finger that rests on a tab, then moves, drags it', async ({ page }) => {
@@ -378,4 +392,120 @@ test("the wizard's body shows whole on a phone, under the steps", async ({ page 
   const field = await byId(page, 'project-body').locator('input').boundingBox();
   const next = await byId(page, 'project-next').boundingBox();
   expect(next.y, 'Next stands under the field').toBeGreaterThanOrEqual(field.y + field.height);
+});
+
+test.describe('a click in place of a drag', () => {
+  const names = (list) =>
+    list
+      .locator('[data-part="reorder-item"]')
+      .allInnerTexts()
+      .then((all) => all.map((text) => text.trim()));
+
+  test('a reorder handle clicked opens its menu of moves; a pick moves the item, and focus goes with it', async ({ page }) => {
+    const errors = collectErrors(page);
+    await openPart(page, 'reorder-list');
+    const list = example(page, 'reorder-list-columns');
+    await byId(page, 'columns-handle-Name').click();
+    const menu = byId(page, 'columns-moves-panel');
+    await expect(menu.getByRole('menuitem')).toHaveText(['Move up', 'Move down', 'Move to top', 'Move to bottom']);
+    await expect(menu.getByRole('menuitem', { name: 'Move up' })).toBeDisabled();
+    expect(await axe(page), 'with the menu open').toEqual([]);
+    await menu.getByRole('menuitem', { name: 'Move to bottom' }).click();
+    await expect(menu).toHaveCount(0);
+    expect(await names(list)).toEqual(['Team', 'Start date', 'Notes', 'Name']);
+    await expect(byId(page, 'columns-handle-Name')).toBeFocused();
+    await expect(list.locator('[data-part="reorder-said"]')).toHaveText('Name dropped, position 4 of 4');
+    expect(errors).toEqual([]);
+  });
+
+  test('a drag on a reorder handle moves the item and opens no menu', async ({ page }) => {
+    await openPart(page, 'reorder-list');
+    const list = example(page, 'reorder-list-columns');
+    const box = await byId(page, 'columns-handle-Name').boundingBox();
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(box.x + box.width / 2, box.y + 80, { steps: 8 });
+    await page.mouse.up();
+    await expect.poll(() => names(list).then((all) => all[0])).not.toBe('Name');
+    await expect(byId(page, 'columns-moves-panel')).toHaveCount(0);
+  });
+
+  test('a right-click on a reorderable tab opens its menu of moves at the pointer', async ({ page }) => {
+    await openPart(page, 'reorder-list');
+    const tabs = example(page, 'reorder-list-tabs').getByRole('tab');
+    await tabs.first().click({ button: 'right' });
+    const menu = byId(page, 'ordered-moves-panel');
+    await expect(menu.getByRole('menuitem')).toHaveText(['Move left', 'Move right', 'Move to start', 'Move to end']);
+    expect(await axe(page), 'with the menu open').toEqual([]);
+    await menu.getByRole('menuitem', { name: 'Move right' }).click();
+    await expect
+      .poll(() => tabs.evaluateAll((all) => all.map((tab) => tab.dataset.tab)))
+      .toEqual(['roadmap', 'budget', 'pricing', 'hiring']);
+    await expect(example(page, 'reorder-list-tabs').locator('[data-tab="budget"]')).toBeFocused();
+  });
+
+  test("a bullet list's handle clicked opens the same moves, and the moved item's box takes focus", async ({ page }) => {
+    await openPart(page, 'bullet-list');
+    const list = example(page, 'bullet-list-steps');
+    const boxes = list.locator('[data-part="bullet-text"]');
+    const texts = () => boxes.evaluateAll((all) => all.map((box) => box.value));
+    const before = await texts();
+    await list.locator('[data-part="bullet-handle"]').first().click();
+    const menu = page.locator('[data-part="bullet-moves"]');
+    await expect(menu.getByRole('menuitem')).toHaveText(['Move up', 'Move down', 'Move to top', 'Move to bottom']);
+    expect(await axe(page), 'with the menu open').toEqual([]);
+    await menu.getByRole('menuitem', { name: 'Move down' }).click();
+    expect(await texts()).toEqual([before[1], before[0], ...before.slice(2)]);
+    await expect(boxes.nth(1)).toBeFocused();
+  });
+
+  test('a splitter clicked opens its menu at the pointer: a step moves the divider and the menu stays, a named size closes it, a drag opens none', async ({
+    page,
+  }) => {
+    const errors = collectErrors(page);
+    await openPart(page, 'splitter');
+    const divider = byId(page, 'filter-panes');
+    const now = () => divider.getAttribute('aria-valuenow').then(Number);
+    await divider.scrollIntoViewIfNeeded();
+    const before = await now();
+    await divider.click();
+    const menu = byId(page, 'filter-panes-moves-panel');
+    await expect(menu.getByRole('menuitemradio')).toHaveText(['Narrow', 'Standard', 'Wide']);
+    await expect(menu.getByRole('menuitemradio', { name: 'Standard' })).toBeChecked();
+    expect(await axe(page), 'with the menu open').toEqual([]);
+    await menu.getByRole('menuitem', { name: 'Move right' }).click();
+    await expect.poll(now).toBe(before + 5);
+    await expect(menu, 'a step keeps the menu open').toBeVisible();
+    await menu.getByRole('menuitemradio', { name: 'Wide' }).click();
+    await expect(menu).toHaveCount(0);
+    await expect.poll(now).toBe(60);
+    await expect(divider).toBeFocused();
+
+    const box = await divider.boundingBox();
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(box.x + box.width / 2 - 80, box.y + box.height / 2, { steps: 6 });
+    await page.mouse.up();
+    await expect.poll(now, 'the drag moved it').toBeLessThan(60);
+    await expect(menu, 'and opened no menu').toHaveCount(0);
+    expect(errors).toEqual([]);
+  });
+
+  test("a column's resize handle clicked opens a menu that makes the column wider a step at a time", async ({ page }) => {
+    await openPart(page, 'column-resize');
+    const table = example(page, 'column-resize-widths');
+    const handle = table.locator('[data-part="column-resize-handle"]').first();
+    const width = () => handle.getAttribute('aria-valuenow').then(Number);
+    const before = await width();
+    await handle.click();
+    const menu = page.locator('[data-part="column-resize-moves"]');
+    await expect(menu.getByRole('menuitem')).toHaveText(['Narrower', 'Wider']);
+    expect(await axe(page), 'with the menu open').toEqual([]);
+    await menu.getByRole('menuitem', { name: 'Wider' }).click();
+    await menu.getByRole('menuitem', { name: 'Wider' }).click();
+    await expect.poll(width).toBe(before + 32);
+    await page.keyboard.press('Escape');
+    await expect(menu).toHaveCount(0);
+    await expect(handle).toBeFocused();
+  });
 });

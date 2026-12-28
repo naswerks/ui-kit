@@ -1,7 +1,7 @@
 ---
 title: 'Toast'
 kind: 'api'
-description: 'Shows a short message at the bottom of the screen.'
+description: 'Shows a short message at a corner of the screen.'
 order: 2
 keywords:
   - 'toast'
@@ -42,6 +42,7 @@ testIds:
   - name: '{id}-action'
     desc: 'The button next to the text.'
 since: '0.2.0'
+changed: '0.10.0'
 ---
 
 > [!IMPORTANT]
@@ -92,7 +93,23 @@ toast-kinds
 Toasts close after 5 seconds, unless the user hovers or focuses them. Errors stay until they're closed. A `waiting` toast stays until you give it a
 result or the user closes it. If they closed it, `update` returns `false`, so show the result in a new toast. You can change the times with [`provideUiKit`](../../guide/customize/customize.md#behavior).
 
+A toast with an `action`, a `link` or `press` also stays until it's closed, so the user has time to use it. To close it after a while
+anyway, set `closeAfterMs`.
+
 Toasts also work while a dialog is open.
+
+## Position
+
+Toasts show at the bottom of the screen, at the end of the line. To move them, set `toastPosition` once for your app. It takes `top` or
+`bottom`, then `start`, `center` or `end`:
+
+```ts
+import { provideUiKit } from '@naswerks/ui-kit';
+
+export const appConfig = {
+  providers: [provideUiKit({ behavior: { toastPosition: 'top-end' } })],
+};
+```
 
 ## Accessibility
 

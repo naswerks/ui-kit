@@ -60,6 +60,8 @@ slots:
     desc: 'Report frame: filters above the table. Dashboard frame: filters above the cards.'
   - name: '[frame-side]'
     desc: 'Report frame: a side column. It moves below the table on small screens. Editor frame: a side column. It moves below the content on small screens.'
+  - name: '[frame-moves]'
+    desc: 'Wizard frame: your own footer, in place of the Back and Next buttons.'
 parts:
   - name: 'frame-toolbar'
     desc: 'The toolbar.'
@@ -103,8 +105,8 @@ testIds:
   - name: '{id}-next'
     desc: 'Wizard frame: the Next button, or Finish on the last step.'
 kind: 'part'
-status: 'experimental'
 since: '0.2.0'
+changed: '0.10.0'
 card:
   example: 'list-frame-invoices'
   scale: 0.45
@@ -177,6 +179,28 @@ A page layout for a task with several steps, with Back and Next buttons.
 
 Use a `@switch` on `step` to show the content of the current step. To warn users who leave halfway, add the
 [leave guard](leave-guard.md).
+
+To use your own footer, add an element with `frame-moves`. It takes the place of the Back and Next buttons, and its buttons call
+`back()` and `next()`:
+
+<!-- code
+  readonly steps = [
+    { id: 'file', label: 'File' },
+    { id: 'check', label: 'Check' },
+  ];
+  canContinue(): boolean {
+    return true;
+  }
+-->
+
+```html
+<nas-wizard-frame #wizard heading="Import" [steps]="steps">
+  <p>The current step</p>
+  <div frame-moves class="flex justify-center">
+    <button type="button" class="btn btn-primary" [disabled]="!canContinue()" (click)="wizard.next()">Continue</button>
+  </div>
+</nas-wizard-frame>
+```
 
 ### New project
 

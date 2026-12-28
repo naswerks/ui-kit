@@ -24,7 +24,9 @@ parts:
   - name: 'bullet-item'
     desc: 'One item.'
   - name: 'bullet-handle'
-    desc: 'The drag handle of an item.'
+    desc: 'The handle of an item, to drag or to click.'
+  - name: 'bullet-moves'
+    desc: 'The menu that a handle opens.'
   - name: 'bullet-text'
     desc: 'The text box of an item.'
   - name: 'bullet-slot'
@@ -40,9 +42,12 @@ testIds:
     desc: 'Bullet list: the text box at position n, starting at 1.'
   - name: '{id}-add'
     desc: 'Bullet list: the Add button.'
+  - name: '{id}-moves'
+    desc: 'Bullet list: the menu that a handle opens. The menu is `{id}-moves-panel` and a move is `{id}-moves-option-{move}`.'
 kind: 'part'
 status: 'experimental'
 since: '0.4.0'
+changed: '0.10.0'
 card:
   example: 'bullet-list-steps'
   scale: 0.9
@@ -55,7 +60,7 @@ number of items. Pasting can still add more, so check it in your form too.
 
 ### Steps
 
-Press Enter in the middle of an item to split it in two.
+Press Enter in the middle of an item to split it in two. Drag an item by its handle, or click the handle for a menu that moves it.
 
 ```example
 bullet-list-steps
@@ -71,7 +76,7 @@ bullet-list-bullets
 
 ### Without handles
 
-Set `handles` to `false` to hide the drag handles. Alt with the arrow keys still moves an item.
+Set `handles` to `false` to hide the handles. Alt with the arrow keys still moves an item.
 
 ```example
 bullet-list-plain
@@ -117,4 +122,5 @@ Pasting several lines creates an item for each one.
 
 ## Accessibility
 
-Each text box is named by its position, such as "Item 2 of 5". Screen readers hear when an item moves.
+Each text box is named by its position, such as "Item 2 of 5". Screen readers hear when an item moves. A handle is a button named "Move
+item 2". It isn't a tab stop, because Alt with the arrow keys moves an item from its text box.

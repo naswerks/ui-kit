@@ -21,11 +21,14 @@ the roles and labels that screen readers use. Each component's page lists its ke
 
 - **Keyboard.** You can reach and use everything without a mouse. Escape closes the top dialog, menu or dropdown and returns focus to where
   you were.
+- **No drag needed.** Everything you can drag also works with a click: a list item, a tab, a divider and a column's edge each open a
+  menu that moves them.
 - **Screen readers.** Components have the right roles, names and states, and announce changes such as toasts, errors and loading.
 - **Contrast.** Colored text is adjusted so it stays readable. See [Colors](../customize/themes.md#colors).
 - **High contrast.** Focus and selection stay visible in Windows high contrast mode.
 - **Reduced motion.** Animations turn off when the user prefers reduced motion.
 - **Touch.** With `touch.css`, controls are bigger on touch screens.
+- **Time.** A toast with a button or a link stays until the user closes it.
 
 ## How it's tested
 

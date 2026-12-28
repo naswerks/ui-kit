@@ -54,6 +54,7 @@ import { NasFooter, NasMobileMenu, NasNavTree, NasNavbar, NasShell, NasSidebar }
 import { NasThemeMenu, NasThemeRegion } from '@naswerks/ui-kit/theme';
 import { NasExampleAlertDetails } from './components/alert-details';
 import { NasExampleFieldOrder } from './components/field-order';
+import { NasExampleFieldBeside } from './components/field-beside';
 import { NasExampleFieldStates } from './components/field-states';
 import { NasExampleListFrameInvoices } from './components/list-frame-invoices';
 import { NasExampleMenuChoices } from './components/menu-choices';
@@ -86,6 +87,7 @@ import { NasExampleGrowNotes } from './components/grow-notes';
 import { NasExampleIdentityBandOrder } from './components/identity-band-order';
 import { NasExampleRecordViewCustomer } from './components/record-view-customer';
 import { NasExampleSplitterPanes } from './components/splitter-panes';
+import { NasExampleSplitterPresets } from './components/splitter-presets';
 import { NasExampleAvatarSizes } from './components/avatar-sizes';
 import { NasExampleFileDropAttachments } from './components/file-drop-attachments';
 import { NasExampleSidePanelFilters } from './components/side-panel-filters';
@@ -175,6 +177,7 @@ import { NasExampleGuideRecipesConfirm } from './components/guide-recipes-confir
 import { NasExampleGuideRecipesCompact } from './components/guide-recipes-compact';
 import { NasExampleGuideRecipesDisabled } from './components/guide-recipes-disabled';
 import { NasExampleGuideRecipesFormError } from './components/guide-recipes-form-error';
+import { NasExampleGuideRecipesPanel } from './components/guide-recipes-panel';
 import { SOURCES } from './sources.generated';
 
 const MARKUP = { kind: 'markup' } as const;
@@ -1272,6 +1275,14 @@ export const NAS_EXAMPLES: readonly NasExampleEntry[] = [
         poster: { kind: 'frame', height: '16rem' },
         source: SOURCES['splitter-panes']!,
       },
+      {
+        id: 'splitter-presets',
+        name: 'presets',
+        caption: 'Click the divider, without dragging: its menu has three sizes by name, and one step each way.',
+        component: NasExampleSplitterPresets,
+        poster: { kind: 'frame', height: '16rem' },
+        source: SOURCES['splitter-presets']!,
+      },
     ],
   },
   {
@@ -1550,6 +1561,14 @@ export const NAS_EXAMPLES: readonly NasExampleEntry[] = [
         component: NasExampleFieldOrder,
         poster: MARKUP,
         source: SOURCES['field-order']!,
+      },
+      {
+        id: 'field-beside',
+        name: 'beside',
+        caption: 'The label stands beside each one-line field, and above the summary. On a phone, every label is above.',
+        component: NasExampleFieldBeside,
+        poster: MARKUP,
+        source: SOURCES['field-beside']!,
       },
     ],
   },
@@ -2364,6 +2383,14 @@ export const NAS_EXAMPLES: readonly NasExampleEntry[] = [
         component: NasExampleGuideRecipesFormError,
         poster: MARKUP,
         source: SOURCES['guide-recipes-form-error']!,
+      },
+      {
+        id: 'guide-recipes-panel',
+        name: 'panel',
+        caption: 'Click Assistant to hide the panel and show it again. Drag the divider, or click it for its sizes.',
+        component: NasExampleGuideRecipesPanel,
+        poster: { kind: 'frame', height: '18rem' },
+        source: SOURCES['guide-recipes-panel']!,
       },
     ],
   },
