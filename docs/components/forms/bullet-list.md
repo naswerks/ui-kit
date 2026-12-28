@@ -43,7 +43,6 @@ testIds:
 kind: 'part'
 status: 'experimental'
 since: '0.4.0'
-changed: '0.9.0'
 card:
   example: 'bullet-list-steps'
   scale: 0.9

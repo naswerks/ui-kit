@@ -27,6 +27,13 @@ fixes for screen readers.
 
 ### Fixed
 
+- **Select, multi-select, combobox, menu and popover:** an open list or panel stays at its trigger when the page scrolls inside an
+  element, such as the app shell's content area, and closes once the trigger has left the view. It followed the window's scrolling
+  alone.
+- **Refinements:** a field in a join keeps both its edges. A button after it drew over the field's edge.
+- **Refinements:** a label around a checkbox, a radio or a switch shows the pointer over its words too. The examples' labels are as
+  wide as the box and its words, so the empty space beside them no longer toggles the box.
+- **Input:** the number input's example draws its number in the middle, and its buttons leave the focus where it is.
 - **Reorder tabs:** a screen reader hears how to move a tab. Each tab is described by "Alt+Shift+Left or Right moves the tab."
 - **Date and time:** the page says a day of the calendar is a cell of the grid, which is what a screen reader is given. It said a
   button.

@@ -1,7 +1,7 @@
 <fieldset class="m-0 flex flex-wrap gap-4 border-0 p-0 text-sm">
   <legend class="sr-only">Columns shown</legend>
   @for (column of columns; track column.key) {
-    <label class="flex items-center gap-2">
+    <label class="flex w-fit items-center gap-2">
       <input type="checkbox" class="checkbox checkbox-sm" [checked]="shows(column.key)" (change)="toggle(column.key)" />
       {{ column.label }}
     </label>

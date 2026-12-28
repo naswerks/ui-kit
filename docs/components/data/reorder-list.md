@@ -35,7 +35,6 @@ testIds:
     desc: 'The drag handle of an item.'
 kind: 'part'
 since: '0.4.0'
-changed: '0.9.0'
 card:
   example: 'reorder-list-columns'
   scale: 0.75

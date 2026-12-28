@@ -689,9 +689,27 @@ export const NAS_EXAMPLES: readonly NasExampleEntry[] = [
     description: 'Free text with suggestions under headings; the text is the value.',
     examples: [
       {
+        id: 'combobox-cities',
+        name: 'cities',
+        caption: 'Pick a suggestion or type a city of your own: the text is the value.',
+        inputs: {
+          label: 'City',
+          placeholder: 'Type a city',
+          options: [
+            { value: 'Lisbon', label: 'Lisbon', group: 'Portugal' },
+            { value: 'Porto', label: 'Porto', group: 'Portugal' },
+            { value: 'Dublin', label: 'Dublin', group: 'Ireland' },
+            { value: 'Cork', label: 'Cork', group: 'Ireland' },
+          ],
+          value: '',
+        },
+        poster: MARKUP,
+        source: SOURCES['combobox-cities']!,
+      },
+      {
         id: 'combobox-patterns',
         name: 'patterns',
-        caption: 'Suggestions under their headings, each with a note.',
+        caption: 'A filter that suggests the phrases it understands, each with a note.',
         inputs: {
           label: 'Filter',
           placeholder: 'status:open',

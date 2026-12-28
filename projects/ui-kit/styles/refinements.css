@@ -5,10 +5,11 @@
  *
  *   @import "@naswerks/ui-kit/styles/refinements.css";
  *
- * It changes these daisyUI classes: input, textarea, select (and their color modifiers), fieldset-legend, fieldset-label,
+ * It changes these daisyUI classes: input, textarea, select (and their color modifiers, and their edges in a join), fieldset-legend, fieldset-label,
  * stat-title, stat-desc, tab, table (its thead, tfoot and a cell holding one square control), a card's first and last
  * scroller (.card > .overflow-x-auto), btn, checkbox, toggle, radio (focus ring), btn in a group that says its state
- * (aria-pressed, aria-checked, aria-current), btn-outline (hover, focus, press, open),
+ * (aria-pressed, aria-checked, aria-current), a label around a checkbox, radio or toggle (the pointer), btn-outline (hover, focus,
+ * press, open),
  * btn-{role} and btn-link (text ink), badge-{role} soft, outline and dash (text ink), alert-{status} soft, outline and dash (text
  * ink), and link-{role} (text ink).
  *
@@ -131,6 +132,23 @@
     ):is(:focus, :focus-within, [aria-expanded='true']) {
       --input-color: var(--color-error);
       outline-color: color-mix(in oklch, var(--color-error) 24%, transparent);
+    }
+
+    /* The words beside a checkbox, a radio or a switch are part of its target: a label that holds one shows the pointer over all of
+       it, as the box itself does, unless the control is off. */
+    label:has(> :is(.checkbox, .radio, .toggle):not(:disabled, [disabled])) {
+      cursor: pointer;
+    }
+
+    /* A field in a join keeps both its edges. The items of a join overlap by a border's width and the later one is drawn over the
+       earlier, so a button after a field would hide the field's tinted edge, more so while the pointer is over it. A field stands
+       above the items beside it, and the item with the focus above every other, so its ring is whole. */
+    .join > :is(.input, .textarea, .select):not(.input-ghost, .textarea-ghost, .select-ghost) {
+      z-index: 2;
+    }
+
+    .join > :is(:focus, :has(:focus)) {
+      z-index: 3;
     }
 
     /* Disabled: quiet, flat, and plainly not for typing; one still reachable by the keyboard (aria-disabled) keeps its ring. */

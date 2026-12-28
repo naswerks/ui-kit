@@ -2,7 +2,7 @@
   <button type="button" class="btn btn-sm" [attr.aria-expanded]="open()" (click)="open.set(!open())">Filters</button>
   @if (open()) {
     <div class="card card-border w-64 bg-base-100 p-3 text-sm shadow">
-      <label class="flex items-center gap-2"><input type="checkbox" class="checkbox checkbox-sm" checked /> Only open items</label>
+      <label class="flex w-fit items-center gap-2"><input type="checkbox" class="checkbox checkbox-sm" checked /> Only open items</label>
       <p class="mt-2 text-base-content/70">A press anywhere outside this card closes it.</p>
     </div>
   }

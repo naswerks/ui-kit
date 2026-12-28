@@ -1,5 +1,5 @@
 **:data-[part=shell-frame]:h-96
-[&::-webkit-inner-spin-button]:appearance-none
+[&::-webkit-inner-spin-button]:hidden
 [appearance:textfield]
 alert-dash
 alert-outline

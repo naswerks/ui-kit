@@ -41,13 +41,24 @@ kind: 'part'
 since: '0.1.0'
 changed: '0.6.0'
 card:
-  example: 'combobox-patterns'
+  example: 'combobox-cities'
 ---
 
 > [!NOTE]
 > The value is the text itself. If users should only pick from a list, use the [select](select.md).
 
 ## Suggestions
+
+The user picks a suggestion or types their own text. Either way, the text is the value.
+
+```example
+combobox-cities
+```
+
+## Filter phrases
+
+Suggestions can show what a box understands. This filter suggests its phrases under headings, each with a note. `mono` sets them in a
+monospace font.
 
 ```example
 combobox-patterns

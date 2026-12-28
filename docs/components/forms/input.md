@@ -70,7 +70,8 @@ class-input-number
 ```
 
 The limits are the form's `min` and `max` rules, 1 and 12 here. The buttons are left out of the tab order because the arrow keys already
-change the value. For prices, use the [money input](money-input.md).
+change the value, and a click on one leaves the focus where it is. The browser's own arrows are hidden with `hidden`, so the number
+stays in the middle. For prices, use the [money input](money-input.md).
 
 ## Password
 
