@@ -287,6 +287,27 @@ for (const [name, at, box, reach, text] of BOXES) {
   });
 }
 
+test('tabbed into, a money box holds its amount selected, and what is typed takes its place', async ({ page }) => {
+  await openAsIs(page, 'money-box');
+  const box = within('money-box-price', 'input[data-part="money-box"]')(page);
+  await expect(box).toHaveValue('1,234.50');
+  // A box just before it, to tab from: a browser selects the text of a box a person tabs into.
+  await box.evaluate((element) => {
+    const before = document.createElement('input');
+    before.setAttribute('aria-label', 'Before the price');
+    element.closest('nas-money-box').before(before);
+  });
+  await page.getByLabel('Before the price').focus();
+  await page.keyboard.press('Tab');
+  await expect(box).toBeFocused();
+  await expect(box).toHaveValue('1234.5');
+  await expect
+    .poll(() => box.evaluate((element) => [element.selectionStart, element.selectionEnd]), { message: 'the whole amount is selected' })
+    .toEqual([0, 6]);
+  await page.keyboard.type('75');
+  await expect(box).toHaveValue('75');
+});
+
 test('typed as fast as keys come, a date keeps every part', async ({ page, browserName }) => {
   test.skip(browserName !== 'chromium', "the order a date box takes its parts in is each browser's own");
   await drawLate(page);
