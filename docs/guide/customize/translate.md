@@ -303,6 +303,7 @@ export const words: NasWords = {
     dropped: (item, place, count) => `${item} dropped, position ${place} of ${count}`,
     cancelled: (item, place, count) => `${item} put back, position ${place} of ${count}`,
     moved: (item, place, count) => `${item} moved to ${place} of ${count}`,
+    tabInstructions: 'Alt+Shift+Left or Right moves the tab.',
   },
   select: {
     stale: 'No longer available',

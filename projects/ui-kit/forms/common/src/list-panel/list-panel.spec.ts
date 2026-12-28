@@ -1,5 +1,7 @@
+import { CdkConnectedOverlay } from '@angular/cdk/overlay';
 import { ChangeDetectionStrategy, Component, provideZonelessChangeDetection, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 import { NAS_KEY, pressKey } from '@naswerks/ui-kit/testing';
 import type { NasOption } from '../option/option';
 import { NasListPanel, type NasListDismiss } from './list-panel';
@@ -39,6 +41,35 @@ class AtPointHost {
   readonly failed = signal(false);
   readonly picks: (readonly string[])[] = [];
   retries = 0;
+  readonly dismissed: NasListDismiss[] = [];
+
+  onDismiss(why: NasListDismiss): void {
+    this.dismissed.push(why);
+    this.open.set(false);
+  }
+}
+
+/** The panel opened under a trigger that stands inside an element of the page that scrolls. */
+@Component({
+  imports: [NasListPanel],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: ` <div data-scroller>
+    <button #trigger type="button" data-trigger>Row</button>
+    <nas-list-panel
+      [at]="trigger"
+      [open]="open()"
+      listId="under"
+      label="Row"
+      part="under-list"
+      [options]="options"
+      [picked]="[]"
+      (dismiss)="onDismiss($event)"
+    />
+  </div>`,
+})
+class UnderTriggerHost {
+  readonly open = signal(true);
+  readonly options = ACTS;
   readonly dismissed: NasListDismiss[] = [];
 
   onDismiss(why: NasListDismiss): void {
@@ -140,6 +171,58 @@ describe('NasListPanel (the list panel, apart from any trigger)', () => {
       ['open'],
       ['copy'],
     ]);
+  });
+
+  it("an open panel places itself again when anything outside it scrolls; its own list's scrolling, and a closed panel, do nothing", async () => {
+    const fixture = await opened();
+    // The overlay's directive stands on a template, which is a node and never an element.
+    const overlay = fixture.debugElement.queryAllNodes(By.directive(CdkConnectedOverlay))[0]!.injector.get(CdkConnectedOverlay);
+    const placed = vi.spyOn(overlay.overlayRef, 'updatePosition');
+    document.body.dispatchEvent(new Event('scroll'));
+    expect(placed, 'an element of the page scrolled').toHaveBeenCalledTimes(1);
+    document.dispatchEvent(new Event('scroll'));
+    expect(placed, 'the window scrolled: the overlay follows that itself, once').toHaveBeenCalledTimes(2);
+    list()!.dispatchEvent(new Event('scroll'));
+    expect(placed, "the panel's own list").toHaveBeenCalledTimes(2);
+    fixture.componentInstance.open.set(false);
+    await settle(fixture);
+    document.body.dispatchEvent(new Event('scroll'));
+    expect(placed, 'closed').toHaveBeenCalledTimes(2);
+  });
+
+  it('a panel whose trigger has left the view of what scrolled asks to close; one still in view stays', async () => {
+    const fixture = TestBed.createComponent(UnderTriggerHost);
+    document.body.appendChild(fixture.nativeElement);
+    await settle(fixture);
+    const el = fixture.nativeElement as HTMLElement;
+    const scroller = el.querySelector<HTMLElement>('[data-scroller]')!;
+    const trigger = el.querySelector<HTMLElement>('[data-trigger]')!;
+    const box = (top: number, bottom: number) => ({
+      top,
+      bottom,
+      left: 0,
+      right: 300,
+      width: 300,
+      height: bottom - top,
+      x: 0,
+      y: top,
+      toJSON: () => ({}),
+    });
+    scroller.getBoundingClientRect = () => box(100, 500);
+    trigger.getBoundingClientRect = () => box(120, 160);
+    scroller.dispatchEvent(new Event('scroll'));
+    expect(fixture.componentInstance.dismissed, 'the trigger is in view').toEqual([]);
+    // A scroller elsewhere on the page cannot have moved the trigger, wherever the trigger stands against its box.
+    const elsewhere = document.body.appendChild(document.createElement('div'));
+    elsewhere.getBoundingClientRect = () => box(600, 700);
+    elsewhere.dispatchEvent(new Event('scroll'));
+    expect(fixture.componentInstance.dismissed, 'another scroller, which does not hold the trigger').toEqual([]);
+    elsewhere.remove();
+    trigger.getBoundingClientRect = () => box(40, 80);
+    scroller.dispatchEvent(new Event('scroll'));
+    expect(fixture.componentInstance.dismissed, 'the trigger went above the top of what scrolled').toEqual(['outside']);
+    await settle(fixture);
+    fixture.nativeElement.remove();
   });
 
   it('Escape asks to close, and stops there; the opener closes it', async () => {

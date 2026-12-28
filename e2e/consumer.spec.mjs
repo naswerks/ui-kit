@@ -31,6 +31,33 @@ test('the home page hydrates: no error or mismatch, the server nodes kept, and i
   expect(errors).toEqual([]);
 });
 
+test("an open list stays at its trigger while the shell's page scrolls, and closes once the trigger has left the view", async ({
+  page,
+}) => {
+  await page.goto(`${CONSUMER}/`);
+  const trigger = page.locator('[data-part$="select-trigger"]').first();
+  await trigger.click();
+  await expect(trigger).toHaveAttribute('aria-expanded', 'true');
+  const scroller = page.locator('[data-part="shell-content"]');
+  // Room to scroll, whatever the page holds: the page scrolls inside the shell, never the window.
+  await scroller.evaluate((element) => {
+    const room = document.createElement('div');
+    room.style.height = '3000px';
+    element.append(room);
+  });
+  const list = page.locator('[role="listbox"]').first();
+  const apart = async () => {
+    const [at, panel] = [await trigger.boundingBox(), await list.boundingBox()];
+    return at && panel ? Math.round(panel.y - at.y) : null;
+  };
+  const before = await apart();
+  expect(before).not.toBeNull();
+  await scroller.evaluate((element) => element.scrollBy(0, 24));
+  await expect.poll(apart, 'the list moved with its trigger').toBe(before);
+  await scroller.evaluate((element) => element.scrollBy(0, 2500));
+  await expect(trigger).toHaveAttribute('aria-expanded', 'false');
+});
+
 test('the lazy page hydrates as its own first page, and its multi-select opens and picks', async ({ page }) => {
   const errors = collectErrors(page);
   await page.addInitScript(markServerNodes);

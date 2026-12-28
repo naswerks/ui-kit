@@ -4,7 +4,7 @@
  * the parts set their styles through each element's style object, which a policy allows.
  */
 import { expect, test } from '@playwright/test';
-import { CONSUMER, collectErrors } from './lane.mjs';
+import { CONSUMER, collectErrors, settled } from './lane.mjs';
 
 /** Opens a page under a policy, or none, its stylesheet linked and none of it inlined, as a host sets up its build for one. */
 async function openUnder(page, path, policy) {
@@ -21,6 +21,14 @@ async function openUnder(page, path, policy) {
     });
   });
   await page.goto(`${CONSUMER}${path}`);
+}
+
+/** Opens the page's first select and waits until its list stands open and still: a click's effect lands in the engine's next turn. */
+async function openSelect(page) {
+  const trigger = page.locator('[data-part$="select-trigger"]').first();
+  await trigger.click();
+  await expect(trigger).toHaveAttribute('aria-expanded', 'true');
+  await settled(page);
 }
 
 /** Every element that carries a style, with what each of its styles computes to. */
@@ -40,14 +48,14 @@ for (const [path, marks] of [
   test(`the page at ${path} hydrates under style-src 'self' and is laid out as with no policy`, async ({ browser }) => {
     const plain = await (await browser.newContext()).newPage();
     await openUnder(plain, path, null);
-    await plain.locator('[data-part$="select-trigger"]').first().click();
+    await openSelect(plain);
     const wanted = await styled(plain);
     for (const mark of marks) expect(wanted.join('\n'), 'the subject is real').toContain(mark);
 
     const strict = await (await browser.newContext()).newPage();
     const errors = collectErrors(strict);
     await openUnder(strict, path, "style-src 'self'");
-    await strict.locator('[data-part$="select-trigger"]').first().click();
+    await openSelect(strict);
     await expect.poll(() => styled(strict)).toEqual(wanted);
     // The browser says each attribute it refused, and nothing else goes wrong: no mismatch, no script error.
     expect(errors.filter((line) => !/style-src/.test(line))).toEqual([]);

@@ -3,6 +3,42 @@
 Every change a host can see is listed here, under the version that ships it. Under `0.x`, a removed or changed name is a minor
 release with a **Breaking** line, an addition is a minor release, and a fix is a patch.
 
+## 0.9.0 — 2026-12-28
+
+The first version on npm. Live examples in the Forms, Tables and Recipes guides, a bullet list whose bullet is an option, and two
+fixes for screen readers.
+
+### Breaking
+
+- **`NasWords`:** the `reorder` group gains `tabInstructions`. If you write the whole `NasWords` object, add it.
+
+### Added
+
+- **Bullet list:** `bullets` shows a bullet before each item, and `handles` set to `false` hides the drag handles.
+- **Guides:** the Forms, Tables and Recipes guides show fourteen of their code samples as live examples, each with a preview and its
+  code. The examples are in `@naswerks/ui-kit/examples` under `guide-forms`, `guide-tables` and `guide-recipes`.
+
+### Changed
+
+- **Bullet list:** an item has no bullet before it unless you set `bullets`. It had one always.
+- **The docs' menu:** Forms is the first group of the Components menu, before Actions.
+- **The package is on npm.** `npm install @naswerks/ui-kit` needs no registry setting and no token, and each version carries a
+  provenance statement that names the commit and the workflow run that built it.
+
+### Fixed
+
+- **Select, multi-select, combobox, menu and popover:** an open list or panel stays at its trigger when the page scrolls inside an
+  element, such as the app shell's content area, and closes once the trigger has left the view. It followed the window's scrolling
+  alone.
+- **Bullet list:** the drag handle stands at the middle of its item's first line. It stood two pixels low.
+- **Refinements:** a field in a join keeps both its edges. A button after it drew over the field's edge.
+- **Refinements:** a label around a checkbox, a radio or a switch shows the pointer over its words too. The examples' labels are as
+  wide as the box and its words, so the empty space beside them no longer toggles the box.
+- **Input:** the number input's example draws its number in the middle, and its buttons leave the focus where it is.
+- **Reorder tabs:** a screen reader hears how to move a tab. Each tab is described by "Alt+Shift+Left or Right moves the tab."
+- **Date and time:** the page says a day of the calendar is a cell of the grid, which is what a screen reader is given. It said a
+  button.
+
 ## 0.8.0 — 2026-12-27
 
 A calendar, a table from an array, docs a coding agent can read from the package, and plainer default text.

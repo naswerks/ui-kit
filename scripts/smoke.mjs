@@ -300,9 +300,12 @@ const manifestFile = join(dist, 'examples-manifest.json');
 const fromManifest = existsSync(manifestFile);
 const markups = fromManifest ? JSON.parse(readFileSync(manifestFile, 'utf8')).examples.map((e) => [e.id, e.markup ?? '']) : [];
 // The CDK's drag and drop writes its own classes at run time, which no stylesheet build generates, so a host's build owes them
-// nothing. They are read from the CDK's own code: any other name, one that only looks like the CDK's too, must be in a list.
+// nothing. They are read from the CDK's own code, where it names one in a string or binds one to a state (`class.cdk-drag-disabled`):
+// any other name, one that only looks like the CDK's too, must be in a list.
 const cdk = join(consumer, 'node_modules/@angular/cdk/fesm2022');
-const theCdks = new Set([...readFileSync(join(cdk, 'drag-drop.mjs'), 'utf8').matchAll(/["' ](cdk-[a-z-]+)(?=["' ])/g)].map((m) => m[1]));
+const theCdks = new Set(
+  [...readFileSync(join(cdk, 'drag-drop.mjs'), 'utf8').matchAll(/(?:["' ]|class\.)(cdk-[a-z-]+)(?=["' \]])/g)].map((m) => m[1]),
+);
 if (!theCdks.has('cdk-drop-list')) red("no class was read from the CDK's drag and drop: the check cannot tell its classes");
 const unregistered = markups.flatMap(([id, markup]) =>
   [...markup.matchAll(/\sclass="([^"]*)"/g)]

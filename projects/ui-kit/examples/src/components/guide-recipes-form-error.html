@@ -1,0 +1,8 @@
+<form [nasDescribedBy]="failure() ? 'form-failure' : null" (submit)="save($event)">
+  <nas-alert-banner id="form-failure" [message]="failure()" />
+  <label class="fieldset">
+    <span class="fieldset-legend">Name</span>
+    <input #box type="text" class="input" [value]="name()" (input)="name.set(box.value)" />
+  </label>
+  <button type="submit" class="btn btn-primary">Save</button>
+</form>

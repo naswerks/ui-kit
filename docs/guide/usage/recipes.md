@@ -26,98 +26,8 @@ keywords:
 Usually you put a dialog in your template and call `show()`. If a service needs to open one and wait for the result, you can create the
 dialog in code:
 
-```ts
-import { DOCUMENT } from '@angular/common';
-import {
-  ApplicationRef,
-  ChangeDetectionStrategy,
-  Component,
-  EnvironmentInjector,
-  Injectable,
-  afterNextRender,
-  createComponent,
-  inject,
-  input,
-  output,
-  signal,
-  viewChild,
-} from '@angular/core';
-import { NasDialog } from '@naswerks/ui-kit';
-
-@Component({
-  selector: 'app-invite-dialog',
-  imports: [NasDialog],
-  template: `
-    <nas-dialog heading="Invite a person" [context]="team()" size="sm" (closed)="settled.emit(answer)">
-      <div class="fieldset">
-        <label class="fieldset-legend" for="invite-name">Name</label>
-        <input #box id="invite-name" type="text" class="input w-full" [value]="name()" (input)="name.set(box.value)" />
-      </div>
-      <button dialog-actions type="button" class="btn btn-primary" (click)="invite()">Invite</button>
-      <button dialog-actions type="button" class="btn btn-outline" (click)="dialog().close()">Cancel</button>
-    </nas-dialog>
-  `,
-  changeDetection: ChangeDetectionStrategy.OnPush,
-})
-export class InviteDialog {
-  readonly team = input.required<string>();
-  /** The dialog closed: the name to invite, or null. */
-  readonly settled = output<string | null>();
-
-  protected readonly dialog = viewChild.required(NasDialog);
-  protected readonly name = signal('');
-  protected answer: string | null = null;
-
-  show(): void {
-    this.dialog().show();
-  }
-
-  protected invite(): void {
-    this.answer = this.name().trim() || null;
-    this.dialog().close();
-  }
-}
-
-@Injectable({ providedIn: 'root' })
-export class Invite {
-  private readonly app = inject(ApplicationRef);
-  private readonly injector = inject(EnvironmentInjector);
-  private readonly page = inject(DOCUMENT);
-
-  /** Asks for a name; answers it once the dialog has closed, or null when nobody was invited. */
-  ask(team: string): Promise<string | null> {
-    return new Promise((answer) => {
-      const ref = createComponent(InviteDialog, { environmentInjector: this.injector });
-      ref.setInput('team', team);
-      ref.instance.settled.subscribe((name) => {
-        answer(name);
-        ref.destroy();
-      });
-      // On the page and in the application's change detection, then open once it is drawn.
-      this.page.body.append(ref.location.nativeElement);
-      this.app.attachView(ref.hostView);
-      afterNextRender(() => ref.instance.show(), { injector: ref.injector });
-    });
-  }
-}
-
-/** A page asks, and waits for the answer. */
-@Component({
-  selector: 'app-team-page',
-  template: `
-    <button type="button" class="btn btn-primary" (click)="add()">Invite</button>
-    <p role="status">{{ said() }}</p>
-  `,
-})
-export class TeamPage {
-  private readonly invite = inject(Invite);
-  protected readonly said = signal('');
-
-  protected async add(): Promise<void> {
-    const name = await this.invite.ask('Support');
-    if (name) this.said.set(`${name} is invited`);
-  }
-}
+```example
+guide-recipes-dialog
 ```
 
 `ask()` returns a promise with the result, or `null` if the user cancels.
@@ -126,56 +36,16 @@ export class TeamPage {
 
 Wrap [`NasConfirm`](../../components/feedback/confirmation.md) in a small service so every delete in your app asks the same way:
 
-```ts
-import { Injectable, inject } from '@angular/core';
-import { NasConfirm, type NasConfirmOutcome } from '@naswerks/ui-kit';
-
-@Injectable({ providedIn: 'root' })
-export class ConfirmDelete {
-  private readonly confirm = inject(NasConfirm);
-
-  ask<T>(thing: string, name: string, affected: readonly string[], run: () => Promise<T>): Promise<NasConfirmOutcome<T>> {
-    return this.confirm.ask({
-      heading: `Delete the ${thing}`,
-      context: name,
-      body: 'This cannot be undone.',
-      act: 'Delete',
-      danger: true,
-      glyph: 'cross',
-      affected,
-      run,
-    });
-  }
-}
+```example
+guide-recipes-confirm
 ```
 
 ## Make an area more compact
 
 Set daisyUI's `--size-field` to shrink the controls in one area, and use `provideUiKit` to shrink their lists:
 
-```ts
-import { Component, signal } from '@angular/core';
-import { provideUiKit } from '@naswerks/ui-kit';
-import { NasSelect } from '@naswerks/ui-kit/forms/select';
-
-@Component({
-  selector: 'app-report-filters',
-  imports: [NasSelect],
-  providers: [
-    provideUiKit({
-      looks: { listPanel: 'block max-h-60 w-full overflow-y-auto rounded-box border border-base-300 bg-base-100 p-1 text-xs shadow-xl' },
-    }),
-  ],
-  host: { style: '--size-field: 0.2rem' },
-  template: `<nas-select label="Region" [options]="regions" [(value)]="region" />`,
-})
-export class ReportFilters {
-  protected readonly regions = [
-    { value: 'north', label: 'North' },
-    { value: 'south', label: 'South' },
-  ];
-  protected readonly region = signal<string | null>(null);
-}
+```example
+guide-recipes-compact
 ```
 
 Keep rows that contain a control at least 40px tall, so they're still easy to tap.
@@ -239,33 +109,8 @@ export const appConfig = {
 
 A button with `disabled` can't get focus, so keyboard users never see its tooltip. Use `aria-disabled` and ignore the click instead:
 
-```ts
-import { Component, input, output } from '@angular/core';
-import { NasTooltip } from '@naswerks/ui-kit';
-
-@Component({
-  selector: 'app-delete-button',
-  imports: [NasTooltip],
-  template: `
-    <button
-      type="button"
-      class="btn btn-error"
-      [attr.aria-disabled]="!canDelete() || null"
-      [nasTooltip]="canDelete() ? '' : 'Only an owner may delete it'"
-      (click)="press()"
-    >
-      Delete
-    </button>
-  `,
-})
-export class DeleteButton {
-  readonly canDelete = input(false);
-  readonly removed = output<void>();
-
-  protected press(): void {
-    if (this.canDelete()) this.removed.emit();
-  }
-}
+```example
+guide-recipes-disabled
 ```
 
 ## Keep page titles in one place
@@ -301,36 +146,8 @@ export class DraftsPage {
 
 When a form fails to submit, show what went wrong at the top. `aria-describedby` connects the message to the form for screen readers:
 
-```ts
-import { Component, computed, signal } from '@angular/core';
-import { NasAlertBanner, NasAriaIds } from '@naswerks/ui-kit';
-
-@Component({
-  selector: 'app-rename-form',
-  imports: [NasAlertBanner, NasAriaIds],
-  template: `
-    <form [nasDescribedBy]="failure() ? 'form-failure' : null" (submit)="save($event)">
-      <nas-alert-banner id="form-failure" [message]="failure()" />
-      <label class="fieldset">
-        <span class="fieldset-legend">Name</span>
-        <input #box type="text" class="input" [value]="name()" (input)="name.set(box.value)" />
-      </label>
-      <button type="submit" class="btn btn-primary">Save</button>
-    </form>
-  `,
-})
-export class RenameForm {
-  protected readonly name = signal('');
-  private readonly submitted = signal(false);
-  protected readonly failure = computed(() =>
-    this.submitted() && !this.name().trim() ? 'Give the report a name before you save it' : null,
-  );
-
-  protected save(event: Event): void {
-    event.preventDefault();
-    this.submitted.set(true);
-  }
-}
+```example
+guide-recipes-form-error
 ```
 
 ## Allow scrolling behind a dialog

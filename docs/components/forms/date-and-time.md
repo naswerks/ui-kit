@@ -180,7 +180,7 @@ button.
 **Date input.** Put the input in a `<label>` so it has a name.
 
 **Calendar.** It's a group named by `label`, or by its [field](field.md). Inside it is a `grid` named by the month and year. Each day is a
-button named by its full date, such as "Tuesday, March 17, 2026". It says when it's selected, when it's today and when it can't be picked.
+cell of the grid, named by its full date, such as "Tuesday, March 17, 2026". It says when it's selected, when it's today and when it can't be picked.
 In a form, the day that has the Tab stop also says when a day is required and when the value is invalid. Screen readers hear the new month
 when it changes. You can change the text with `words.calendar`.
 

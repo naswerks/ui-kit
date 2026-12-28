@@ -161,6 +161,20 @@ import { NasExampleClassInputSlider } from './components/class-input-slider';
 import { NasExampleClassRadioSegmented } from './components/class-radio-segmented';
 import { NasExampleClassSkeletonLines } from './components/class-skeleton-lines';
 import type { NasExampleEntry } from './example';
+import { NasExampleGuideFormsFields } from './components/guide-forms-fields';
+import { NasExampleGuideFormsFirstError } from './components/guide-forms-first-error';
+import { NasExampleGuideFormsCheckboxes } from './components/guide-forms-checkboxes';
+import { NasExampleGuideFormsRadios } from './components/guide-forms-radios';
+import { NasExampleGuideFormsAffixes } from './components/guide-forms-affixes';
+import { NasExampleGuideTablesPeople } from './components/guide-tables-people';
+import { NasExampleGuideTablesPageSize } from './components/guide-tables-page-size';
+import { NasExampleGuideTablesColumns } from './components/guide-tables-columns';
+import { NasExampleGuideTablesCsv } from './components/guide-tables-csv';
+import { NasExampleGuideRecipesDialog } from './components/guide-recipes-dialog';
+import { NasExampleGuideRecipesConfirm } from './components/guide-recipes-confirm';
+import { NasExampleGuideRecipesCompact } from './components/guide-recipes-compact';
+import { NasExampleGuideRecipesDisabled } from './components/guide-recipes-disabled';
+import { NasExampleGuideRecipesFormError } from './components/guide-recipes-form-error';
 import { SOURCES } from './sources.generated';
 
 const MARKUP = { kind: 'markup' } as const;
@@ -675,9 +689,27 @@ export const NAS_EXAMPLES: readonly NasExampleEntry[] = [
     description: 'Free text with suggestions under headings; the text is the value.',
     examples: [
       {
+        id: 'combobox-cities',
+        name: 'cities',
+        caption: 'Pick a suggestion or type a city of your own: the text is the value.',
+        inputs: {
+          label: 'City',
+          placeholder: 'Type a city',
+          options: [
+            { value: 'Lisbon', label: 'Lisbon', group: 'Portugal' },
+            { value: 'Porto', label: 'Porto', group: 'Portugal' },
+            { value: 'Dublin', label: 'Dublin', group: 'Ireland' },
+            { value: 'Cork', label: 'Cork', group: 'Ireland' },
+          ],
+          value: '',
+        },
+        poster: MARKUP,
+        source: SOURCES['combobox-cities']!,
+      },
+      {
         id: 'combobox-patterns',
         name: 'patterns',
-        caption: 'Suggestions under their headings, each with a note.',
+        caption: 'A filter that suggests the phrases it understands, each with a note.',
         inputs: {
           label: 'Filter',
           placeholder: 'status:open',
@@ -808,11 +840,27 @@ export const NAS_EXAMPLES: readonly NasExampleEntry[] = [
         source: SOURCES['bullet-list-steps']!,
       },
       {
+        id: 'bullet-list-bullets',
+        name: 'bullets',
+        caption: 'A bullet before each item.',
+        inputs: { label: 'Release notes', bullets: true, value: ['Faster export', 'A clearer error'] },
+        poster: { kind: 'frame', height: '8.5rem' },
+        source: SOURCES['bullet-list-bullets']!,
+      },
+      {
+        id: 'bullet-list-plain',
+        name: 'plain',
+        caption: 'No handles and no bullets. Alt with the arrow keys still moves an item.',
+        inputs: { label: 'Ingredients', handles: false, value: ['Two eggs', 'A cup of flour'] },
+        poster: { kind: 'frame', height: '8.5rem' },
+        source: SOURCES['bullet-list-plain']!,
+      },
+      {
         id: 'bullet-list-notes',
         name: 'notes',
-        caption: 'The number moves to the item you are in.',
+        caption: 'The number moves to the item you are in. Under the list, the HTML it would save.',
         component: NasExampleBulletListNotes,
-        poster: { kind: 'frame', height: '15rem' },
+        poster: { kind: 'frame', height: '17.5rem' },
         source: SOURCES['bullet-list-notes']!,
       },
     ],
@@ -2183,6 +2231,139 @@ export const NAS_EXAMPLES: readonly NasExampleEntry[] = [
         component: NasExampleClassToggleSettings,
         poster: MARKUP,
         source: SOURCES['class-toggle-settings']!,
+      },
+    ],
+  },
+  {
+    id: 'guide-forms',
+    component: NasExampleGuideFormsFields,
+    description: 'The examples of the Forms guide.',
+    examples: [
+      {
+        id: 'guide-forms-fields',
+        name: 'fields',
+        caption: 'Click into Name and leave it empty: the field shows the error.',
+        component: NasExampleGuideFormsFields,
+        poster: MARKUP,
+        source: SOURCES['guide-forms-fields']!,
+      },
+      {
+        id: 'guide-forms-first-error',
+        name: 'first-error',
+        caption: 'Click Book with nothing filled in: focus moves to Email.',
+        component: NasExampleGuideFormsFirstError,
+        poster: MARKUP,
+        source: SOURCES['guide-forms-first-error']!,
+      },
+      {
+        id: 'guide-forms-checkboxes',
+        name: 'checkboxes',
+        caption: 'A toggle and a checkbox, each in a field. The text beside the checkbox is its label.',
+        component: NasExampleGuideFormsCheckboxes,
+        poster: MARKUP,
+        source: SOURCES['guide-forms-checkboxes']!,
+      },
+      {
+        id: 'guide-forms-radios',
+        name: 'radios',
+        caption: 'Click Continue without choosing: the field shows one error for the group.',
+        component: NasExampleGuideFormsRadios,
+        poster: MARKUP,
+        source: SOURCES['guide-forms-radios']!,
+      },
+      {
+        id: 'guide-forms-affixes',
+        name: 'affixes',
+        caption: 'A prefix, a suffix and a Show button, each inside the box of its input.',
+        component: NasExampleGuideFormsAffixes,
+        poster: MARKUP,
+        source: SOURCES['guide-forms-affixes']!,
+      },
+    ],
+  },
+  {
+    id: 'guide-tables',
+    component: NasExampleGuideTablesPeople,
+    description: 'The examples of the Tables guide.',
+    examples: [
+      {
+        id: 'guide-tables-people',
+        name: 'people',
+        caption: 'Scroll to load more rows, click Name to sort, and click a name to open its row.',
+        component: NasExampleGuideTablesPeople,
+        poster: { kind: 'frame', height: '20rem' },
+        source: SOURCES['guide-tables-people']!,
+      },
+      {
+        id: 'guide-tables-page-size',
+        name: 'page-size',
+        caption: 'Pick 10 rows per page: the count and the pages follow.',
+        component: NasExampleGuideTablesPageSize,
+        poster: MARKUP,
+        source: SOURCES['guide-tables-page-size']!,
+      },
+      {
+        id: 'guide-tables-columns',
+        name: 'columns',
+        caption: 'Clear a checkbox: its column leaves the table.',
+        component: NasExampleGuideTablesColumns,
+        poster: MARKUP,
+        source: SOURCES['guide-tables-columns']!,
+      },
+      {
+        id: 'guide-tables-csv',
+        name: 'csv',
+        caption: 'Export to CSV downloads the rows that are loaded. The note that starts with an equals sign is escaped.',
+        component: NasExampleGuideTablesCsv,
+        poster: MARKUP,
+        source: SOURCES['guide-tables-csv']!,
+      },
+    ],
+  },
+  {
+    id: 'guide-recipes',
+    component: NasExampleGuideRecipesDialog,
+    description: 'The examples of the Recipes guide.',
+    examples: [
+      {
+        id: 'guide-recipes-dialog',
+        name: 'dialog',
+        caption: 'Click Invite: a service opens the dialog, and the page waits for the name.',
+        component: NasExampleGuideRecipesDialog,
+        poster: MARKUP,
+        source: SOURCES['guide-recipes-dialog']!,
+      },
+      {
+        id: 'guide-recipes-confirm',
+        name: 'confirm',
+        caption: 'Click Delete the tag: the service asks, and the page says what came of it.',
+        component: NasExampleGuideRecipesConfirm,
+        poster: MARKUP,
+        source: SOURCES['guide-recipes-confirm']!,
+      },
+      {
+        id: 'guide-recipes-compact',
+        name: 'compact',
+        caption: 'A smaller select. Open it: its list is smaller too.',
+        component: NasExampleGuideRecipesCompact,
+        poster: MARKUP,
+        source: SOURCES['guide-recipes-compact']!,
+      },
+      {
+        id: 'guide-recipes-disabled',
+        name: 'disabled',
+        caption: 'Move focus to Delete with Tab: the tooltip says why it does nothing.',
+        component: NasExampleGuideRecipesDisabled,
+        poster: MARKUP,
+        source: SOURCES['guide-recipes-disabled']!,
+      },
+      {
+        id: 'guide-recipes-form-error',
+        name: 'form-error',
+        caption: 'Click Save with no name: the form says what is wrong at its top.',
+        component: NasExampleGuideRecipesFormError,
+        poster: MARKUP,
+        source: SOURCES['guide-recipes-form-error']!,
       },
     ],
   },

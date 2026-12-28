@@ -55,6 +55,19 @@ describe('nas-tabs[nasReorderTabs]', () => {
     done();
   });
 
+  it('every tab is described by how to move it, and a moved tab still is', async () => {
+    const { fixture, el, tab, done } = await render();
+    const described = () =>
+      [...el.querySelectorAll('[data-part="tab"]')].map((t) => el.querySelector(`#${t.getAttribute('aria-describedby')}`)?.textContent);
+    expect(described()).toEqual(Array(3).fill('Alt+Shift+Left or Right moves the tab.'));
+    tab('budget').focus();
+    move(tab('budget'), 'ArrowRight');
+    await settle(fixture);
+    expect(described()).toEqual(Array(3).fill('Alt+Shift+Left or Right moves the tab.'));
+    expect(el.querySelectorAll('p.sr-only').length, 'one copy of the instructions').toBe(1);
+    done();
+  });
+
   it('Alt with Shift and the arrow toward the line end moves the focused tab one place; its new place is said; focus stays on it', async () => {
     const { fixture, host, el, tab, said, done } = await render();
     tab('budget').focus();

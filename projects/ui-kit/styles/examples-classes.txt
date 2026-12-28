@@ -1,5 +1,5 @@
 **:data-[part=shell-frame]:h-96
-[&::-webkit-inner-spin-button]:appearance-none
+[&::-webkit-inner-spin-button]:hidden
 [appearance:textfield]
 alert-dash
 alert-outline
@@ -50,6 +50,8 @@ max-w-xl
 max-w-xs
 md:h-96
 md:w-48
+mt-2
+mt-3
 otp
 p-4
 radio
@@ -83,4 +85,5 @@ w-36
 w-40
 w-64
 w-[64rem]
+w-auto
 whitespace-pre-wrap

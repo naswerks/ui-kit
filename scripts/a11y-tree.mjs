@@ -73,7 +73,9 @@ try {
       lines.push(`## ${id}`, '', tree || '(nothing)', '');
       trees += 1;
       const openers = stage.locator(OPENERS);
-      for (let i = 0; i < (await openers.count()); i += 1) {
+      // The openers an example has at rest. An open menu's items match too, and they belong to the popup that is being read.
+      const atRest = await openers.count();
+      for (let i = 0; i < atRest; i += 1) {
         const opener = openers.nth(i);
         const isDialog = await opener.evaluate((element) => element.localName === 'dialog');
         if (!isDialog && !(await opener.isVisible())) continue;

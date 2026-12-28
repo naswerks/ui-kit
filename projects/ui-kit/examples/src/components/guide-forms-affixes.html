@@ -1,0 +1,18 @@
+<nas-field label="Shop address">
+  <label class="input w-full">
+    <span class="text-base-content/70">https://</span>
+    <input nasFieldInput type="text" [formField]="parcel.shop" />
+  </label>
+</nas-field>
+<nas-field label="Weight">
+  <label class="input w-full">
+    <input nasFieldInput type="number" [formField]="parcel.weight" />
+    <span class="text-base-content/70">kg</span>
+  </label>
+</nas-field>
+<nas-field label="Password">
+  <div class="input w-full">
+    <input nasFieldInput [type]="shown() ? 'text' : 'password'" [formField]="parcel.password" />
+    <button type="button" class="btn btn-ghost btn-xs" [attr.aria-pressed]="shown()" (click)="shown.set(!shown())">Show</button>
+  </div>
+</nas-field>

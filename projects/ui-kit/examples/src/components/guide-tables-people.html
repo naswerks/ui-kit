@@ -1,0 +1,22 @@
+<div class="flex flex-col gap-2">
+  <div class="h-72 rounded-box border border-base-300 bg-base-100" nasTableScroll [nasTableScrollFill]="false" tabindex="0" aria-label="People">
+    <table class="table table-fixed w-full" [nasTable]="list" nasInfiniteScroll>
+      <thead nasStickyHeader>
+        <tr>
+          <th class="w-2/3" nasColumnSort="name">Name</th>
+          <th class="w-1/3">Team</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (row of list.rows(); track row.id) {
+          <tr class="hover:bg-base-200" [nasTableRow]="row.id">
+            <td><button type="button" class="link link-hover text-start font-medium" nasTableRowLink (click)="opened.set(row.name)">{{ row.name }}</button></td>
+            <td>{{ row.team }}</td>
+          </tr>
+        }
+      </tbody>
+      <tbody nasTableState></tbody>
+    </table>
+  </div>
+  <p class="m-0 text-sm" role="status">{{ opened() ? 'Opened: ' + opened() : '' }}</p>
+</div>

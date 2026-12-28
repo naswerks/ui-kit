@@ -2,7 +2,7 @@ import { Overlay, type OverlayRef } from '@angular/cdk/overlay';
 import { TemplatePortal } from '@angular/cdk/portal';
 import { Directive, ElementRef, OnDestroy, TemplateRef, ViewContainerRef, inject, input, output, signal } from '@angular/core';
 import { addAriaIds, NAS_UI_KIT, NasIds, ɵinjectLayer as injectLayer } from '@naswerks/ui-kit/core';
-import { ɵpanelPositions as panelPositions } from '@naswerks/ui-kit/forms/common';
+import { ɵfollowScroll as followScroll, ɵpanelPositions as panelPositions } from '@naswerks/ui-kit/forms/common';
 
 /**
  * The popover's panel: the list panel's surface, edge and depth, sized by its content. A column: the CDK makes every overlay pane
@@ -72,6 +72,8 @@ export class NasPopover implements OnDestroy {
   private readonly triggerId = inject(NasIds).next('nas-popover-trigger');
   private readonly layer = injectLayer();
   private ref: OverlayRef | null = null;
+  /** Stops following the page's scrolling: set while the panel is open. */
+  private unfollow: (() => void) | null = null;
 
   protected toggle(): void {
     if (this.isShown()) this.close(true);
@@ -106,6 +108,12 @@ export class NasPopover implements OnDestroy {
     ref.keydownEvents().subscribe((event) => this.layer.hear(event));
     this.ref = ref;
     this.layer.opened({ kind: 'over', panel: ref.overlayElement, opener: trigger, close: (why) => this.close(why === 'escape') });
+    this.unfollow = followScroll(
+      trigger.ownerDocument,
+      () => this.ref,
+      () => trigger,
+      () => this.close(false),
+    );
     this.isShown.set(true);
     this.opened.emit();
   }
@@ -113,6 +121,8 @@ export class NasPopover implements OnDestroy {
   /** Closes the panel. Set `refocus` to return focus to the button. */
   close(refocus: boolean): void {
     if (!this.ref) return;
+    this.unfollow?.();
+    this.unfollow = null;
     this.ref.dispose();
     this.ref = null;
     this.layer.closed();
@@ -122,6 +132,7 @@ export class NasPopover implements OnDestroy {
   }
 
   ngOnDestroy(): void {
+    this.unfollow?.();
     this.ref?.dispose();
     this.ref = null;
   }

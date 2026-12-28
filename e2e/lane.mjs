@@ -133,7 +133,19 @@ export async function closePopup(page, opener) {
     return;
   }
   await page.keyboard.press('Escape');
-  if ((await opener.getAttribute('aria-expanded')) === 'true') await opener.click();
+  const handle = await opener.elementHandle();
+  const collapsed = (timeout) =>
+    page
+      .waitForFunction((element) => element.getAttribute('aria-expanded') !== 'true', handle, { timeout })
+      .then(
+        () => true,
+        () => false,
+      );
+  // Escape's effect lands in the engine's next turn, as a click's does: a click sent before it lands opens the popup again.
+  if (!(await collapsed(1000))) {
+    await opener.click();
+    await collapsed(3000);
+  }
   await page.mouse.move(0, 0);
   await settled(page);
 }
