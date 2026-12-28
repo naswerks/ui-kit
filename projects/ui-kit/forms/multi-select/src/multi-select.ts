@@ -3,7 +3,10 @@ import { NgTemplateOutlet } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
+  DestroyRef,
   ElementRef,
+  Renderer2,
+  afterNextRender,
   booleanAttribute,
   computed,
   contentChild,
@@ -240,6 +243,18 @@ export class NasMultiSelect extends NasPickerInputs<string> implements FormValue
   private readonly trigger = viewChild.required<ElementRef<HTMLButtonElement>>('trigger');
   private readonly panel = viewChild(NasListPanel);
 
+  constructor() {
+    super();
+    const renderer = inject(Renderer2);
+    const destroyRef = inject(DestroyRef);
+    // A chip's remove control is inside the trigger, a button, which may hold nothing that takes focus. So the trigger hears the
+    // press itself, on its way down to the control and before its engine would: the engine never hears it.
+    afterNextRender(() => {
+      const heard = (event: MouseEvent) => this.onRemovePress(event);
+      destroyRef.onDestroy(renderer.listen(this.trigger().nativeElement, 'click', heard, { capture: true }));
+    });
+  }
+
   protected override isOpen(): boolean {
     return this.isShown();
   }
@@ -271,21 +286,28 @@ export class NasMultiSelect extends NasPickerInputs<string> implements FormValue
     return this.removable() && this.changeable() && !pick.disabled;
   }
 
+  protected keyOf(pick: NasOption<string>): string {
+    return this.key()(pick.value);
+  }
+
   protected removeId(pick: NasOption<string>): string | null {
-    return testIdOf(this.testId(), `remove-${testIdKey(this.key()(pick.value))}`);
+    return testIdOf(this.testId(), `remove-${testIdKey(this.keyOf(pick))}`);
   }
 
   /**
-   * A press on a chip's remove control takes that pick off, as unticking its row does. The press is the chip's alone: the trigger
-   * around it hears none, so its list neither opens nor closes. Focus goes to the trigger first, which a browser that gives a
-   * pressed button none would leave elsewhere, so the control has been entered before its value changes.
+   * A press that lands on a chip's remove control takes that pick off, as unticking its row does. The press goes no further: the
+   * trigger's engine hears none, so the list neither opens nor closes. Focus goes to the trigger first, which a browser that gives
+   * a pressed button none would leave elsewhere, so the control has been entered before its value changes.
    */
-  protected onRemove(pick: NasOption<string>, event: Event): void {
+  private onRemovePress(event: MouseEvent): void {
+    const control = (event.target as Element | null)?.closest?.('[data-part="multi-select-remove"]');
+    if (!control) return;
     event.preventDefault();
     event.stopPropagation();
-    if (!this.removes(pick)) return;
+    const key = control.getAttribute('data-key');
+    const pick = this.chips().find((chip) => this.keyOf(chip) === key);
+    if (!pick || !this.removes(pick)) return;
     this.trigger().nativeElement.focus();
-    const key = this.key()(pick.value);
     this.apply(this.picked().filter((k) => k !== key));
   }
 

@@ -28,12 +28,13 @@
 
 <!-- A chip's remove control, written once for a pick and for a value that is no longer an option. The trigger is a button, which
      may hold no button and nothing with a tabindex: the control is a span with the button role, reached by a pointer and by a
-     screen reader's own cursor, never by Tab. Its box is 16px; the area that takes a press is 24px. -->
+     screen reader's own cursor, never by Tab, and the trigger hears the press on it. Its box is 16px; the area that takes a
+     press is 24px. -->
 <ng-template #removeControl let-chip>
   @if (removes(chip)) {
     <span role="button"
           class="relative -ms-1 -me-1 inline-flex h-4 w-4 shrink-0 cursor-pointer items-center justify-center rounded-full after:absolute after:-inset-1 hover:bg-current/20"
-          [attr.aria-label]="words.remove(chip.label)" [nasTestId]="removeId(chip)" data-part="multi-select-remove" (click)="onRemove(chip, $event)">
+          [attr.aria-label]="words.remove(chip.label)" [attr.data-key]="keyOf(chip)" [nasTestId]="removeId(chip)" data-part="multi-select-remove">
       <nas-glyph name="close" class="h-3 w-3" />
     </span>
   }
