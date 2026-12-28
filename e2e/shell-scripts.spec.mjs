@@ -59,17 +59,19 @@ for (const engine of ['chromium', 'firefox', 'webkit']) {
       hidden.className = 'sr-only';
       hidden.textContent = 'Copied';
       content.querySelector('[data-line="120"]').after(hidden);
-      const before = content.getBoundingClientRect().top;
       const line = content.querySelector('[data-line="60"]');
       line.scrollIntoView({ block: 'start' });
+      const frame = document.querySelector('[data-part="shell-frame"]');
+      // The demo's own page scrolls too, so each place is read from the shell's.
+      const from = (element, box) => Math.abs(Math.round(element.getBoundingClientRect().top - box.getBoundingClientRect().top));
       return {
         placedBy: hidden.offsetParent?.getAttribute('data-part'),
-        moved: content.getBoundingClientRect().top - before,
-        frame: document.querySelector('[data-part="shell-frame"]').scrollTop,
-        line: Math.abs(Math.round(line.getBoundingClientRect().top - before)),
+        column: from(document.querySelector('[data-part="shell-column"]'), frame),
+        frame: frame.scrollTop,
+        line: from(line, content),
       };
     });
-    expect(jumped).toEqual({ placedBy: 'shell-frame', moved: 0, frame: 0, line: 0 });
+    expect(jumped).toEqual({ placedBy: 'shell-frame', column: 0, frame: 0, line: 0 });
     await browser.close();
   });
 }
