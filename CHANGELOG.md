@@ -29,6 +29,7 @@ a new guide shows how to match a design system.
   has `data-required`, `data-empty` and `data-invalid`, for your stylesheet.
 - **Wizard frame:** the `[frame-moves]` slot takes your own footer in place of Back and Next, with `back()` and `next()` to move the steps.
 - **Detail list and sidebar:** the list, its labels and values, and a sidebar group's name each have a `data-part`.
+- **Theme checks:** `checkPlainTheme` reads a theme written with hex colors too. It read `oklch()` alone.
 - **Guides:** "Your design system" shows where colors, shapes, sizes and your own rules go. Testing says what a test waits for while a
   table or a page loads, and Recipes shows a panel beside every page.
 

@@ -191,7 +191,7 @@ Finds colors in a daisyUI theme that are hard to read as text.
 Import it from `@naswerks/ui-kit/engine`. It doesn't use Angular, so it also runs in a script.
 [daisyUI themes](../../guide/customize/themes.md#daisyui-themes) explains what to do with the result.
 
-Pass the CSS of your theme, with its colors in `oklch()`, or an object with the colors.
+Pass the CSS of your theme, with its colors in `oklch()` or as hex colors, or an object with the colors.
 
 ```ts
 import { readFileSync } from 'node:fs';
