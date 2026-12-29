@@ -396,6 +396,7 @@ export const words: NasWords = {
     search: 'Search the tree',
     empty: 'Nothing matches',
     actions: (item) => `Actions for ${item}`,
+    actionsHint: "Shift+F10 opens an item's actions.",
   },
   units: {
     percent: '%',
