@@ -30,3 +30,12 @@ export { NasListPanel, type NasListDismiss, type NasListPoint, type NasListWidth
 export type { NasMenuItem } from './list-panel/menu-item';
 export { NasOptionList, type NasListLead } from './list-panel/option-list';
 export { NasOptionRow } from './option-row/option-row';
+export {
+  numberMarks as ɵnumberMarks,
+  parseTyped as ɵparseTyped,
+  showTypedNow as ɵshowTypedNow,
+  takenText as ɵtakenText,
+  takesTyped as ɵtakesTyped,
+  typedText as ɵtypedText,
+  ungroupedText as ɵungroupedText,
+} from './typed-number/typed-number';

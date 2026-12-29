@@ -37,6 +37,7 @@ import { NasConfigField } from '@naswerks/ui-kit/forms/config-field';
 import { NasDateRange } from '@naswerks/ui-kit/forms/date-range';
 import { NasCalendar, NasCalendarRange } from '@naswerks/ui-kit/forms/calendar';
 import { NasMoneyBox } from '@naswerks/ui-kit/forms/money-box';
+import { NasNumberBox } from '@naswerks/ui-kit/forms/number-box';
 import { NasBulletList } from '@naswerks/ui-kit/forms/bullet-list';
 import { NasTree } from '@naswerks/ui-kit/lists/tree';
 import { NasReorderList } from '@naswerks/ui-kit/lists/reorder';
@@ -82,6 +83,7 @@ const PEOPLE: readonly Person[] = Array.from({ length: 60 }, (_, i) => ({
     NasFollowBottom,
     NasGrow,
     NasMoneyBox,
+    NasNumberBox,
     NasProgress,
     NasReorderList,
     NasSplitter,

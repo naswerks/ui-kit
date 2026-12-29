@@ -343,6 +343,23 @@ test('keys: Shift+F10 opens a context menu at its area, the list takes focus, th
   await expect(page.getByRole('menu')).toHaveCount(0);
 });
 
+test('keys: the number box steps by the arrows and the page keys, and Home and End go to its bounds', async ({ page }) => {
+  await openPart(page, 'number-box');
+  const box = example(page, 'number-box-decimals').getByRole('spinbutton', { name: 'Weight' });
+  await box.focus();
+  await expect(box).toHaveValue('72.5');
+  await page.keyboard.press(key('ArrowUp'));
+  await expect(box).toHaveValue('73');
+  await page.keyboard.press(key('PageDown'));
+  await expect(box).toHaveValue('68');
+  await page.keyboard.press(key('Home'));
+  await expect(box).toHaveValue('0');
+  await page.keyboard.press(key('End'));
+  await expect(box).toHaveValue('500');
+  await page.keyboard.press(key('Tab'));
+  await expect(box).toHaveValue('500 kg');
+});
+
 test('keys: the money box takes digits to its places, and leaving it formats the amount', async ({ page }) => {
   await openPart(page, 'money-box');
   const box = example(page, 'money-box-price').getByRole('textbox', { name: 'Price' });

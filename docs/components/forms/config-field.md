@@ -1,7 +1,7 @@
 ---
 title: 'Config field'
 description: 'Shows the right control for a setting: text, number, toggle or choice.'
-order: 12
+order: 13
 keywords:
   - 'settings'
   - 'configuration'
