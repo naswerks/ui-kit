@@ -15,6 +15,6 @@ export class DemoRoot {
   protected readonly parts = NAS_EXAMPLES.map((entry) => entry.id);
   /** The four table screens: a plain list, a working list, a permission table and a matching table. */
   protected readonly tableScreens = ['table-plain', 'table-working', 'table-permissions', 'table-matching'];
-  /** The screens that walk several parts together: the record editor and the wizard lab. */
-  protected readonly screens = ['record-editor', 'wizard-lab'];
+  /** The screens that walk several parts together: the wide table, the record editor and the wizard lab. */
+  protected readonly screens = ['table-wide', 'record-editor', 'wizard-lab'];
 }
