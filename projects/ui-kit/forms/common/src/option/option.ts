@@ -94,6 +94,9 @@ export const cutLineId = (listId: string): string => `${listId}-cut`;
 /** The id of a list's line that says its options could not be loaded (`{id}-failed`): what the picker is described by meanwhile. */
 export const failedLineId = (listId: string): string => `${listId}-failed`;
 
+/** The id of a list's line that says it has nothing to choose (`{id}-empty`), where its opener is described by it. */
+export const emptyLineId = (listId: string): string => `${listId}-empty`;
+
 /** The id of a list's Retry row (`{id}-retry`), which asks again for options that could not be loaded. */
 export const retryRowId = (listId: string): string => `${listId}-retry`;
 
