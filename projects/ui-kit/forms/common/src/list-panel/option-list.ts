@@ -38,7 +38,8 @@ export interface NasListLead {
  * (`ngOption`, its value the option's key, its id `{list}-option-{key}`, its label for the typeahead), and the quiet lines that
  * are never options: the options on their way, options that could not be loaded (`{list}-failed`, with a Retry row under it), nothing
  * to choose, and how many the list left out (`{list}-cut`). A text box is described by the failure and the cut. With `emptyHeard` the
- * line for nothing to choose is `{list}-empty` and hidden from the list, which then holds nothing: its opener is described by it. A row is drawn picked by the opener's picked keys, never by the engine's, so a disabled value a list no longer offers still shows picked.
+ * line for nothing to choose is `{list}-empty` and hidden from the list, which then holds nothing: its opener is described by it, as
+ * the select, the multi-select and the combobox are. A row is drawn picked by the opener's picked keys, never by the engine's, so a disabled value a list no longer offers still shows picked.
  */
 @Component({
   selector: 'nas-option-list',
