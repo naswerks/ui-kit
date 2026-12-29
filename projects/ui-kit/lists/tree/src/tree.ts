@@ -159,6 +159,7 @@ export class NasTree extends NasControlState implements FormValueControl<readonl
     search: 'Search the tree',
     empty: 'Nothing matches',
     actions: (item) => `Actions for ${item}`,
+    actionsHint: "Shift+F10 opens an item's actions.",
   });
   /** The menu of a row's actions. */
   private readonly menu = injectMovesMenu();
@@ -167,6 +168,8 @@ export class NasTree extends NasControlState implements FormValueControl<readonl
   /** A rest opened the menu: the click that follows the finger's lift is no press on the row. */
   private rested = false;
   protected readonly treeId = inject(NasIds).next('nas-tree');
+  /** The line that describes a tree whose items have actions. */
+  protected readonly actionsHintId = `${this.treeId}-actions-hint`;
   private readonly tree = viewChild.required<ElementRef<HTMLElement>>('tree');
   private readonly scroller = viewChild.required<ElementRef<HTMLElement>>('scroller');
 

@@ -112,5 +112,5 @@ can't be chosen. An item with no actions gets no button.
 It uses the `tree` and `treeitem` roles. Screen readers hear each item's level, position and whether it's open or partly checked.
 
 The menu of actions is named after its item, such as "Actions for Budget". The button on each row is for the mouse and for touch, so
-it isn't a tab stop: Shift + F10 or the Menu key opens the same menu for the current item. When the menu closes, focus returns to the
-tree. You can change the menu's name with `words.tree`.
+it isn't a tab stop: Shift + F10 or the Menu key opens the same menu for the current item. Screen readers hear that key when the tree
+takes focus. When the menu closes, focus returns to the tree. You can change the menu's name and that sentence with `words.tree`.

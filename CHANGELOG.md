@@ -10,7 +10,7 @@ a tree's items, a footer under a list, buttons in a side panel's header, and a w
 
 ### Breaking
 
-- **`NasWords`:** the `tree` group gains `actions`. If you write the whole `NasWords` object, add it.
+- **`NasWords`:** the `tree` group gains `actions` and `actionsHint`. If you write the whole `NasWords` object, add them.
 
 ### Added
 
@@ -20,7 +20,7 @@ a tree's items, a footer under a list, buttons in a side panel's header, and a w
 - **Side panel:** the `[panel-header-actions]` slot takes buttons in its header, before the close button. `--nas-side-panel-width` gives
   it a width of your own, such as `40%`.
 - **Tree:** `nodeActions` gives an item a menu of actions. A button at the end of its row opens it, and so do a right-click, Shift+F10
-  or the Menu key, and a finger held on the row. `actionPicked` says which action was chosen.
+  or the Menu key, and a finger held on the row. `actionPicked` says which action was chosen. Screen readers hear which key opens it.
 - **List frame:** the `[frame-footer]` slot stays in view under the list while it scrolls.
 - **Editor frame:** the link of the section in view is marked with `aria-current`.
 - **Combobox:** `noMatchText` shows a line when the text matches no suggestion. Without it the list closes, as before.

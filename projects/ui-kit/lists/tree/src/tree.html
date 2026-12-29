@@ -17,6 +17,7 @@
     [attr.aria-required]="(checkable() && required()) || null"
     [attr.aria-disabled]="disabled() || null"
     [attr.aria-busy]="pending() || null"
+    [nasDescribedBy]="nodeActions() ? actionsHintId : null"
     [nasTestId]="testId()"
     data-part="tree"
     (keydown)="onKeydown($event)"
@@ -82,3 +83,7 @@
     }
   </div>
 </div>
+@if (nodeActions()) {
+  <!-- The row's button is the pointer's alone, so the tree says which key opens an item's actions -->
+  <p class="sr-only" [id]="actionsHintId">{{ words.actionsHint }}</p>
+}

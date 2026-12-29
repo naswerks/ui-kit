@@ -366,6 +366,21 @@ describe("nas-tree: a node's actions", () => {
     return { fixture, host: fixture.componentInstance, el, tree, row, more, active, done };
   };
 
+  it('a tree whose items have actions is described by the key that opens them; a tree without is not', async () => {
+    const { tree, done } = await render();
+    const hint = document.getElementById(tree.getAttribute('aria-describedby') ?? '');
+    expect(hint?.textContent).toBe("Shift+F10 opens an item's actions.");
+    expect(hint?.classList.contains('sr-only'), 'heard, not seen').toBe(true);
+    done();
+
+    const plain = TestBed.createComponent(NasTree);
+    plain.componentRef.setInput('nodes', TREE);
+    document.body.appendChild(plain.nativeElement);
+    await settle(plain);
+    expect((plain.nativeElement as HTMLElement).querySelector('[role="tree"]')!.hasAttribute('aria-describedby')).toBe(false);
+    plain.nativeElement.remove();
+  });
+
   it("a node with actions has a button at the end of its row, the pointer's alone; a node with none has no button", async () => {
     const { row, more, done } = await render();
     const button = more('sales')!;
