@@ -3,10 +3,10 @@
 Every change a host can see is listed here, under the version that ships it. Under `0.x`, a removed or changed name is a minor
 release with a **Breaking** line, an addition is a minor release, and a fix is a patch.
 
-## Unreleased
+## 0.12.0 — 2026-12-29
 
-A faster table, measured: long lists, wide tables and many updates, each beside AG Grid in a script you can run. A list on a server can
-be scrolled anywhere, and a GraphQL field loads a table with one function.
+A faster table, measured: long lists, wide tables and many updates, each beside a leading enterprise data grid in a script you can
+run. A list on a server can be scrolled anywhere, and a GraphQL field loads a table with one function.
 
 ### Breaking
 
@@ -24,7 +24,7 @@ be scrolled anywhere, and a GraphQL field loads a table with one function.
 - **Virtual rows:** they take what `groupRows` returns, so a long grouped list draws only its rows on screen. They draw a placeholder
   row for a row that isn't loaded yet, and a list taller than a browser can draw.
 - **Filters:** `matchColumnFilters` filters an array by the header filters.
-- **Docs:** the Table speed guide has stress tests to run and the measured numbers. `bench/` in the repository holds the script.
+- **Docs:** the Table performance guide has stress tests to run and the measured numbers. `bench/` in the repository holds the script.
 
 ### Changed
 
