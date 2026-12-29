@@ -3,7 +3,7 @@
 Every change a host can see is listed here, under the version that ships it. Under `0.x`, a removed or changed name is a minor
 release with a **Breaking** line, an addition is a minor release, and a fix is a patch.
 
-## Unreleased
+## 0.10.0 — 2026-12-28
 
 A number input, remove buttons on a multi-select's chips, and a click way for everything you can drag. A field's label can stand
 beside its control, toasts can show in another corner, and a new guide shows how to match a design system.
@@ -54,7 +54,6 @@ beside its control, toasts can show in another corner, and a new guide shows how
 ### Fixed
 
 - **Field:** the loading placeholder is as tall as the control. It was 4 pixels tall.
-
 - **A press beside an open list, menu or popover:** it closes that one alone, also right after another was closed the same way. A
   press about a second after the last could close the dialog around it too.
 
