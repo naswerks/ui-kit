@@ -37,7 +37,9 @@
     "goldens": "node scripts/goldens.mjs",
     "words": "node scripts/words.mjs --write",
     "census": "node scripts/spec-census.mjs",
-    "check:floors": "node scripts/smoke.mjs --floor"
+    "check:floors": "node scripts/smoke.mjs --floor",
+    "bench": "node bench/run/check.mjs",
+    "bench:compare": "node bench/run/compare.mjs"
   },
   "devDependencies": {
     "@angular/aria": "22.3.0",

@@ -1,0 +1,29 @@
+{
+  "name": "ui-kit-table-bench",
+  "version": "0.0.0",
+  "private": true,
+  "description": "The table benchmark of @naswerks/ui-kit: the kit's table and AG Grid Community draw the same rows in one Angular app, and a script measures both in Chromium.",
+  "license": "MIT",
+  "dependencies": {
+    "@angular/common": "22.3.0",
+    "@angular/compiler": "22.3.0",
+    "@angular/core": "22.3.0",
+    "@angular/platform-browser": "22.3.0",
+    "ag-grid-angular": "37.0.0",
+    "ag-grid-community": "37.0.0",
+    "daisyui": "5.8.3",
+    "rxjs": "7.8.2",
+    "tailwindcss": "4.3.5",
+    "tslib": "2.9.1"
+  },
+  "devDependencies": {
+    "@angular/build": "22.3.0",
+    "@angular/cli": "22.3.0",
+    "@angular/compiler-cli": "22.3.0",
+    "@tailwindcss/postcss": "4.3.5",
+    "graphql": "17.1.0",
+    "playwright": "1.66.1",
+    "postcss": "8.5.34",
+    "typescript": "6.0.3"
+  }
+}
