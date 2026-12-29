@@ -128,6 +128,7 @@
     "./table/cell-error": "./table/cell-error/src/public-api.ts",
     "./table/tree": "./table/tree/src/public-api.ts",
     "./table/columns": "./table/columns/src/public-api.ts",
+    "./table/graphql": "./table/graphql/src/public-api.ts",
     "./engine": "./engine/src/public-api.ts",
     "./theme": "./theme/src/public-api.ts",
     "./shell": "./shell/src/public-api.ts",
