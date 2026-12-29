@@ -106,6 +106,7 @@ import { NasExampleNavTreeForms } from './components/nav-tree-forms';
 import { NasExampleNavTreeGroups } from './components/nav-tree-groups';
 import { NasExampleNavbarSeams } from './components/navbar-seams';
 import { NasExampleNumberBoxDecimals } from './components/number-box-decimals';
+import { NasExampleNumberBoxRefused } from './components/number-box-refused';
 import { NasExampleNumberBoxStepper } from './components/number-box-stepper';
 import { NasExamplePopoverCard } from './components/popover-card';
 import { NasExampleShellFrame } from './components/shell-frame';
@@ -773,6 +774,25 @@ export const NAS_EXAMPLES: readonly NasExampleEntry[] = [
         source: SOURCES['combobox-patterns']!,
       },
       {
+        id: 'combobox-no-match',
+        name: 'no-match',
+        caption: 'Type a city that is not in the list, such as Paris. When you stop typing, the list says that no city matches.',
+        inputs: {
+          label: 'City',
+          placeholder: 'Type a city',
+          noMatchText: 'No city matches',
+          options: [
+            { value: 'Lisbon', label: 'Lisbon' },
+            { value: 'Porto', label: 'Porto' },
+            { value: 'Dublin', label: 'Dublin' },
+            { value: 'Cork', label: 'Cork' },
+          ],
+          value: '',
+        },
+        poster: MARKUP,
+        source: SOURCES['combobox-no-match']!,
+      },
+      {
         id: 'combobox-people',
         name: 'people',
         caption: 'Suggestions loaded from a server as you type. The text you typed is kept when nothing matches.',
@@ -910,6 +930,14 @@ export const NAS_EXAMPLES: readonly NasExampleEntry[] = [
         component: NasExampleNumberBoxStepper,
         poster: MARKUP,
         source: SOURCES['number-box-stepper']!,
+      },
+      {
+        id: 'number-box-refused',
+        name: 'refused',
+        caption: 'Type a letter, a minus sign or a fourth digit. The hint says why the input did not take it.',
+        component: NasExampleNumberBoxRefused,
+        poster: MARKUP,
+        source: SOURCES['number-box-refused']!,
       },
     ],
   },

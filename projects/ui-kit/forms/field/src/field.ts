@@ -122,7 +122,8 @@ const FIELD_ERRORS: Readonly<Record<string, string>> = {
  * buttons make the frame their group (`role="radiogroup"`), named, described, required and invalid as one. The required mark
  * follows the label; the control says `aria-required` itself. The error shows once a person has been in the field and changed it, or
  * once the form has been submitted (`submitted`): the error's own words, else the kit's word for its kind. A text box may carry a
- * leading glyph (`[field-leading]`) and a clear button (`clearable`).
+ * leading glyph (`[field-leading]`) and a clear button (`clearable`). In preview and read-only the value is drawn as text, its line
+ * breaks kept.
  */
 @Component({
   selector: 'nas-field',

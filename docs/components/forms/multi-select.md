@@ -54,7 +54,7 @@ testIds:
     desc: 'The Retry button.'
 kind: 'part'
 since: '0.1.0'
-changed: '0.10.0'
+changed: '0.11.0'
 card:
   example: 'multi-select-roles'
 ---
@@ -76,7 +76,7 @@ multi-select-none
 ## Remove buttons
 
 Set `removable` to add a remove button to each selected option. A click removes that option, and the list stays as it is, open or closed.
-A locked option has no remove button.
+A locked option has no remove button. A selected value that is no longer an option has one too, so the user can remove it there.
 
 ```example
 multi-select-removable

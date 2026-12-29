@@ -52,7 +52,7 @@ testIds:
     desc: 'The error message.'
 kind: 'part'
 since: '0.2.0'
-changed: '0.10.0'
+changed: '0.11.0'
 card:
   example: 'field-order'
   scale: 0.5
@@ -65,7 +65,8 @@ card:
 
 ## States
 
-Click through the states, then press Submit with the field empty.
+Click through the states, then press Submit with the field empty. In `preview` and `read-only` the field shows the value as text. A value
+with several lines, such as a text area's, keeps its line breaks.
 
 ```example
 field-states
@@ -114,3 +115,6 @@ Clicking the label moves focus to the control. The clear button empties it and k
 
 The label, hint and error are connected to the control for you, also with server rendering. For a control with several inputs, such as a date
 range or radio buttons, the label names the whole group.
+
+To put several checkboxes in one field, make them [a control of your own](custom-controls.md#fields): give the element around them
+`role="group"` and return it from `labelTarget()`. The label then names the group, and the hint and the error describe it.

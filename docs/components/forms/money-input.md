@@ -18,6 +18,7 @@ testIds:
     desc: 'The input.'
 kind: 'part'
 since: '0.4.0'
+changed: '0.11.0'
 card:
   example: 'money-box-price'
 ---
@@ -36,6 +37,9 @@ money-box-price
 
 Use `digits` and `decimals` to limit how much can be typed. Set `[min]="0"` to block negative amounts. `min` and `max` don't show an error, so
 check them in your form too.
+
+The input shows no message when it refuses a key. Listen to `refused` to show your own, as the
+[number input](number-input.md#say-why-a-key-was-refused) does.
 
 ## Keyboard
 

@@ -24,7 +24,12 @@
   <nas-option-row ngOption #retryEngine="ngOption" [value]="retryOption.value" [id]="retryId()" [label]="retryOption.label" [option]="retryOption"
                   [highlighted]="highlight() && retryEngine.active()" mark="none" [testId]="retryTestId()" data-part="list-retry" />
 } @else if (options().length === 0 && empty(); as words) {
-  <div [class]="noteClass" role="presentation" data-part="list-empty">{{ words }}</div>
+  @if (emptyHeard()) {
+    <!-- Heard as the description of the control that opened the list, and no child of the listbox, which holds options alone -->
+    <div [class]="noteClass" aria-hidden="true" [id]="emptyId()" data-part="list-empty">{{ words }}</div>
+  } @else {
+    <div [class]="noteClass" role="presentation" data-part="list-empty">{{ words }}</div>
+  }
 }
 @if (more() > 0) {
   <div [class]="noteClass" role="presentation" [id]="cutId()" data-part="list-cut">{{ cutWords() }}</div>

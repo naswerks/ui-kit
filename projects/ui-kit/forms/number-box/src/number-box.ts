@@ -10,6 +10,7 @@ import {
   input,
   linkedSignal,
   model,
+  output,
   signal,
   viewChild,
 } from '@angular/core';
@@ -26,11 +27,12 @@ import {
   NasControlState,
   ɵnumberMarks as numberMarks,
   ɵparseTyped as parseTyped,
+  ɵrefusalOf as refusalOf,
   ɵshowTypedNow as showTypedNow,
   ɵtakenText as takenText,
-  ɵtakesTyped as takesTyped,
   ɵtypedText as typedText,
   ɵungroupedText as ungroupedText,
+  type NasNumberRefusal,
 } from '@naswerks/ui-kit/forms/common';
 
 /** The steps each key takes: one for an arrow, ten for Page Up and Page Down. */
@@ -43,7 +45,8 @@ const KEY_STEPS: Readonly<Record<string, number | undefined>> = { ArrowUp: 1, Ar
  * changes nothing, and a minus is taken only when `min` allows a number under zero. The arrow keys change the number by `step`,
  * Page Up and Page Down by ten steps, and Home and End go to `min` and `max` where they are set; with `stepper`, a button on each
  * side does a step too. A step is held to `min`, `max` and `decimals`. Typing is not held to `min` and `max`: they are the form's
- * bounds, which its validators hold.
+ * bounds, which its validators hold. A keystroke or a paste the box refuses is `refused`, with the reason; the box shows nothing
+ * itself.
  *
  * While a person types, the box shows the number as typed; as they leave it shows the same digits, or the host's `format` of them.
  * A number that came past the limits shows whole while it is edited, and can be shortened and changed. A paste may be grouped, by
@@ -93,6 +96,8 @@ export class NasNumberBox extends NasControlState implements FormValueControl<nu
   readonly label = input<string | null>(null);
   /** The test ID. The buttons are `{id}-decrease` and `{id}-increase`. @default null */
   readonly testId = input<string | null>(null);
+  /** The input refused what the user typed or pasted. The value says why. */
+  readonly refused = output<NasNumberRefusal>();
 
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   private readonly marks = numberMarks(inject(LOCALE_ID));
@@ -136,9 +141,9 @@ export class NasNumberBox extends NasControlState implements FormValueControl<nu
     this.box().nativeElement.focus(options);
   }
 
-  /** Whether a person may make the text this: a number within the limits, or no further past them than the text it replaces. */
-  private takes(text: string): boolean {
-    return takesTyped(text, this.typed(), { digits: this.digits(), decimals: this.decimals(), min: this.min() }, this.marks);
+  /** Why a person may not make the text this, or null: it is a number within the limits, or no further past them than the text it replaces. */
+  private refusal(text: string): NasNumberRefusal | null {
+    return refusalOf(text, this.typed(), { digits: this.digits(), decimals: this.decimals(), min: this.min() }, this.marks);
   }
 
   /** Whether a step that way would change the number: the box can be changed, and the number is not at that bound already. */
@@ -160,10 +165,17 @@ export class NasNumberBox extends NasControlState implements FormValueControl<nu
     this.noteEntered();
   }
 
-  /** A keystroke or a paste: kept when the text is still a number being typed, put back when it is not. */
+  /** A keystroke or a paste: kept when the text is still a number being typed; put back when it is not, and `refused` says why. */
   protected onInput(event: Event): void {
-    const text = takenText(event, this.typed(), this.marks, (next) => this.changeable() && this.takes(next));
+    const why: NasNumberRefusal[] = [];
+    const text = takenText(event, this.typed(), this.marks, (next) => {
+      if (!this.changeable()) return false;
+      const refusal = this.refusal(next);
+      if (refusal) why.push(refusal);
+      return refusal === null;
+    });
     if (text !== null) this.write(text, false);
+    else if (why[0]) this.refused.emit(why[0]);
   }
 
   /**
@@ -240,7 +252,7 @@ export class NasNumberBox extends NasControlState implements FormValueControl<nu
   /** Sets the number from a text. */
   writeValueText(text: string): boolean {
     const plain = ungroupedText(text, this.marks);
-    if (!this.changeable() || !this.takes(plain)) return false;
+    if (!this.changeable() || this.refusal(plain) !== null) return false;
     this.write(plain, true);
     this.before = undefined;
     this.noteTouched();

@@ -3,3 +3,4 @@
  * two optional buttons, the number its value. An entry of its own, so a page that never shows it never loads it.
  */
 export { NasNumberBox } from './number-box';
+export type { NasNumberRefusal } from '@naswerks/ui-kit/forms/common';
