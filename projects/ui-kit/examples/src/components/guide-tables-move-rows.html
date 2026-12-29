@@ -1,0 +1,23 @@
+<table class="table" [nasTable]="list">
+  <thead>
+    <tr>
+      <th>Step</th>
+      <th>Owner</th>
+      <th class="w-12"><span class="sr-only">Move</span></th>
+    </tr>
+  </thead>
+  <tbody>
+    @for (row of list.rows(); track row.id; let index = $index) {
+      <tr>
+        <td>{{ row.name }}</td>
+        <td>{{ row.owner }}</td>
+        <td class="text-end">
+          <nas-menu variant="icon" align="end" [label]="'Move ' + row.name" [items]="moves()[index] ?? []" [testId]="'move-' + row.id"
+                    (picked)="move(index, $event)" />
+        </td>
+      </tr>
+    }
+  </tbody>
+  <tbody nasTableState></tbody>
+</table>
+<p class="sr-only" role="status">{{ said() }}</p>

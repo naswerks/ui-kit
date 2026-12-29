@@ -18,6 +18,8 @@ What the kit doesn't have yet. An item leaves the list in the release that adds 
 - **A side panel that users can resize.** Today it has four fixed widths.
 - **A time picker, and a date picker that takes a time.** Today a time is the browser's own input, which looks different in each
   browser.
+- **An action at the end of a select's or a combobox's list,** such as "Create new".
+- **A tree branch that loads when it opens.** Today a tree gets all its nodes at once.
 - **A slider with two handles.** Under consideration.
 - **An example of a sign-in page.**
 - **The kit's text in other languages.** Today it comes in English, and [you add the rest](docs/guide/customize/translate.md).
@@ -42,7 +44,8 @@ What the kit doesn't have yet. An item leaves the list in the release that adds 
 - **`htmlToList` in browsers.** That it runs nothing it finds in the HTML is tested in jsdom, not yet in a browser.
 - **A strict content security policy on a server-rendered page.** Four components write a style attribute there, and a strict
   policy blocks it until the page hydrates. [Installation](docs/guide/get-started/install.md#supported-versions) lists them.
-- **A record of every `data-part`.** One whose name is computed at runtime is not compared between releases.
+- **A record of every `data-part`.** The package's `contracts/hooks.txt` lists them, but one whose name is computed at runtime is not
+  compared between releases.
 - **Test harnesses on the CDK's `ComponentHarness`,** alongside the functions of the
   [testing entry](docs/components/utilities/testing.md). Under consideration.
 - **Helpers for end-to-end tests,** alongside the ones for unit tests. Today [Testing](docs/guide/usage/testing.md) says what to

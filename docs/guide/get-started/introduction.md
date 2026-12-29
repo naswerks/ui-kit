@@ -18,7 +18,8 @@ extra work.
 
 Most of a page is plain HTML with Tailwind and daisyUI classes. The kit adds the components that are hard to build yourself: a select you can
 search, a table that loads as you scroll, a dialog that waits for a save. Use the HTML element first, then a Tailwind class, then a daisyUI
-class, and a kit component when those run out.
+class, and a kit component when those run out. When no component fits, the [Recipes](../usage/recipes.md) and
+[Tables](../usage/tables.md) guides build it from the ones you have.
 
 ## What's included
 
@@ -39,6 +40,21 @@ class, and a kit component when those run out.
 - **Ready for server rendering.** Components support SSR and hydration, with or without zone.js.
 - **Small bundles.** Each page only loads the components it uses.
 - **Easy to test.** Use roles, labels or test IDs to find any component in your tests.
+
+## What the kit leaves to you
+
+The kit is not a data grid and not an application framework. These stay yours:
+
+- **Grid behavior.** Moving between cells with the arrow keys, copying cells from a menu, and drawing only the columns in view. A kit
+  table is an HTML table: Tab moves through its links and controls, and users select and copy text the browser's way.
+- **Your data.** Loading, saving, exporting files, saved filters and saved views. The kit shows what your code gives it and tells your
+  code what the user did.
+- **Rich text.** Put the editor you prefer in a [field](../../components/forms/field.md), as a
+  [custom control](../../components/forms/custom-controls.md).
+- **Your look.** [Your design system](../customize/design-system.md) sets it on the kit's hooks.
+
+When you need something the kit doesn't have, check the recipes first: most pages are a few components put together. If no recipe fits,
+open a feature request in the kit's repository and say what you tried.
 
 ## Next steps
 

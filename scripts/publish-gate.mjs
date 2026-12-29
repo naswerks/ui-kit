@@ -6,7 +6,7 @@
  *
  * - the version has a CHANGELOG section, or, while it is 0.0.0, an Unreleased section with something in it;
  * - `license` is MIT and LICENSE is the MIT license text, in the tarball;
- * - the tarball's files are the package's: the entries and their source maps, the stylesheets, pages/, docs/, skills/, the
+ * - the tarball's files are the package's: the entries and their source maps, the stylesheets, pages/, docs/, skills/, contracts/, the
  *   examples' manifest, README.md, CHANGELOG.md and LICENSE, and nothing private (a spec, a test helper, an environment or key file);
  * - what a coding agent reads is whole: each page of pages/ has its finished page in docs/, none of which names an example by its
  *   id; docs/llms.txt links every one, and each of its links is a file of the tarball; the skill is named for its folder and
@@ -110,7 +110,7 @@ if (dryRun.status !== 0) {
 }
 const packed = JSON.parse(dryRun.stdout)[0].files.map((f) => f.path);
 const ALLOWED =
-  /^(package\.json|README\.md|CHANGELOG\.md|LICENSE|examples-manifest\.json|first-paint\.js|fesm2022\/[\w-]+\.mjs(\.map)?|types\/[\w-]+\.d\.ts|styles\/[\w-]+\.(css|txt)|pages\/.+\.(md|yaml)|docs\/(llms\.txt|.+\.md)|skills\/[\w-]+\/SKILL\.md)$/;
+  /^(package\.json|README\.md|CHANGELOG\.md|LICENSE|examples-manifest\.json|first-paint\.js|fesm2022\/[\w-]+\.mjs(\.map)?|types\/[\w-]+\.d\.ts|styles\/[\w-]+\.(css|txt)|pages\/.+\.(md|yaml)|docs\/(llms\.txt|.+\.md)|skills\/[\w-]+\/SKILL\.md|contracts\/(api|hooks)\.txt)$/;
 const stray = packed.filter((p) => !ALLOWED.test(p));
 require_(stray.length === 0, `files outside the package's own: ${stray.join(', ')}`);
 for (const needed of [
@@ -125,6 +125,8 @@ for (const needed of [
   'styles/classes.txt',
   'docs/llms.txt',
   'skills/ui-kit/SKILL.md',
+  'contracts/api.txt',
+  'contracts/hooks.txt',
 ]) {
   require_(packed.includes(needed), `${needed} is not in the tarball`);
 }

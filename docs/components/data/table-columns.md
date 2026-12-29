@@ -71,7 +71,7 @@ testIds:
     desc: 'Filters: the Clear all button.'
 kind: 'part'
 since: '0.3.0'
-changed: '0.10.0'
+changed: '0.11.0'
 card:
   example: 'column-sort-names'
   scale: 0.65
@@ -97,6 +97,9 @@ Add `nasColumnFilter="shelf"` to an `<input>` or `<select>` in the header. The t
 `nas-filter-chips` to show the active filters. For your own control, call `setColumnFilter`.
 
 When a user clears a filter, its key is gone from `filter`, so read it as `filter.name ?? ''` in your `load` function.
+
+A filter's value can also be a list. Call `setColumnFilter` with the list from a [multi-select](../forms/multi-select.md), and your `load`
+function gets that list. Its chip shows the values joined.
 
 ```example
 filter-chips-columns

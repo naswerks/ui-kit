@@ -189,6 +189,16 @@ In the app shell, the splitter fills the page area and each side scrolls by itse
 </nas-shell>
 ```
 
+## A page of links
+
+For a page that only links to other pages, such as a settings menu, use the
+[dashboard layout](../../components/layout/page-layouts.md#dashboard-frame) with a card for each link. Each card is an `<a>` with daisyUI's
+`card` class:
+
+```example
+guide-recipes-links
+```
+
 ## Workspace tabs
 
 Some apps let users keep several pages open at once. You can build that with the [tabs](../../components/navigation/tabs.md), a

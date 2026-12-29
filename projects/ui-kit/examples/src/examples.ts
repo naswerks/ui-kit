@@ -180,6 +180,10 @@ import { NasExampleGuideRecipesCompact } from './components/guide-recipes-compac
 import { NasExampleGuideRecipesDisabled } from './components/guide-recipes-disabled';
 import { NasExampleGuideRecipesFormError } from './components/guide-recipes-form-error';
 import { NasExampleGuideRecipesPanel } from './components/guide-recipes-panel';
+import { NasExampleGuideRecipesLinks } from './components/guide-recipes-links';
+import { NasExampleGuideTablesColumnMenu } from './components/guide-tables-column-menu';
+import { NasExampleGuideTablesMoveRows } from './components/guide-tables-move-rows';
+import { NasExampleDateInputDatetime } from './components/date-input-datetime';
 import { SOURCES } from './sources.generated';
 
 const MARKUP = { kind: 'markup' } as const;
@@ -807,6 +811,14 @@ export const NAS_EXAMPLES: readonly NasExampleEntry[] = [
         component: NasExampleDateInputNative,
         poster: MARKUP,
         source: SOURCES['date-input-native']!,
+      },
+      {
+        id: 'date-input-datetime',
+        name: 'datetime',
+        caption: 'One input takes the date and the time. The value has no time zone.',
+        component: NasExampleDateInputDatetime,
+        poster: MARKUP,
+        source: SOURCES['date-input-datetime']!,
       },
     ],
   },
@@ -2379,6 +2391,22 @@ export const NAS_EXAMPLES: readonly NasExampleEntry[] = [
         poster: MARKUP,
         source: SOURCES['guide-tables-csv']!,
       },
+      {
+        id: 'guide-tables-column-menu',
+        name: 'column-menu',
+        caption: 'Open the three dots in a header to sort or hide its column. Columns shows it again.',
+        component: NasExampleGuideTablesColumnMenu,
+        poster: MARKUP,
+        source: SOURCES['guide-tables-column-menu']!,
+      },
+      {
+        id: 'guide-tables-move-rows',
+        name: 'move-rows',
+        caption: 'Open the three dots on a row and pick where it goes. Focus stays with the row.',
+        component: NasExampleGuideTablesMoveRows,
+        poster: MARKUP,
+        source: SOURCES['guide-tables-move-rows']!,
+      },
     ],
   },
   {
@@ -2433,6 +2461,14 @@ export const NAS_EXAMPLES: readonly NasExampleEntry[] = [
         component: NasExampleGuideRecipesPanel,
         poster: { kind: 'frame', height: '18rem' },
         source: SOURCES['guide-recipes-panel']!,
+      },
+      {
+        id: 'guide-recipes-links',
+        name: 'links',
+        caption: 'A card for each page. The cards rearrange to fit the width.',
+        component: NasExampleGuideRecipesLinks,
+        poster: { kind: 'frame', height: '16rem' },
+        source: SOURCES['guide-recipes-links']!,
       },
     ],
   },

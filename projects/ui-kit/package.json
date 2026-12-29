@@ -33,6 +33,7 @@
     "pages/",
     "docs/",
     "skills/",
+    "contracts/",
     "examples-manifest.json",
     "first-paint.js",
     "README.md",
