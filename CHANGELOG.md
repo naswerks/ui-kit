@@ -3,6 +3,17 @@
 Every change a host can see is listed here, under the version that ships it. Under `0.x`, a removed or changed name is a minor
 release with a **Breaking** line, an addition is a minor release, and a fix is a patch.
 
+## 0.12.1 — 2026-12-29
+
+A correction of the Table performance guide's numbers. No component changes.
+
+### Fixed
+
+- **Docs:** the Table performance guide's measurements are taken again. The script that measured them made rows whose names and
+  amounts repeated: a million rows held about 6,200 different values, which is an easier list to sort. Its rows now hold a
+  million different values, and the guide shows the new numbers. The table's lead in sorting is about what it was.
+- **Docs:** the guide's million-row example no longer shows the same rows several times.
+
 ## 0.12.0 — 2026-12-29
 
 A faster table, measured: long lists, wide tables and many updates, each beside a leading enterprise data grid in a script you can
