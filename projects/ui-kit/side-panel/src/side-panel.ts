@@ -5,10 +5,11 @@ import { NasLiveRegion } from '@naswerks/ui-kit/floating';
 import { NasModalBand, type NasHeadingLevel } from '@naswerks/ui-kit/modal-band';
 
 /**
- * A side panel's width: whole literals, so the stylesheet build sees every one. Each is the host's `--nas-side-panel-width` where
- * one is set, and its own width otherwise. Below `md` it is a sheet at the screen's foot.
+ * A side panel's width as a class: whole literals under a name the class list reads, so a host's stylesheet holds every one. Each
+ * is the host's `--nas-side-panel-width` where one is set, and its own width otherwise. Below `md` it is a sheet at the screen's
+ * foot.
  */
-const WIDTH = {
+const WIDTH_CLASS = {
   sm: 'w-[var(--nas-side-panel-width,20rem)]',
   md: 'w-[var(--nas-side-panel-width,24rem)]',
   lg: 'w-[var(--nas-side-panel-width,32rem)]',
@@ -16,7 +17,7 @@ const WIDTH = {
 } as const;
 
 /** The width of a side panel. The default is `md`. */
-export type NasSidePanelWidth = keyof typeof WIDTH;
+export type NasSidePanelWidth = keyof typeof WIDTH_CLASS;
 
 /**
  * A panel along the side of the screen.
@@ -62,7 +63,7 @@ export class NasSidePanel {
   private readonly dialog = viewChild.required<ElementRef<HTMLDialogElement>>('dialog');
 
   protected readonly words = injectWords('dialog', { close: 'Close' });
-  protected readonly widthClass = computed(() => WIDTH[this.width()]);
+  protected readonly widthClass = computed(() => WIDTH_CLASS[this.width()]);
 
   /** Opens the panel. */
   show(): void {
