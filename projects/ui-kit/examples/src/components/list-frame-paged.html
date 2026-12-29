@@ -1,0 +1,24 @@
+<div class="h-96">
+  <nas-list-frame heading="Invoices" testId="paged">
+    <table class="table table-sm">
+      <thead>
+        <tr>
+          <th>Invoice</th>
+          <th class="text-end">Amount</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (row of rows(); track row.id) {
+          <tr>
+            <td>Invoice {{ row.id }}</td>
+            <td class="text-end tabular-nums">{{ row.amount }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+    <div frame-footer class="flex flex-wrap items-center justify-between gap-2">
+      <p class="m-0 text-sm" role="status" data-testid="paged-range">{{ range() }}</p>
+      <nas-pagination label="Invoice pages" testId="paged-pages" [currentPage]="page()" [totalPages]="pages" (pageChange)="page.set($event)" />
+    </div>
+  </nas-list-frame>
+</div>

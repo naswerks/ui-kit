@@ -4,7 +4,8 @@ import { NasPageHeader, type NasBreadcrumb } from '@naswerks/ui-kit/page-header'
 /**
  * A page layout for a list or table.
  *
- * A host's page registration passes it the title and the trail.
+ * A host's page registration passes it the title and the trail. The list scrolls between what stands above it (the toolbar and the
+ * selection bar) and the footer under it, which stay in view.
  */
 @Component({
   selector: 'nas-list-frame',

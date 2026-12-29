@@ -24,6 +24,8 @@
     (blur)="hasFocus.set(false)"
     (mousedown)="onPointerDown($event)"
     (click)="onPress($event)"
+    (contextmenu)="onContextMenu($event)"
+    (pointerdown)="onRowPointerDown($event)"
   >
     @if (window().before > 0) {
       <div role="none" [style.height.px]="window().before" data-part="tree-spacer"></div>
@@ -62,6 +64,13 @@
         }}</span>
         @if (row.node.note; as note) {
           <span class="shrink-0 text-xs text-base-content/70" data-part="option-note">{{ note }}</span>
+        }
+        @if (withActions().has(row.node.key)) {
+          <!-- The pointer's way to the row's menu: the keyboard opens it from the tree, so this is no tab stop and is named nowhere -->
+          <button type="button" class="btn btn-ghost btn-xs btn-square shrink-0" tabindex="-1" aria-hidden="true"
+                  [nasTestId]="moreTestId(row.node.key)" data-part="tree-actions">
+            <nas-glyph name="more" class="h-4 w-4" />
+          </button>
         }
       </div>
     }

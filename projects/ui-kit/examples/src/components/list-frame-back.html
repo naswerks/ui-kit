@@ -1,0 +1,19 @@
+<div class="h-72">
+  <nas-list-frame heading="Users" back [breadcrumbs]="trail" testId="users">
+    <button frame-actions type="button" class="btn btn-primary btn-sm">Invite a user</button>
+    <table class="table table-sm">
+      <thead>
+        <tr>
+          <th>Name</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (user of users; track user) {
+          <tr>
+            <td>{{ user }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </nas-list-frame>
+</div>

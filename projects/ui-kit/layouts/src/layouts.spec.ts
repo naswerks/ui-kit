@@ -14,6 +14,7 @@ import { NasSettingsFrame } from './settings-frame';
       <button frame-actions type="button" class="btn btn-primary btn-sm">New invoice</button>
       <input frame-toolbar class="input input-sm" aria-label="Search invoices" />
       <div frame-selection>2 picked</div>
+      <p frame-footer>12 invoices</p>
       <nas-page-state
         [hasData]="rows().length > 0"
         [loading]="loading()"
@@ -110,6 +111,9 @@ describe('./layouts', () => {
     expect(list.querySelector('[data-part="frame-toolbar"] input')).not.toBeNull();
     expect(list.querySelector('[data-part="frame-selection"]')?.textContent).toContain('2 picked');
     expect(list.querySelector('[data-part="frame-body"] nas-page-state')).not.toBeNull();
+    const footer = list.querySelector('[data-part="frame-footer"]')!;
+    expect(footer.textContent).toContain('12 invoices');
+    expect(footer.previousElementSibling?.getAttribute('data-part'), 'under the list, outside what scrolls').toBe('frame-body');
     expect(list.textContent).toContain('New invoice');
     const settings = el.querySelector('nas-settings-frame')!;
     expect(settings.querySelector('h1')?.textContent).toContain('Profile');

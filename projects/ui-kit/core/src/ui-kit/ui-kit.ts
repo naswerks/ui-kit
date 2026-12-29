@@ -256,6 +256,8 @@ export interface NasWords {
     readonly search: string;
     /** The line when nothing matches the search. */
     readonly empty: string;
+    /** The name of the menu of an item's actions. */
+    readonly actions: (item: string) => string;
   };
   readonly reorder: {
     /** An item's drag handle. */
