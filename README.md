@@ -53,7 +53,8 @@ export class Plan {
 
 - **Forms:** [select](docs/components/forms/select.md), [multi-select](docs/components/forms/multi-select.md),
   [combobox](docs/components/forms/combobox.md), [date and time](docs/components/forms/date-and-time.md),
-  [money input](docs/components/forms/money-input.md) and a [field](docs/components/forms/field.md) for labels, hints and errors.
+  [number input](docs/components/forms/number-input.md), [money input](docs/components/forms/money-input.md) and a
+  [field](docs/components/forms/field.md) for labels, hints and errors.
 - **Tables:** [sorting, filters, selection, paging and virtual scrolling](docs/guide/usage/tables.md) for your own `<table>`.
 - **Overlays:** [dialog](docs/components/overlays/dialog.md), [confirmation](docs/components/feedback/confirmation.md),
   [side panel](docs/components/overlays/side-panel.md), [menu](docs/components/actions/menu.md),

@@ -22,7 +22,7 @@ class, and a kit component when those run out.
 
 ## What's included
 
-- **Forms:** a select, multi-select, combobox, date range and money input, and a field that handles labels, hints and errors.
+- **Forms:** a select, multi-select, combobox, date range, number input and money input, and a field that handles labels, hints and errors.
 - **Tables:** sorting, filters, row selection, paging, infinite scroll and virtual scrolling, all added to your own `<table>`.
 - **Overlays:** dialogs, confirmations, side panels, menus, popovers, tooltips and toasts.
 - **Page components:** page headers, tabs, steps, alerts, empty states, file uploads, trees and sortable lists.

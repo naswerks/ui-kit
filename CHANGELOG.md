@@ -5,18 +5,26 @@ release with a **Breaking** line, an addition is a minor release, and a fix is a
 
 ## Unreleased
 
-Everything you can drag also moves with a click, a field's label can stand beside its control, toasts can show in another corner, and
-a new guide shows how to match a design system.
+A number input, remove buttons on a multi-select's chips, and a click way for everything you can drag. A field's label can stand
+beside its control, toasts can show in another corner, and a new guide shows how to match a design system.
 
 ### Breaking
 
-- **`NasWords`:** the `reorder` group gains `moveUp`, `moveDown`, `moveToTop`, `moveToBottom`, `moveLeft`, `moveRight`, `moveToStart`
-  and `moveToEnd`; `bulletList` gains `handle`; `splitter` gains `moveLeft`, `moveRight`, `moveUp` and `moveDown`; `table` gains
-  `narrower` and `wider`. If you write the whole `NasWords` object, add them.
+- **`NasWords`:** it gains the `numberBox` group. The `reorder` group gains `moveUp`, `moveDown`, `moveToTop`, `moveToBottom`,
+  `moveLeft`, `moveRight`, `moveToStart` and `moveToEnd`; `bulletList` gains `handle`; `multiSelect` gains `remove`; `splitter` gains
+  `moveLeft`, `moveRight`, `moveUp` and `moveDown`; `table` gains `narrower` and `wider`. If you write the whole `NasWords` object, add
+  them.
 - **`NasBehavior`:** it gains `toastPosition`. If you write the whole object, add it.
 
 ### Added
 
+- **Number input:** `nas-number-box`, from `@naswerks/ui-kit/forms/number-box`. It takes digits alone, held to `digits` and `decimals`
+  as they are typed. The arrow keys change the number by `step`, Page Up and Page Down by ten steps, and Home and End go to `min` and
+  `max`. `stepper` adds a button on each side, and `format` shows a unit or separators once the user leaves the input. It binds like
+  the other form controls and works inside a field.
+- **Multi-select:** `removable` adds a remove button to each selected option on the trigger. A click removes that option, and the
+  list stays as it is, open or closed. A locked option has none.
+- **Testing helpers:** `removeFromMultiSelect` clicks the remove button of a selected option.
 - **Reorder list and bullet list:** a click on a handle opens a menu that moves the item up, down, to the top or to the bottom.
 - **Reorder tabs:** a right-click on a tab, Shift+F10, or a finger held on it opens a menu that moves the tab left, right, to the start
   or to the end.
@@ -40,6 +48,8 @@ a new guide shows how to match a design system.
 - **Bullet list:** an item's handle is a button named "Move item 2". It was an element a screen reader skipped.
 - **Splitter and column resize:** a click with no drag reports no new size. It reported the size that was already there.
 - **Page layouts and leave guard:** they're no longer marked experimental.
+- **Input:** the page's number input example is gone, and its section points to the Number input page. The `class-input-number`
+  example leaves `@naswerks/ui-kit/examples`.
 
 ### Fixed
 

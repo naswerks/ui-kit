@@ -101,8 +101,9 @@ To show a unit or an icon inside an input, put daisyUI's `input` class on a `<la
 guide-forms-affixes
 ```
 
-If you're adding a button, use a `<div>` instead of a `<label>`, so clicking the button doesn't also focus the input. For amounts of money,
-use the [money input](../../components/forms/money-input.md).
+If you're adding a button, use a `<div>` instead of a `<label>`, so clicking the button doesn't also focus the input. For a number, use
+the [number input](../../components/forms/number-input.md), and for amounts of money the
+[money input](../../components/forms/money-input.md).
 
 ## Read-only and preview
 
