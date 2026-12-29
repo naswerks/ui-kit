@@ -45,6 +45,8 @@ class, and a kit component when those run out. When no component fits, the [Reci
 
 The kit draws the page. These stay yours:
 
+- **Spreadsheet keys in a table.** Moving from cell to cell with the arrow keys, and copying a range of cells. A kit table is an HTML
+  table: Tab moves through its links and controls, and users select and copy text the browser's way.
 - **Your data.** Loading, saving, exporting files, saved filters and saved views. The kit shows what your code gives it and tells your
   code what the user did.
 - **Rich text.** Put the editor you prefer in a [field](../../components/forms/field.md), as a
