@@ -3,6 +3,47 @@
 Every change a host can see is listed here, under the version that ships it. Under `0.x`, a removed or changed name is a minor
 release with a **Breaking** line, an addition is a minor release, and a fix is a patch.
 
+## Unreleased
+
+Small additions to components you already use, and recipes for what an app builds from them: a dialog that must be answered, actions on
+a tree's items, a footer under a list, buttons in a side panel's header, and a way to move table rows without dragging.
+
+### Breaking
+
+- **`NasWords`:** the `tree` group gains `actions`. If you write the whole `NasWords` object, add it.
+
+### Added
+
+- **Dialog:** `[closable]="false"` makes a dialog that must be answered. Escape, a click outside and the close button don't close it, so
+  only your own buttons do. The `[dialog-header-actions]` slot takes buttons in its header.
+- **Confirmation:** `phraseAnyCase` accepts the typed phrase whatever its capitals.
+- **Side panel:** the `[panel-header-actions]` slot takes buttons in its header, before the close button. `--nas-side-panel-width` gives
+  it a width of your own, such as `40%`.
+- **Tree:** `nodeActions` gives an item a menu of actions. A button at the end of its row opens it, and so do a right-click, Shift+F10
+  or the Menu key, and a finger held on the row. `actionPicked` says which action was chosen.
+- **List frame:** the `[frame-footer]` slot stays in view under the list while it scrolls.
+- **Editor frame:** the link of the section in view is marked with `aria-current`.
+- **Combobox:** `noMatchText` shows a line when the text matches no suggestion. Without it the list closes, as before.
+- **Number input and money input:** `refused` fires when a key is not taken and says why, so your page can show a message.
+- **Bullet list:** `itemMaxLength` is the most characters one item takes. A longer paste is cut to fit.
+- **The package:** `contracts/api.txt` lists every export with its inputs and outputs, and `contracts/hooks.txt` every `data-part`, data
+  attribute, CSS variable and test ID suffix. Compare them between two versions to see what a release changed.
+- **Guides:** Tables shows how to move rows from a menu on each row, and a menu in a column header. Recipes shows a page of links. Date
+  and time shows a date with a time. Page layouts says where padding, background and width come from, how the back button finds its
+  page, and how a wizard checks before it moves on. The Introduction says what the kit leaves to your app.
+
+### Changed
+
+- **Bullet list:** it's no longer marked experimental.
+- **Tables guide:** the recipe for moving rows uses a menu on each row, with dragging as an extra. It showed dragging alone.
+
+### Fixed
+
+- **Dialog and side panel:** `lg` and `xl` are as wide as they should be in an app that doesn't use those width classes itself. Their
+  classes were missing from the kit's class list.
+- **Field:** read-only text keeps its line breaks.
+- **Combobox:** with `suggest`, the list opens on the first answer. It waited for the next key.
+
 ## 0.10.0 — 2026-12-28
 
 A number input, remove buttons on a multi-select's chips, and a click way for everything you can drag. A field's label can stand
