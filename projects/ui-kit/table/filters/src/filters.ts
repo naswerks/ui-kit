@@ -38,6 +38,29 @@ export function setColumnFilter(source: NasTableSource<unknown, unknown, NasColu
   return source.setFilter(current);
 }
 
+/** Whether a row's value passes one column's filter: a text it contains, a list it is in, any other value it equals. No value passes none. */
+function passes(cell: unknown, value: unknown): boolean {
+  if (cell === null || cell === undefined) return false;
+  if (typeof value === 'string') return String(cell).toLowerCase().includes(value.trim().toLowerCase());
+  if (Array.isArray(value)) return (value as readonly unknown[]).some((item) => String(item) === String(cell));
+  return cell === value;
+}
+
+// The filter function of `localRows` for the filter a column's slot and `setColumnFilter` write, so that header filters work over an
+// array with no code of the page's. A column's value is the row's property under the column's key.
+/**
+ * Returns a `filter` for `localRows` that keeps the rows matching every column filter.
+ *
+ * A text matches a value that contains it, ignoring case and the spaces around the text. A list matches a value that is one of its
+ * items. A number or boolean matches a value equal to it. A row with no value in a filtered column doesn't match.
+ */
+export function matchColumnFilters<Row>(): (row: Row, filter: NasColumnFilters) => boolean {
+  return (row, filter) =>
+    Object.entries(filter).every(
+      ([key, value]) => !isSet(value) || passes((row as Record<string, unknown> | null | undefined)?.[key], value),
+    );
+}
+
 /**
  * Connects an input or select to a filter of the table.
  *

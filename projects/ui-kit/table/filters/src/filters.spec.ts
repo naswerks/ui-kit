@@ -1,8 +1,8 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { NasTable } from '@naswerks/ui-kit/table/source';
-import { memorySource, settleTable, testPeople } from '../../../test-support/table';
-import { NasColumnFilter, NasFilterChips, type NasColumnFilters } from './filters';
+import { NasTable, localRows, tableSource } from '@naswerks/ui-kit/table/source';
+import { memorySource, settleTable, testPeople, type TestPerson } from '../../../test-support/table';
+import { NasColumnFilter, NasFilterChips, matchColumnFilters, setColumnFilter, type NasColumnFilters } from './filters';
 
 @Component({
   imports: [NasTable, NasColumnFilter, NasFilterChips],
@@ -132,5 +132,92 @@ describe('filters', () => {
       expect([chips.hasAttribute('tabindex'), chips.hasAttribute('role'), chips.hasAttribute('aria-label')]).toEqual([false, false, false]);
       fixture.destroy();
     }
+  });
+});
+
+interface Book {
+  readonly title: string;
+  readonly shelf?: string | null;
+  readonly copies: number;
+  readonly lent: boolean;
+}
+
+const BOOKS: readonly Book[] = [
+  { title: 'Dune', shelf: 'Fiction', copies: 3, lent: false },
+  { title: 'Emma', shelf: 'Classics', copies: 12, lent: true },
+  { title: 'The Dunes of Mars', shelf: 'Science', copies: 0, lent: false },
+  { title: 'Untitled', shelf: null, copies: 1, lent: true },
+  { title: 'Loose pages', copies: 2, lent: false },
+];
+
+/** The titles of the books a filter keeps. */
+const kept = (filter: NasColumnFilters): string[] => {
+  const matches = matchColumnFilters<Book>();
+  return BOOKS.filter((book) => matches(book, filter)).map((book) => book.title);
+};
+
+describe('matching the column filters', () => {
+  it('a text keeps the rows whose value contains it, whatever its case and the spaces around it', () => {
+    expect(kept({ title: ' dune ' })).toEqual(['Dune', 'The Dunes of Mars']);
+    expect(kept({ shelf: 'CLASS' })).toEqual(['Emma']);
+    expect(kept({ copies: '1' }), 'a number is read as its text').toEqual(['Emma', 'Untitled']);
+    expect(kept({ title: 'dune buggy' })).toEqual([]);
+  });
+
+  it('a list keeps the rows whose value is one of its items, compared as text', () => {
+    expect(kept({ shelf: ['Fiction', 'Science'] })).toEqual(['Dune', 'The Dunes of Mars']);
+    expect(kept({ copies: ['3', 0] })).toEqual(['Dune', 'The Dunes of Mars']);
+    expect(kept({ shelf: ['Fic'] }), 'an item is the whole value, not a part of it').toEqual([]);
+  });
+
+  it('a number and a boolean keep the rows whose value equals them', () => {
+    expect(kept({ copies: 0 })).toEqual(['The Dunes of Mars']);
+    expect(kept({ copies: 12 })).toEqual(['Emma']);
+    expect(kept({ lent: true })).toEqual(['Emma', 'Untitled']);
+    expect(kept({ lent: false })).toEqual(['Dune', 'The Dunes of Mars', 'Loose pages']);
+    expect(kept({ title: 3 }), 'a number equals no text').toEqual([]);
+  });
+
+  it('a value that is unset filters nothing', () => {
+    const all = BOOKS.map((book) => book.title);
+    expect(kept({})).toEqual(all);
+    expect(kept({ title: '', shelf: [], copies: null, lent: undefined })).toEqual(all);
+    expect(kept({ title: '   ' })).toEqual(all);
+  });
+
+  it('a row with no value in a filtered column is not kept', () => {
+    expect(kept({ shelf: 'i' })).toEqual(['Dune', 'Emma', 'The Dunes of Mars']);
+    expect(kept({ shelf: ['null', 'undefined'] })).toEqual([]);
+    expect(kept({ author: 'herbert' })).toEqual([]);
+  });
+
+  it('every filtered column has to match', () => {
+    expect(kept({ title: 'dune', lent: false })).toEqual(['Dune', 'The Dunes of Mars']);
+    expect(kept({ title: 'dune', lent: false, copies: 3 })).toEqual(['Dune']);
+    expect(kept({ title: 'dune', lent: true })).toEqual([]);
+  });
+
+  it('filters the rows of an array by the filter each column sets, with no filter function of the page', async () => {
+    const source = tableSource<TestPerson, string, NasColumnFilters>({
+      key: (row) => row.id,
+      pageSize: 50,
+      filter: {},
+      load: localRows(testPeople(30), { filter: matchColumnFilters() }),
+    });
+    source.attach();
+    await wait(0);
+    expect([source.state(), source.total()]).toEqual(['ready', 30]);
+
+    await setColumnFilter(source, 'team', 'north');
+    expect([source.total(), source.rows().every((row) => row.team === 'North')]).toEqual([10, true]);
+    await setColumnFilter(source, 'name', 'person 1');
+    expect(source.rows().map((row) => row.name)).toEqual(['Person 12', 'Person 15', 'Person 18']);
+    await setColumnFilter(source, 'status', ['active']);
+    expect([source.state(), source.total()], 'no one in the team is active').toEqual(['empty', 0]);
+
+    await setColumnFilter(source, 'status', []);
+    await setColumnFilter(source, 'team', '');
+    expect(source.filter()).toEqual({ name: 'person 1' });
+    expect(source.rows().map((row) => row.id)).toEqual(['p1', 'p10', 'p11', 'p12', 'p13', 'p14', 'p15', 'p16', 'p17', 'p18', 'p19']);
   });
 });
