@@ -13,11 +13,12 @@
  *
  *   node scripts/build.mjs
  */
-import { cpSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { runTool } from './cli.mjs';
 import { withoutContexts } from './docs-code.mjs';
+import { pagesInto } from './pages-over.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const dist = join(root, 'dist/ui-kit');
@@ -31,11 +32,9 @@ rmSync(dist, { recursive: true, force: true });
 run('ng', ['build', 'ui-kit']);
 for (const file of ['README.md', 'CHANGELOG.md', 'LICENSE']) cpSync(join(root, file), join(dist, file));
 cpSync(join(root, 'contracts'), join(dist, 'contracts'), { recursive: true });
-cpSync(join(root, 'docs'), join(dist, 'pages'), { recursive: true });
-// What the docs check compiles a page's fragment with is no reader's concern: the package's pages leave it out.
-for (const file of ['README.md', ...readdirSync(join(dist, 'pages'), { recursive: true }).map((name) => join('pages', name))]) {
-  if (file.endsWith('.md')) writeFileSync(join(dist, file), withoutContexts(readFileSync(join(dist, file), 'utf8')));
-}
+// What the docs check compiles a page's fragment with is no reader's concern: the package's pages and its README leave it out.
+pagesInto(join(root, 'docs'), dist);
+writeFileSync(join(dist, 'README.md'), withoutContexts(readFileSync(join(dist, 'README.md'), 'utf8')));
 run('node', ['scripts/examples.mjs', '--manifest', join(dist, 'examples-manifest.json')]);
 // The finished pages read the built typings and the manifest, so they come last.
 run('node', ['scripts/agent-pages.mjs']);

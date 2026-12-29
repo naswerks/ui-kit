@@ -22,7 +22,7 @@
     "api:update": "node scripts/api-golden.mjs --write",
     "release:diff": "node scripts/api-golden.mjs --diff",
     "check:version": "node --test scripts/version.test.mjs && node scripts/version.mjs",
-    "check:docs": "node --test scripts/page-order.test.mjs scripts/page-hooks.test.mjs scripts/page-slots.test.mjs scripts/docs-code.test.mjs scripts/words.test.mjs scripts/agent-pages.test.mjs && node scripts/docs-check.mjs",
+    "check:docs": "node --test scripts/page-order.test.mjs scripts/page-hooks.test.mjs scripts/page-slots.test.mjs scripts/docs-code.test.mjs scripts/words.test.mjs scripts/agent-pages.test.mjs scripts/pages-over.test.mjs && node scripts/docs-check.mjs",
     "check:pack": "node scripts/check-pack.mjs",
     "check:publish": "node --test scripts/publish-gate.test.mjs && node scripts/publish-gate.mjs",
     "check:release": "node --test scripts/release.test.mjs",

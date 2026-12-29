@@ -58,6 +58,9 @@ The website that draws the live examples and the tables of names is built elsewh
 - The build also writes each page whole into the package's `docs/` for coding agents (`scripts/agent-pages.mjs`): an example's caption and
   source and a member's doc comment are read there too.
 - `npm run check:docs` checks the frontmatter, the links, the names and the order of a component's page.
+- A change to a page's text reaches the website with the website's next deploy and waits for no release. Before it builds, the website
+  lays this repository's pages over the package it installs (`scripts/pages-over.mjs`), as long as that package is the version `main`
+  holds and the library has not changed since that version's tag. The package's own copy of the pages changes with the next release.
 
 ## The checks
 
@@ -77,7 +80,7 @@ npm run check:api      # the API and hooks goldens against the built package
 npm run check:floors   # a fresh app on the oldest version of each peer
 npm run check:version  # a moved version against the goldens' difference from the last release, and its changelog
 npm run check:docs     # the pages against the package
-npm run check:pack     # publint and attw over the packed package
+npm run check:pack     # publint and attw over the packed package, and the pages laid over it again
 npm run check:publish  # the publish gate
 npm run check:release  # the release workflow's decisions
 npm run smoke          # a fresh app installs the packed tarball and builds
