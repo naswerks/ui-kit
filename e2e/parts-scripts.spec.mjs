@@ -515,13 +515,23 @@ test.describe('a click in place of a drag', () => {
 test.describe("a tree row's menu of actions", () => {
   const picked = (page) => byId(page, 'shared-picked');
   const menuOf = (page) => byId(page, 'shared-actions-panel');
+  /**
+   * Opens the tree's page with the example in view and the page at rest, and answers the tree. The menu closes when the page
+   * scrolls, so a click that first scrolled to its target would close the menu it opens.
+   */
+  async function openTree(page) {
+    await openPart(page, 'tree');
+    const shown = example(page, 'tree-actions');
+    await shown.evaluate((element) => element.scrollIntoView({ block: 'center' }));
+    await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
+    return shown.getByRole('tree');
+  }
 
   test("a click on a row's button opens the menu of actions, named after the item; a pick is told and focus is back on the tree", async ({
     page,
   }) => {
     const errors = collectErrors(page);
-    await openPart(page, 'tree');
-    const tree = example(page, 'tree-actions').getByRole('tree');
+    const tree = await openTree(page);
     await byId(page, 'shared-more-budget').click();
     const menu = menuOf(page);
     await expect(menu).toHaveAccessibleName('Actions for Budget');
@@ -531,7 +541,7 @@ test.describe("a tree row's menu of actions", () => {
     await expect(menu).toHaveCount(0);
     await expect(picked(page)).toHaveText('Budget: copy');
     await expect(tree).toBeFocused();
-    expect(await tree.getAttribute('aria-activedescendant')).toBe(await byId(page, 'shared-node-budget').getAttribute('id'));
+    await expect(tree).toHaveAttribute('aria-activedescendant', await byId(page, 'shared-node-budget').getAttribute('id'));
     await byId(page, 'shared-more-budget').click();
     await expect(menu).toBeVisible();
     await byId(page, 'shared-more-budget').click();
@@ -543,8 +553,7 @@ test.describe("a tree row's menu of actions", () => {
   test('a right-click on a row opens its menu; an action that cannot be used does nothing; Escape hands focus back to the tree', async ({
     page,
   }) => {
-    await openPart(page, 'tree');
-    const tree = example(page, 'tree-actions').getByRole('tree');
+    const tree = await openTree(page);
     await byId(page, 'shared-node-forecast').click({ button: 'right' });
     const menu = menuOf(page);
     await expect(menu).toHaveAccessibleName('Actions for Forecast');
@@ -559,14 +568,12 @@ test.describe("a tree row's menu of actions", () => {
   });
 
   test("Shift+F10 opens the menu of the row the keyboard is on; the tree's own keys are as they were", async ({ page }) => {
-    await openPart(page, 'tree');
-    const tree = example(page, 'tree-actions').getByRole('tree');
-    const active = () => tree.getAttribute('aria-activedescendant');
+    const tree = await openTree(page);
     const idOf = (key) => byId(page, `shared-node-${key}`).getAttribute('id');
     await tree.focus();
     await page.keyboard.press('Home');
     await page.keyboard.press('ArrowDown');
-    expect(await active()).toBe(await idOf('budget'));
+    await expect(tree).toHaveAttribute('aria-activedescendant', await idOf('budget'));
     await page.keyboard.press('Shift+F10');
     const menu = menuOf(page);
     await expect(menu).toHaveAccessibleName('Actions for Budget');
@@ -577,7 +584,7 @@ test.describe("a tree row's menu of actions", () => {
     await expect(menu).toHaveCount(0);
     await expect(tree).toBeFocused();
     await page.keyboard.press('ArrowDown');
-    expect(await active(), 'the arrows go on from that row').toBe(await idOf('forecast'));
+    await expect(tree, 'the arrows go on from that row').toHaveAttribute('aria-activedescendant', await idOf('forecast'));
   });
 
   test.describe('on a touch screen', () => {

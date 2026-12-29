@@ -10,7 +10,7 @@
       <tbody>
         @for (row of rows(); track row.id) {
           <tr>
-            <td>Invoice {{ row.id }}</td>
+            <td><a class="link" href="#invoice">Invoice {{ row.id }}</a></td>
             <td class="text-end tabular-nums">{{ row.amount }}</td>
           </tr>
         }
