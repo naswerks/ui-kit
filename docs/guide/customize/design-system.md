@@ -12,9 +12,9 @@ keywords:
   - 'existing app'
 ---
 
-The kit has no look of its own that you have to fight. It gives you places to set yours: a theme for colors, variables for shape and size,
-a `data-part` on every piece, settings for behavior, and slots for your own content. If your team has a design system, each of its
-rules goes in one of these places.
+Hooks, not looks. The kit has no look of its own that you have to fight. It gives you places to set yours: a theme for colors, variables
+for shape and size, a `data-part` on every piece, settings for behavior, and slots for your own content. If your team has a design
+system, each of its rules goes in one of these places.
 
 ## Colors
 
