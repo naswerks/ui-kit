@@ -43,6 +43,10 @@ a tree's items, a footer under a list, buttons in a side panel's header, and a w
   classes were missing from the kit's class list.
 - **Field:** read-only text keeps its line breaks.
 - **Combobox:** with `suggest`, the list opens on the first answer. It waited for the next key.
+- **Select and multi-select:** screen readers hear "No options" when the list is empty. The line sat inside a list with no option, which
+  the accessibility checks refuse.
+- **Select, multi-select and combobox:** an option's badge with the `success` tone has its color in an app that doesn't use that class
+  itself.
 
 ## 0.10.0 — 2026-12-28
 
