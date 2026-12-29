@@ -25,8 +25,15 @@ const STACK_CLASS: Readonly<Record<NasToastPosition, string>> = {
   'bottom-end': 'toast-bottom toast-end max-md:[:root:has(.dock)_&]:bottom-[calc(5rem+env(safe-area-inset-bottom))]',
 };
 
-/** A toast comes in from the edge its stack stands at: up from the bottom, down from the top. */
-const ENTER_CLASS = { top: 'starting:-translate-y-2', bottom: 'starting:translate-y-2' } as const;
+/** A toast comes in from the edge its stack stands at: down from the top, up from the bottom. */
+const ENTER_CLASS: Readonly<Record<NasToastPosition, string>> = {
+  'top-start': 'starting:-translate-y-2',
+  'top-center': 'starting:-translate-y-2',
+  'top-end': 'starting:-translate-y-2',
+  'bottom-start': 'starting:translate-y-2',
+  'bottom-center': 'starting:translate-y-2',
+  'bottom-end': 'starting:translate-y-2',
+};
 
 /**
  * Shows the toasts. Add it once to your app, unless you use the app shell.
@@ -51,7 +58,7 @@ export class NasToastHost {
   protected readonly words = injectWords('toast', TOAST_WORDS);
   private readonly position = inject(NAS_UI_KIT).behavior.toastPosition;
   protected readonly stackClass = STACK_CLASS[this.position];
-  private readonly enterClass = ENTER_CLASS[this.position.startsWith('top') ? 'top' : 'bottom'];
+  private readonly enterClass = ENTER_CLASS[this.position];
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   private readonly floating = inject(NasFloating);
   /** What is on each toast: the pointer, focus, or both. Its time runs again only once neither is. */
