@@ -134,7 +134,6 @@ describe('nas-splitter', () => {
   it('a click on the separator, with no drag, opens a menu of one step each way; a step settles, and the menu stays open for the next', async () => {
     const { fixture, host, separator } = await render();
     separator.dispatchEvent(new MouseEvent('click', { bubbles: true, clientX: 500, clientY: 40 }));
-    await vi.dynamicImportSettled();
     await settle(fixture);
     const menu = by('panes-moves-panel')!;
     expect([menu.getAttribute('role'), menu.getAttribute('aria-label')]).toEqual(['menu', 'Resize the panes']);
@@ -160,7 +159,6 @@ describe('nas-splitter', () => {
     ]);
     await settle(fixture);
     separator.dispatchEvent(new MouseEvent('click', { bubbles: true, clientX: 500, clientY: 40 }));
-    await vi.dynamicImportSettled();
     await settle(fixture);
     expect(labels()).toEqual(['Narrow', 'Standard', 'Wide', 'Move left', 'Move right']);
     expect([0, 1, 2].map((index) => by(`panes-moves-option-preset-${index}`)?.getAttribute('aria-checked'))).toEqual([
@@ -181,7 +179,6 @@ describe('nas-splitter', () => {
     key(separator, 'Home');
     await settle(fixture);
     separator.dispatchEvent(new MouseEvent('click', { bubbles: true, clientX: 500, clientY: 40 }));
-    await vi.dynamicImportSettled();
     await settle(fixture);
     expect(labels()).toEqual(['Move right', 'Move left']);
     expect(['back', 'on'].map((id) => by(`panes-moves-option-${id}`)?.getAttribute('aria-disabled') === 'true')).toEqual([true, false]);
@@ -195,7 +192,6 @@ describe('nas-splitter', () => {
     pointer('pointermove', 600);
     pointer('pointerup', 600);
     separator.dispatchEvent(new MouseEvent('click', { bubbles: true, clientX: 600, clientY: 40 }));
-    await vi.dynamicImportSettled();
     await settle(fixture);
     expect(by('panes-moves-panel'), 'after a drag').toBeNull();
     host.told.length = 0;

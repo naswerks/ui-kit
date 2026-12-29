@@ -76,7 +76,6 @@ describe('nas-reorder-list', () => {
   it('a click on a handle opens a menu of the moves the item can make; a pick moves it, says so, and focus goes with the item', async () => {
     const { fixture, host, handle, said, done } = await render();
     handle('Team').click();
-    await vi.dynamicImportSettled();
     await settle(fixture);
     const menu = by('columns-moves-panel')!;
     expect([menu.getAttribute('role'), menu.getAttribute('aria-label')]).toEqual(['menu', 'Move Team']);
@@ -100,7 +99,6 @@ describe('nas-reorder-list', () => {
     const { fixture, host, handle, done } = await render();
     const off = (move: string) => by(`columns-moves-option-${move}`)?.getAttribute('aria-disabled') === 'true';
     handle('Name').click();
-    await vi.dynamicImportSettled();
     await settle(fixture);
     expect(['up', 'down', 'top', 'bottom'].map(off), 'the first item').toEqual([true, false, true, false]);
     key(document.activeElement!, 'Escape');
@@ -134,7 +132,6 @@ describe('nas-reorder-list', () => {
     host.off.set(true);
     await settle(fixture);
     handle('Team').click();
-    await vi.dynamicImportSettled();
     await settle(fixture);
     expect(by('columns-moves-panel')).toBeNull();
     done();

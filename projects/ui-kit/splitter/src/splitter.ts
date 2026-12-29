@@ -4,7 +4,6 @@ import {
   Component,
   DestroyRef,
   ElementRef,
-  ViewContainerRef,
   afterNextRender,
   computed,
   inject,
@@ -13,8 +12,15 @@ import {
   output,
   signal,
 } from '@angular/core';
-import { NasAriaIds, NasIds, NasTestId, testIdOf, ɵinjectWords as injectWords, ɵLazyMenu as LazyMenu } from '@naswerks/ui-kit/core';
-import type { NasMenuItem, ɵActionsRequest as ActionsRequest } from '@naswerks/ui-kit/forms/common';
+import {
+  NasAriaIds,
+  NasIds,
+  NasTestId,
+  testIdOf,
+  ɵinjectMovesMenu as injectMovesMenu,
+  ɵinjectWords as injectWords,
+  type ɵMove as Move,
+} from '@naswerks/ui-kit/core';
 
 /** The separator's thickness between the two panes, in pixels: each pane gives half of it. */
 const SEPARATOR_PX = 8;
@@ -88,13 +94,9 @@ export class NasSplitter {
     moveUp: 'Move up',
     moveDown: 'Move down',
   });
-  private readonly ownId = inject(NasIds).next('nas-splitter');
   /** The menu a click on the separator opens. */
-  private readonly moves = new LazyMenu<ActionsRequest, NasMenuItem>(
-    () => import('@naswerks/ui-kit/forms/common').then((entry) => entry.ɵActionsAt),
-    inject(ViewContainerRef),
-  );
-  protected readonly startId = `${this.ownId}-start`;
+  private readonly moves = injectMovesMenu();
+  protected readonly startId = `${inject(NasIds).next('nas-splitter')}-start`;
   protected readonly horizontal = computed(() => this.orientation() === 'horizontal');
   protected readonly name = computed(() => this.label() ?? this.words.label);
   /** The box's length along the split, inside its border; null until it is measured (on a server, and before the first render). */
@@ -135,7 +137,6 @@ export class NasSplitter {
       destroyRef.onDestroy(() => observer?.disconnect());
       measure();
     });
-    destroyRef.onDestroy(() => this.moves.remove());
   }
 
   private clamp(share: number): number {
@@ -216,15 +217,14 @@ export class NasSplitter {
   }
 
   /** The items of the menu, as the divider stands: each preset, ticked when it is the size, then one step each way. */
-  private menuItems(): NasMenuItem[] {
+  private menuItems(): Move[] {
     const presets = this.presets();
     const back = this.horizontal() ? (this.rtl() ? this.words.moveRight : this.words.moveLeft) : this.words.moveUp;
     const on = this.horizontal() ? (this.rtl() ? this.words.moveLeft : this.words.moveRight) : this.words.moveDown;
     return [
-      ...presets.map((preset, index): NasMenuItem => ({
+      ...presets.map((preset, index): Move => ({
         id: `preset-${index}`,
         label: preset.label,
-        mark: 'radio',
         checked: Math.abs(this.clamp(preset.size) - this.shown()) < 0.5,
         separator: index === presets.length - 1,
       })),
@@ -240,30 +240,28 @@ export class NasSplitter {
       return;
     }
     const separator = event.currentTarget as HTMLElement;
-    const pick = (item: NasMenuItem): void => {
-      const preset = /^preset-(\d+)$/.exec(item.id);
+    const pick = (id: string): void => {
+      const preset = /^preset-(\d+)$/.exec(id);
       if (preset) {
-        this.moves.remove();
+        this.moves.close();
         const chosen = this.presets()[Number(preset[1])];
         if (chosen) this.settle(chosen.size);
         separator.focus({ preventScroll: true });
         return;
       }
-      this.settle(this.shown() + (item.id === 'on' ? this.step() : -this.step()));
-      this.moves.items(this.menuItems());
+      this.settle(this.shown() + (id === 'on' ? this.step() : -this.step()));
+      this.moves.moves(this.menuItems());
     };
-    void this.moves.show({
+    this.moves.show({
       host: separator,
       at: event.clientX === 0 && event.clientY === 0 ? undefined : { x: event.clientX, y: event.clientY },
-      items: this.menuItems(),
-      listId: `${this.ownId}-moves`,
+      moves: this.menuItems(),
       label: this.name(),
       part: 'split-moves',
       testId: testIdOf(this.testId(), 'moves'),
-      run: pick,
-      ticked: pick,
-      dismiss: (why) => {
-        if (this.moves.remove() && why !== 'outside') separator.focus({ preventScroll: true });
+      pick,
+      closed: (refocus) => {
+        if (refocus) separator.focus({ preventScroll: true });
       },
     });
   }

@@ -25,7 +25,7 @@ export { NasIds } from './ids/ids';
 export { NasGlyph } from './glyph/glyph';
 export { NAS_GLYPHS, type NasGlyphName } from './glyph/glyphs';
 export { NasTestId, testIdKey, testIdOf } from './test-id/test-id';
-export { LazyMenu as ɵLazyMenu } from './lazy-menu/lazy-menu';
+export { injectMovesMenu as ɵinjectMovesMenu, type Move as ɵMove, type MovesMenu as ɵMovesMenu } from './moves-menu/moves-menu';
 export { NasAriaIds, addAriaIds, removeAriaIds, type NasAriaIdList } from './aria-ids/aria-ids';
 export { NAS_VALUE_CONTROL, type NasValueControl } from './value-control/value-control';
 export {

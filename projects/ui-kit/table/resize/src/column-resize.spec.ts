@@ -98,7 +98,6 @@ describe('column resize', () => {
     const item = (label: string) =>
       [...(menu()?.querySelectorAll<HTMLElement>('[role="menuitem"]') ?? [])].find((i) => i.textContent?.trim() === label);
     handle.dispatchEvent(new MouseEvent('click', { bubbles: true, clientX: 90, clientY: 12 }));
-    await vi.dynamicImportSettled();
     await settle();
     expect([menu()?.getAttribute('role'), menu()?.getAttribute('aria-label')]).toEqual(['menu', 'Resize Name']);
     // jsdom lays nothing out: the cell reads 0 px wide, so it stands at its least width and can only grow.
@@ -128,7 +127,6 @@ describe('column resize', () => {
     pointer('pointermove', 140);
     pointer('pointerup', 140);
     handle.dispatchEvent(new MouseEvent('click', { bubbles: true, clientX: 140, clientY: 12 }));
-    await vi.dynamicImportSettled();
     await new Promise((done) => setTimeout(done, 0));
     expect(document.querySelector('[data-part="column-resize-moves"]')).toBeNull();
     expect(fixture.componentInstance.widths.length, 'the drag told its width once').toBe(1);

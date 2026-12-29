@@ -7,7 +7,6 @@ import {
   ElementRef,
   Injector,
   TemplateRef,
-  ViewContainerRef,
   afterNextRender,
   booleanAttribute,
   computed,
@@ -25,10 +24,11 @@ import {
   NasTestId,
   testIdKey,
   testIdOf,
+  ɵinjectMovesMenu as injectMovesMenu,
   ɵinjectWords as injectWords,
-  ɵLazyMenu as LazyMenu,
+  type ɵMove as Move,
 } from '@naswerks/ui-kit/core';
-import { ɵtextKey as textKey, type NasMenuItem, type ɵActionsRequest as ActionsRequest } from '@naswerks/ui-kit/forms/common';
+import { ɵtextKey as textKey } from '@naswerks/ui-kit/forms/common';
 
 /** What the item template can use: the item and its position. */
 export interface NasReorderItemContext<T> {
@@ -101,10 +101,7 @@ export class NasReorderList<T = unknown> {
   protected readonly listId = inject(NasIds).next('nas-reorder');
   protected readonly hintId = `${this.listId}-hint`;
   /** The menu a click on a handle opens. */
-  private readonly moves = new LazyMenu<ActionsRequest, NasMenuItem>(
-    () => import('@naswerks/ui-kit/forms/common').then((entry) => entry.ɵActionsAt),
-    inject(ViewContainerRef),
-  );
+  private readonly moves = injectMovesMenu();
   /** A drag began on the handle that is down: the click that ends it opens no menu. */
   private dragged = false;
   protected readonly itemTemplate = contentChild(NasReorderItem);
@@ -136,7 +133,7 @@ export class NasReorderList<T = unknown> {
 
   protected onDragStarted(): void {
     this.dragged = true;
-    this.moves.remove();
+    this.moves.close();
   }
 
   /** Space is the keyboard's: it picks up and drops, and clicks nothing as it is let go. */
@@ -153,31 +150,30 @@ export class NasReorderList<T = unknown> {
     }
     const count = this.count();
     const last = count - 1;
-    const items: NasMenuItem[] = [
+    const moves: Move[] = [
       { id: 'up', label: this.words.moveUp, disabled: index === 0 },
       { id: 'down', label: this.words.moveDown, disabled: index === last, separator: true },
       { id: 'top', label: this.words.moveToTop, disabled: index === 0 },
       { id: 'bottom', label: this.words.moveToBottom, disabled: index === last },
     ];
     const to: Readonly<Record<string, number>> = { up: index - 1, down: index + 1, top: 0, bottom: last };
-    void this.moves.show({
+    this.moves.show({
       host: event.currentTarget as HTMLElement,
-      items,
-      listId: `${this.listId}-moves`,
+      moves,
       label: this.words.handle(this.labelOf(item)),
       part: 'reorder-moves',
       testId: testIdOf(this.testId(), 'moves'),
-      run: (move) => {
-        this.moves.remove();
-        const place = to[move.id];
+      pick: (id) => {
+        this.moves.close();
+        const place = to[id];
         if (place === undefined || place === index) return;
         this.place(index, place);
         this.said.set(this.words.dropped(this.labelOf(item), place + 1, count));
         this.moved.emit({ item, from: index, to: place });
         this.refocus(item);
       },
-      dismiss: (why) => {
-        if (this.moves.remove() && why !== 'outside') this.refocus(item);
+      closed: (refocus) => {
+        if (refocus) this.refocus(item);
       },
     });
   }

@@ -1,4 +1,5 @@
 import {
+  ComponentRef,
   DestroyRef,
   Directive,
   ElementRef,
@@ -11,7 +12,7 @@ import {
   signal,
 } from '@angular/core';
 import { NasIds } from '@naswerks/ui-kit/core';
-import { ɵActionsAt as ActionsAt, type NasMenuItem } from '@naswerks/ui-kit/forms/common';
+import { NasListPanel, type NasListDismiss, type NasMenuItem } from '@naswerks/ui-kit/forms/common';
 
 /**
  * Opens a menu when the user right-clicks the element.
@@ -48,14 +49,16 @@ export class NasContextMenu {
   readonly open = this.shown.asReadonly();
 
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
-  private readonly menu = new ActionsAt(inject(ViewContainerRef));
+  private readonly container = inject(ViewContainerRef);
   private readonly listId = inject(NasIds).next('nas-context-menu');
+  private panel: ComponentRef<NasListPanel> | null = null;
 
   constructor() {
     inject(DestroyRef).onDestroy(() => this.remove());
     // Items handed anew while the menu is open (a choice ticked) are drawn in it.
     effect(() => {
-      this.menu.items(this.nasContextMenu());
+      const items = this.nasContextMenu();
+      this.panel?.setInput('actions', items);
     });
   }
 
@@ -63,21 +66,25 @@ export class NasContextMenu {
   show(at?: { x: number; y: number }): void {
     if (this.nasContextMenuDisabled() || this.nasContextMenu().length === 0) return;
     this.remove();
-    this.menu.show({
-      host: this.host,
-      at,
-      items: this.nasContextMenu(),
-      listId: this.listId,
-      label: this.nasContextMenuLabel(),
-      part: 'context-menu',
-      testId: this.nasContextMenuTestId(),
-      run: (item) => {
-        this.close(true);
-        this.picked.emit(item.id);
-      },
-      ticked: (item) => this.picked.emit(item.id),
-      dismiss: (why) => this.close(why !== 'outside'),
+    const box = this.host.getBoundingClientRect();
+    const point = at ?? { x: Math.round(box.left), y: Math.round(box.bottom) };
+    const panel = this.container.createComponent(NasListPanel);
+    panel.setInput('at', point);
+    panel.setInput('open', true);
+    panel.setInput('within', this.host);
+    panel.setInput('width', '12rem');
+    panel.setInput('listId', this.listId);
+    panel.setInput('label', this.nasContextMenuLabel());
+    panel.setInput('part', 'context-menu');
+    panel.setInput('testId', this.nasContextMenuTestId());
+    panel.setInput('actions', this.nasContextMenu());
+    panel.instance.run.subscribe((item) => {
+      this.close(true);
+      this.picked.emit(item.id);
     });
+    panel.instance.ticked.subscribe((item) => this.picked.emit(item.id));
+    panel.instance.dismiss.subscribe((why: NasListDismiss) => this.close(why !== 'outside'));
+    this.panel = panel;
     this.shown.set(true);
     this.opened.emit();
   }
@@ -109,8 +116,13 @@ export class NasContextMenu {
   }
 
   private remove(): boolean {
-    if (!this.menu.remove()) return false;
+    const panel = this.panel;
+    if (!panel) return false;
+    // Taken off first: closing the overlay asks to close again, which finds nothing left to do.
+    this.panel = null;
     this.shown.set(false);
+    panel.instance.closeNow();
+    panel.destroy();
     return true;
   }
 }

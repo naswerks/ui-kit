@@ -7,7 +7,6 @@ import {
   Directive,
   ElementRef,
   TemplateRef,
-  ViewContainerRef,
   booleanAttribute,
   computed,
   contentChild,
@@ -28,11 +27,11 @@ import {
   NasIds,
   NasTestId,
   testIdOf,
-  ɵLazyMenu as LazyMenu,
   type NasValueControl,
+  ɵinjectMovesMenu as injectMovesMenu,
   ɵinjectWords as injectWords,
 } from '@naswerks/ui-kit/core';
-import { NasControlState, type NasMenuItem, type ɵActionsRequest as ActionsRequest } from '@naswerks/ui-kit/forms/common';
+import { NasControlState } from '@naswerks/ui-kit/forms/common';
 import { NasGrow } from '@naswerks/ui-kit/grow';
 import { htmlToList } from './list-html';
 
@@ -117,10 +116,7 @@ export class NasBulletList extends NasControlState implements FormValueControl<r
     moveToBottom: 'Move to bottom',
   });
   /** The menu a click on a handle opens. */
-  private readonly moves = new LazyMenu<ActionsRequest, NasMenuItem>(
-    () => import('@naswerks/ui-kit/forms/common').then((entry) => entry.ɵActionsAt),
-    inject(ViewContainerRef),
-  );
+  private readonly moves = injectMovesMenu();
   /** A drag began on the handle that is down: the click that ends it opens no menu. */
   private dragged = false;
   protected readonly listId = inject(NasIds).next('nas-bullet-list');
@@ -298,7 +294,7 @@ export class NasBulletList extends NasControlState implements FormValueControl<r
 
   protected onDragStarted(): void {
     this.dragged = true;
-    this.moves.remove();
+    this.moves.close();
   }
 
   /** A click on a handle, with no drag: a menu of the moves the item can make. The moved item's box takes focus. */
@@ -310,27 +306,26 @@ export class NasBulletList extends NasControlState implements FormValueControl<r
     const handle = event.currentTarget as HTMLElement;
     const last = this.items().length - 1;
     const to: Readonly<Record<string, number>> = { up: index - 1, down: index + 1, top: 0, bottom: last };
-    void this.moves.show({
+    this.moves.show({
       host: handle,
-      items: [
+      moves: [
         { id: 'up', label: this.moveWords.moveUp, disabled: index === 0 },
         { id: 'down', label: this.moveWords.moveDown, disabled: index === last, separator: true },
         { id: 'top', label: this.moveWords.moveToTop, disabled: index === 0 },
         { id: 'bottom', label: this.moveWords.moveToBottom, disabled: index === last },
       ],
-      listId: `${this.listId}-moves`,
       label: this.words.handle(index + 1),
       part: 'bullet-moves',
       testId: testIdOf(this.testId(), 'moves'),
-      run: (move) => {
-        this.moves.remove();
-        const place = to[move.id];
+      pick: (id) => {
+        this.moves.close();
+        const place = to[id];
         if (place === undefined || place === index || !this.changeable()) return;
         this.move(index, place);
         this.focusItem(place, null);
       },
-      dismiss: (why) => {
-        if (this.moves.remove() && why !== 'outside') handle.focus({ preventScroll: true });
+      closed: (refocus) => {
+        if (refocus) handle.focus({ preventScroll: true });
       },
     });
   }

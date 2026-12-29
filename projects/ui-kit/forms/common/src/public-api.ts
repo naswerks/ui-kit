@@ -4,7 +4,6 @@
  * here what it names: the option model, the row template, the menu item.
  */
 export { NasControlState } from './control/control-state';
-export { ActionsAt as ɵActionsAt, type ActionsRequest as ɵActionsRequest } from './list-panel/actions-at';
 export { followScroll as ɵfollowScroll } from './list-panel/follow-scroll';
 export {
   badgeClass,

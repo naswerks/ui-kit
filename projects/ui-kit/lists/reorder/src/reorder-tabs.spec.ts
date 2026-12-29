@@ -132,7 +132,6 @@ describe('nas-tabs[nasReorderTabs]', () => {
   it('a right-click on a tab opens a menu of its moves; a pick moves the tab as the keys do, and focus stays on it', async () => {
     const { fixture, host, tab, said, done } = await render();
     tab('budget').dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true, button: 2, clientX: 30, clientY: 20 }));
-    await vi.dynamicImportSettled();
     await settle(fixture);
     const menu = by('docs-moves-panel')!;
     expect([menu.getAttribute('role'), menu.getAttribute('aria-label')]).toEqual(['menu', 'Move Budget']);
@@ -156,7 +155,6 @@ describe('nas-tabs[nasReorderTabs]', () => {
     el.querySelector<HTMLElement>('nas-tabs')!.style.direction = 'rtl';
     tab('budget').focus();
     tab('budget').dispatchEvent(new KeyboardEvent('keydown', { key: 'F10', shiftKey: true, bubbles: true, cancelable: true }));
-    await vi.dynamicImportSettled();
     await settle(fixture);
     expect(['left', 'right', 'start', 'end'].map(off)).toEqual([false, true, true, false]);
     by('docs-moves-option-left')!.click();
@@ -175,7 +173,6 @@ describe('nas-tabs[nasReorderTabs]', () => {
     } finally {
       vi.useRealTimers();
     }
-    await vi.dynamicImportSettled();
     await settle(fixture);
     expect(by('docs-moves-panel'), 'a swipe').toBeNull();
     vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
@@ -185,7 +182,6 @@ describe('nas-tabs[nasReorderTabs]', () => {
     } finally {
       vi.useRealTimers();
     }
-    await vi.dynamicImportSettled();
     await settle(fixture);
     expect(by('docs-moves-panel'), 'a rest').not.toBeNull();
     done();
@@ -202,7 +198,6 @@ describe('nas-tabs[nasReorderTabs]', () => {
     } finally {
       vi.useRealTimers();
     }
-    await vi.dynamicImportSettled();
     await settle(fixture);
     expect(by('docs-moves-panel')).toBeNull();
     done();

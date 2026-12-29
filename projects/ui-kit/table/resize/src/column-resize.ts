@@ -1,17 +1,5 @@
-import {
-  DestroyRef,
-  Directive,
-  ElementRef,
-  Renderer2,
-  ViewContainerRef,
-  afterEveryRender,
-  afterNextRender,
-  inject,
-  input,
-  output,
-} from '@angular/core';
-import { NasIds, ɵinjectWords as injectWords, ɵLazyMenu as LazyMenu } from '@naswerks/ui-kit/core';
-import type { NasMenuItem, ɵActionsRequest as ActionsRequest } from '@naswerks/ui-kit/forms/common';
+import { DestroyRef, Directive, ElementRef, Renderer2, afterEveryRender, afterNextRender, inject, input, output } from '@angular/core';
+import { ɵinjectMovesMenu as injectMovesMenu, ɵinjectWords as injectWords, type ɵMove as Move } from '@naswerks/ui-kit/core';
 
 /** The handle's look: a thin bar along the header cell's end edge, shown on hover and on keyboard focus. */
 const HANDLE_CLASS =
@@ -55,12 +43,8 @@ export class NasColumnResize {
     narrower: 'Narrower',
     wider: 'Wider',
   });
-  private readonly listId = `${inject(NasIds).next('nas-column-resize')}-moves`;
   /** The menu a click on the handle opens. */
-  private readonly moves = new LazyMenu<ActionsRequest, NasMenuItem>(
-    () => import('@naswerks/ui-kit/forms/common').then((entry) => entry.ɵActionsAt),
-    inject(ViewContainerRef),
-  );
+  private readonly moves = injectMovesMenu();
 
   constructor() {
     const destroyRef = inject(DestroyRef);
@@ -121,7 +105,7 @@ export class NasColumnResize {
         bar.releasePointerCapture?.(event.pointerId);
         if (dragged) this.resized.emit(this.cell.offsetWidth);
       };
-      const items = (): NasMenuItem[] => [
+      const steps = (): Move[] => [
         { id: 'narrower', label: this.words.narrower, disabled: this.cell.offsetWidth <= this.nasColumnResizeMin() },
         { id: 'wider', label: this.words.wider, disabled: this.cell.offsetWidth >= this.nasColumnResizeMax() },
       ];
@@ -141,21 +125,20 @@ export class NasColumnResize {
           dragged = false;
           return;
         }
-        void this.moves.show({
+        this.moves.show({
           host: bar,
           at: event.clientX === 0 && event.clientY === 0 ? undefined : { x: event.clientX, y: event.clientY },
-          items: items(),
-          listId: this.listId,
+          moves: steps(),
           label: bar.getAttribute('aria-label'),
           part: 'column-resize-moves',
           testId: null,
-          run: (item) => {
-            this.setWidth(this.cell.offsetWidth + (item.id === 'wider' ? NAS_RESIZE_STEP_PX : -NAS_RESIZE_STEP_PX), true);
+          pick: (id) => {
+            this.setWidth(this.cell.offsetWidth + (id === 'wider' ? NAS_RESIZE_STEP_PX : -NAS_RESIZE_STEP_PX), true);
             say();
-            this.moves.items(items());
+            this.moves.moves(steps());
           },
-          dismiss: (why) => {
-            if (this.moves.remove() && why !== 'outside') bar.focus({ preventScroll: true });
+          closed: (refocus) => {
+            if (refocus) bar.focus({ preventScroll: true });
           },
         });
       };
@@ -167,7 +150,6 @@ export class NasColumnResize {
       bar.addEventListener('click', click);
       destroyRef.onDestroy(() => {
         observer?.disconnect();
-        this.moves.remove();
         bar.remove();
       });
     });

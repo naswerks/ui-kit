@@ -266,7 +266,6 @@ describe('nas-bullet-list', () => {
       ['BUTTON', 'Move item 3', -1],
     ]);
     handles()[0]!.click();
-    await vi.dynamicImportSettled();
     await settle(fixture);
     const menu = by('steps-moves-panel')!;
     expect([menu.getAttribute('role'), menu.getAttribute('aria-label')]).toEqual(['menu', 'Move item 1']);
@@ -287,7 +286,6 @@ describe('nas-bullet-list', () => {
     const { fixture, el, done } = await render();
     const handle = () => el.querySelector<HTMLButtonElement>('[data-part="bullet-handle"]')!;
     handle().click();
-    await vi.dynamicImportSettled();
     await settle(fixture);
     key(document.activeElement!, 'Escape');
     await settle(fixture);

@@ -1,19 +1,14 @@
 import { createDragRef, type DragRef } from '@angular/cdk/drag-drop';
 import { DOCUMENT } from '@angular/common';
+import { DestroyRef, Directive, ElementRef, Injector, afterNextRender, afterRenderEffect, inject, output, untracked } from '@angular/core';
 import {
-  DestroyRef,
-  Directive,
-  ElementRef,
-  Injector,
-  ViewContainerRef,
-  afterNextRender,
-  afterRenderEffect,
-  inject,
-  output,
-  untracked,
-} from '@angular/core';
-import { NasIds, addAriaIds, testIdOf, ɵinjectWords as injectWords, ɵLazyMenu as LazyMenu } from '@naswerks/ui-kit/core';
-import type { NasListPoint, NasMenuItem, ɵActionsRequest as ActionsRequest } from '@naswerks/ui-kit/forms/common';
+  NasIds,
+  addAriaIds,
+  testIdOf,
+  ɵinjectMovesMenu as injectMovesMenu,
+  ɵinjectWords as injectWords,
+  type ɵMove as Move,
+} from '@naswerks/ui-kit/core';
 import { NasTabs } from '@naswerks/ui-kit/tabs';
 
 /** A moved tab, with its old and new position. */
@@ -75,13 +70,9 @@ export class NasReorderTabs {
     moveToEnd: 'Move to end',
   });
   /** The instructions' id, from the kit's generator, so a server render and its client agree on it. */
-  private readonly ownId = inject(NasIds).next('nas-reorder-tabs');
-  private readonly hintId = `${this.ownId}-hint`;
+  private readonly hintId = `${inject(NasIds).next('nas-reorder-tabs')}-hint`;
   /** The menu of moves a tab opens. */
-  private readonly menu = new LazyMenu<ActionsRequest, NasMenuItem>(
-    () => import('@naswerks/ui-kit/forms/common').then((entry) => entry.ɵActionsAt),
-    inject(ViewContainerRef),
-  );
+  private readonly menu = injectMovesMenu();
   /** A finger resting on a tab: where it went down, and the timer that opens the menu. */
   private rest: { readonly x: number; readonly y: number; readonly timer: ReturnType<typeof setTimeout> } | null = null;
   private drags: DragRef[] = [];
@@ -96,7 +87,6 @@ export class NasReorderTabs {
     });
     inject(DestroyRef).onDestroy(() => {
       this.endRest();
-      this.menu.remove();
       this.detach();
       this.said?.remove();
       this.hint?.remove();
@@ -123,7 +113,7 @@ export class NasReorderTabs {
       drag.dragStartDelay = { touch: TOUCH_DELAY_MS, mouse: 0 };
       drag.started.subscribe(() => {
         this.endRest();
-        this.menu.remove();
+        this.menu.close();
       });
       drag.ended.subscribe(({ dropPoint }) => {
         const from = this.buttons().indexOf(button);
@@ -189,7 +179,7 @@ export class NasReorderTabs {
   }
 
   /** The moves a tab can make, in a menu at a point or at the tab's corner. While it is open, no drag begins. */
-  private showMoves(button: HTMLElement, at?: NasListPoint): void {
+  private showMoves(button: HTMLElement, at?: { readonly x: number; readonly y: number }): void {
     const buttons = this.buttons();
     const from = buttons.indexOf(button);
     const tab = this.tabs.tabs()[from];
@@ -198,7 +188,7 @@ export class NasReorderTabs {
     const toward = this.rtl() ? -1 : 1;
     const to: Readonly<Record<string, number>> = { left: from - toward, right: from + toward, start: 0, end: last };
     const can = (place: number): boolean => place >= 0 && place <= last && place !== from;
-    const items: NasMenuItem[] = [
+    const moves: Move[] = [
       { id: 'left', label: this.words.moveLeft, disabled: !can(to['left']!) },
       { id: 'right', label: this.words.moveRight, disabled: !can(to['right']!), separator: true },
       { id: 'start', label: this.words.moveToStart, disabled: !can(0) },
@@ -206,26 +196,25 @@ export class NasReorderTabs {
     ];
     // A finger still down on the tab must not drag it from under the menu: the delay holds every drag off until the menu is gone.
     for (const drag of this.drags) drag.dragStartDelay = { touch: Number.MAX_SAFE_INTEGER, mouse: Number.MAX_SAFE_INTEGER };
-    const close = (refocus: boolean): void => {
-      this.menu.remove();
+    const closed = (refocus: boolean): void => {
       for (const drag of this.drags) drag.dragStartDelay = { touch: TOUCH_DELAY_MS, mouse: 0 };
       if (refocus) button.focus({ preventScroll: true });
     };
-    void this.menu.show({
+    this.menu.show({
       host: button,
       at,
-      items,
-      listId: `${this.ownId}-moves`,
+      moves,
       label: this.words.handle(tab.label),
       part: 'tab-moves',
       testId: testIdOf(this.tabs.testId(), 'moves'),
-      run: (move) => {
-        close(false);
-        const place = to[move.id];
+      pick: (id) => {
+        this.menu.close();
+        closed(false);
+        const place = to[id];
         if (place !== undefined && can(place)) this.move(from, place, true);
         else button.focus({ preventScroll: true });
       },
-      dismiss: (why) => close(why !== 'outside'),
+      closed,
     });
   }
 
