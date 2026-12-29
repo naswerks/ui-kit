@@ -341,7 +341,7 @@ export class NasVirtualRows<Row = unknown, K = unknown, F = unknown> {
 
   // In a list drawn squeezed, the browser's own turn of a screen would pass over several screens of rows: the scroll is moved by the
   // share of a screen that shows the next one.
-  /** A key that turns a screen of rows, in a list drawn squeezed: turned by a screen of the list, less a tenth. */
+  /** A key that turns a screen of rows, in a list drawn squeezed: turned by most of a screen of the list. */
   private turned(event: KeyboardEvent): void {
     const { squeeze } = this.window();
     if (squeeze === 1 || event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return;
@@ -357,7 +357,9 @@ export class NasVirtualRows<Row = unknown, K = unknown, F = unknown> {
     const within = area ? area.contains(target) : root || this.host.contains(target);
     if (!scroller || !within || target.matches?.(TAKES_KEYS) || (space && target !== area && !root)) return;
     event.preventDefault();
-    scroller.scrollBy({ top: (way * this.view().height * 0.9) / squeeze });
+    // A screen of rows is what the header leaves of the screen, and a turn shows the last rows of it again.
+    const head = this.host.closest('table')?.tHead?.getBoundingClientRect().height ?? 0;
+    scroller.scrollBy({ top: (way * Math.max(0, this.view().height - head) * 0.875) / squeeze });
   }
 
   /** Focus came into a row: that row, or the one it is drawn under, stays drawn while focus is in it. */
