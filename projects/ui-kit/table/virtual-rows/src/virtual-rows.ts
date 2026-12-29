@@ -76,7 +76,14 @@ const TAKES_KEYS = 'input, textarea, select, [contenteditable]';
   exportAs: 'nasVirtualRows',
   templateUrl: './virtual-rows.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { 'data-part': 'virtual-rows', '(focusin)': 'entered($event)', '(focusout)': 'left($event)' },
+  host: {
+    'data-part': 'virtual-rows',
+    // Squeezed, the rows move on the screen faster than the scroll: a browser that holds what it shows in place as the page changes
+    // above it (scroll anchoring) would undo that, so no row here is taken for what to hold.
+    '[style.overflow-anchor]': "window().squeeze > 1 ? 'none' : null",
+    '(focusin)': 'entered($event)',
+    '(focusout)': 'left($event)',
+  },
 })
 export class NasVirtualRows<Row = unknown, K = unknown, F = unknown> {
   /** The table source, or what `groupRows` returns. */

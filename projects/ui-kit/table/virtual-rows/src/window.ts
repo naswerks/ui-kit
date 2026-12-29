@@ -121,12 +121,12 @@ export function windowOf({ index, usual, top, height, slack, held, loaded, room 
   const before = Math.max(0, above.sum - (at - top));
   const after = squeeze === 1 ? whole - foot : Math.max(0, drawn - before - (foot - above.sum));
   const guessed = above.measured < start;
-  const window = { start, end, first, last, guessed, squeeze };
-  if (held < 0 || held >= count || (held >= start && held < end)) return { ...window, before, after, held: null };
+  const places = { start, end, first, last, guessed, squeeze };
+  if (held < 0 || held >= count || (held >= start && held < end)) return { ...places, before, after, held: null };
   // Drawn beside the rows of the window, where it takes its height from a spacer, and moved from there to its own place.
   const tall = index.measured(held) || usual;
   const heldTop = index.upTo(held, usual).sum;
   return held < start
-    ? { ...window, before: Math.max(0, before - tall), after, held: { at: held, shift: heldTop - (index.upTo(first, usual).sum - tall) } }
-    : { ...window, before, after: Math.max(0, after - tall), held: { at: held, shift: heldTop - index.upTo(last, usual).sum } };
+    ? { ...places, before: Math.max(0, before - tall), after, held: { at: held, shift: heldTop - (index.upTo(first, usual).sum - tall) } }
+    : { ...places, before, after: Math.max(0, after - tall), held: { at: held, shift: heldTop - index.upTo(last, usual).sum } };
 }

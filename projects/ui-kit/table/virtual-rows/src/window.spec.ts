@@ -114,7 +114,7 @@ describe('the window of a list', () => {
 
   it('draws the rows on hand of the places near the screen, and says which places wait before and after them', () => {
     const index = heightIndex(1000);
-    const window = windowOf({
+    const found = windowOf({
       index,
       usual: 40,
       top: 4000,
@@ -124,15 +124,15 @@ describe('the window of a list', () => {
       loaded: (at) => at >= 105 && at < 108,
       room: Infinity,
     });
-    expect([window.start, window.first, window.last, window.end]).toEqual([100, 105, 108, 110]);
-    expect([window.before, window.after]).toEqual([4000, 890 * 40]);
+    expect([found.start, found.first, found.last, found.end]).toEqual([100, 105, 108, 110]);
+    expect([found.before, found.after]).toEqual([4000, 890 * 40]);
     const none = windowOf({ index, usual: 40, top: 4000, height: 400, slack: 0, held: -1, loaded: () => false, room: Infinity });
     expect([none.first, none.last], 'with no row on hand, every place waits').toEqual([110, 110]);
   });
 
   it('moves a held row past the places that wait between it and the rows drawn', () => {
     const index = heightIndex(1000);
-    const window = windowOf({
+    const found = windowOf({
       index,
       usual: 40,
       top: 4000,
@@ -143,8 +143,8 @@ describe('the window of a list', () => {
       room: Infinity,
     });
     // Drawn above row 105, it takes row 3's place, 120 pixels down the list.
-    expect(window.held).toEqual({ at: 3, shift: 120 - (105 * 40 - 40) });
-    expect(window.before).toBe(4000 - 40);
+    expect(found.held).toEqual({ at: 3, shift: 120 - (105 * 40 - 40) });
+    expect(found.before).toBe(4000 - 40);
   });
 
   it('draws a list taller than the browser allows squeezed into that height: its first row at the top, its last at the end, the middle half way', () => {
@@ -160,9 +160,9 @@ describe('the window of a list', () => {
     expect([last.end, Math.round(last.after)]).toEqual([count, 0]);
     const middle = at((room - 600) / 2);
     expect(Math.abs(middle.start - count / 2)).toBeLessThan(10);
-    for (const window of [first, middle, last, at(1234567), at(29_000_000)]) {
-      const drawn = (window.end - window.start) * 48;
-      expect(Math.round(window.before + drawn + window.after), 'the rows and the space around them fill the room').toBe(room);
+    for (const found of [first, middle, last, at(1234567), at(29_000_000)]) {
+      const drawn = (found.end - found.start) * 48;
+      expect(Math.round(found.before + drawn + found.after), 'the rows and the space around them fill the room').toBe(room);
     }
     const near = at(1_000_000);
     const listTop = 1_000_000 * near.squeeze;
@@ -174,7 +174,7 @@ describe('the window of a list', () => {
 
   it('draws a list that fits the room as it is', () => {
     const index = heightIndex(1000);
-    const window = windowOf({ index, usual: 48, top: 4800, height: 600, slack: 0, held: -1, loaded: () => true, room: 30_000_000 });
-    expect([window.squeeze, window.start, window.before, window.after]).toEqual([1, 100, 4800, 48_000 - 113 * 48]);
+    const found = windowOf({ index, usual: 48, top: 4800, height: 600, slack: 0, held: -1, loaded: () => true, room: 30_000_000 });
+    expect([found.squeeze, found.start, found.before, found.after]).toEqual([1, 100, 4800, 48_000 - 113 * 48]);
   });
 });

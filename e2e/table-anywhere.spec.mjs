@@ -204,7 +204,8 @@ test('a million rows, taller than a browser draws, reach their last row; half wa
   expect(turned, 'and most of one').toBeGreaterThan(screen / 2);
   await page.keyboard.press('PageUp');
   await landed(page);
-  await expect.poll(() => atTop(page), { message: 'and Page Up back' }).toBe(was);
+  // A squeezed list moves by parts of a pixel, so the way back may end a row from where it began.
+  await expect.poll(async () => Math.abs((await atTop(page)) - was), { message: 'and Page Up back' }).toBeLessThanOrEqual(1);
 });
 
 test('ten thousand grouped rows are a window of headings and rows, each at its place among them all', async ({ page }) => {
