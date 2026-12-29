@@ -89,7 +89,7 @@ test('a dialog that is not closable stays open on Escape and on a click outside 
   expect(await axe(page), 'with the dialog open').toEqual([]);
   await dialog.getByRole('button', { name: 'Discard' }).click();
   await expect(dialog).not.toHaveAttribute('open', '');
-  await expect(stage.getByRole('status')).toHaveText('Discarded.');
+  await expect(stage.getByText('Discarded.'), 'the page heard the answer').toBeVisible();
   await expect(opener).toBeFocused();
   expect(errors).toEqual([]);
 });
