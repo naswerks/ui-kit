@@ -1,5 +1,6 @@
 **:data-[part=shell-frame]:h-96
 [&::-webkit-inner-spin-button]:hidden
+[--nas-field-label-width:8rem]
 [appearance:textfield]
 alert-dash
 alert-outline

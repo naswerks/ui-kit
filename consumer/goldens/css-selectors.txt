@@ -211,7 +211,8 @@
 @layer utilities | .h-8
 @layer utilities | .h-9
 @layer utilities | .h-\[18px\]
-@layer utilities | .h-\[var\(--size-field\,2\.5rem\)\]
+@layer utilities | .h-\[calc\(var\(--size-field\,0\.25rem\)\*10\)\]
+@layer utilities | .h-\[calc\(var\(--size-field\,0\.25rem\)\*8\)\]
 @layer utilities | .h-auto
 @layer utilities | .h-dvh
 @layer utilities | .h-full
@@ -591,7 +592,11 @@
 @layer utilities | @layer daisyui.l1.l2 | .textarea:has(>textarea[disabled])>textarea[disabled]
 @layer utilities | @layer daisyui.l1.l2 | .textarea:is(:disabled,[disabled])
 @layer utilities | @layer daisyui.l1.l2 | .toast-bottom
+@layer utilities | @layer daisyui.l1.l2 | .toast-center
+@layer utilities | @layer daisyui.l1.l2 | .toast-center:dir(rtl)
 @layer utilities | @layer daisyui.l1.l2 | .toast-end
+@layer utilities | @layer daisyui.l1.l2 | .toast-start
+@layer utilities | @layer daisyui.l1.l2 | .toast-top
 @layer utilities | @layer daisyui.l1.l2 | .toggle-primary:checked
 @layer utilities | @layer daisyui.l1.l2 | .toggle-primary[aria-checked=true]
 @layer utilities | @layer daisyui.l1.l2 | .toggle-sm:has([type=checkbox])
@@ -977,7 +982,21 @@
 @layer utilities | @media (width<48rem) | @layer daisyui.l1.l2 | .max-md\:steps-vertical .step
 @layer utilities | @media (width<48rem) | @layer daisyui.l1.l2 | .max-md\:steps-vertical .step:before
 @layer utilities | @media (width<48rem) | @layer daisyui.l1.l2 | [dir=rtl] :is(.max-md\:steps-vertical .step):before
+@layer utilities | @media (width>=40rem) | .sm\:col-start-1
+@layer utilities | @media (width>=40rem) | .sm\:col-start-2
+@layer utilities | @media (width>=40rem) | .sm\:flex
+@layer utilities | @media (width>=40rem) | .sm\:gap-x-4
+@layer utilities | @media (width>=40rem) | .sm\:grid
+@layer utilities | @media (width>=40rem) | .sm\:grid-cols-\[var\(--nas-field-label-width\,10rem\)_minmax\(0\,1fr\)\]
 @layer utilities | @media (width>=40rem) | .sm\:inline
+@layer utilities | @media (width>=40rem) | .sm\:items-center
+@layer utilities | @media (width>=40rem) | .sm\:items-start
+@layer utilities | @media (width>=40rem) | .sm\:justify-start
+@layer utilities | @media (width>=40rem) | .sm\:mb-0
+@layer utilities | @media (width>=40rem) | .sm\:min-h-10
+@layer utilities | @media (width>=40rem) | .sm\:min-h-8
+@layer utilities | @media (width>=40rem) | .sm\:py-0
+@layer utilities | @media (width>=40rem) | .sm\:row-start-1
 @layer utilities | @media (width>=48rem) | .md\:border-b
 @layer utilities | @media (width>=48rem) | .md\:flex
 @layer utilities | @media (width>=48rem) | .md\:flex-grow
@@ -1010,6 +1029,7 @@
 @layer utilities | @scope (:is(.join)) | :where(:scope>:not(:first-child))
 @layer utilities | @scope (:is(.join)) | :where(:scope>:only-child)
 @layer utilities | @scope (:is(.join)) | @media (hover:hover) | :where(:scope>.btn:hover,:scope>:has(.btn:hover))
+@layer utilities | @starting-style | .starting\:-translate-y-2
 @layer utilities | @starting-style | .starting\:opacity-0
 @layer utilities | @starting-style | .starting\:translate-y-2
 @layer utilities | @supports (color: color-mix(in lab,red,red)) | .backdrop\:bg-base-content\/40::backdrop
