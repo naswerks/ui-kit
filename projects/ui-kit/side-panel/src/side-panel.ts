@@ -4,20 +4,20 @@ import { ɵDialogState as DialogState } from '@naswerks/ui-kit/dialog';
 import { NasLiveRegion } from '@naswerks/ui-kit/floating';
 import { NasModalBand, type NasHeadingLevel } from '@naswerks/ui-kit/modal-band';
 
+/** The width of a side panel. The default is `md`. */
+export type NasSidePanelWidth = 'sm' | 'md' | 'lg' | 'xl';
+
 /**
  * A side panel's width as a class: whole literals under a name the class list reads, so a host's stylesheet holds every one. Each
  * is the host's `--nas-side-panel-width` where one is set, and its own width otherwise. Below `md` it is a sheet at the screen's
  * foot.
  */
-const WIDTH_CLASS = {
+const WIDTH_CLASS: Readonly<Record<NasSidePanelWidth, string>> = {
   sm: 'w-[var(--nas-side-panel-width,20rem)]',
   md: 'w-[var(--nas-side-panel-width,24rem)]',
   lg: 'w-[var(--nas-side-panel-width,32rem)]',
   xl: 'w-[var(--nas-side-panel-width,40rem)]',
-} as const;
-
-/** The width of a side panel. The default is `md`. */
-export type NasSidePanelWidth = keyof typeof WIDTH_CLASS;
+};
 
 /**
  * A panel along the side of the screen.
