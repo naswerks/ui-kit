@@ -16,25 +16,49 @@ import {
   isDevMode,
   signal,
   untracked,
+  type Signal,
 } from '@angular/core';
 import { NasTableRow } from '@naswerks/ui-kit/table/row';
 import { NasTableScroll } from '@naswerks/ui-kit/table/scroll-area';
-import { NasTable, type NasTableSource } from '@naswerks/ui-kit/table/source';
+import { NasTable, NasTableSource } from '@naswerks/ui-kit/table/source';
+import { heightIndex, windowOf, type HeightIndex, type VirtualWindow } from './window';
 
-/** The rows a window draws, and the height the rows above and below it stand for. */
-interface Window {
-  readonly start: number;
-  readonly end: number;
-  readonly before: number;
-  readonly after: number;
-  /** Whether a row above the window was never measured, and so stands there by the usual height. */
-  readonly guessed: boolean;
-  /** The row that holds focus outside the window: its place, and how far it is moved from beside the window to where it belongs. */
-  readonly held: { readonly at: number; readonly shift: number } | null;
+/** A list of rows that each have a `key`, such as the one `groupRows` returns. */
+export interface NasVirtualList<Item> {
+  /** The rows, in the order they are shown. */
+  readonly rows: Signal<readonly Item[]>;
+}
+
+/** The list a window is drawn of, whatever holds it: how many places it has, and the row at each. */
+interface Places<Row> {
+  readonly count: number;
+  /** The row at a place, or `undefined` while it is not on hand. */
+  at(at: number): Row | undefined;
+  /** A row's key as text. */
+  keyOf(row: Row): string;
+  /** Calls `each` with every row on hand and its place, in the list's order. */
+  each(each: (row: Row, at: number) => void): void;
+  /** The place of the row with this key, as its row gave it and as text; -1 when it has none. */
+  placeOf(key: unknown, text: string): number;
+  /** Whether the list holds a row with this key, as its row gave it. */
+  has(key: unknown): boolean;
+  /** Whether the rows are a source's own: the table then knows each row's place by itself. */
+  readonly source: boolean;
+  /** What every row on hand keeps its place under, as rows land around it; `null` when any change may move a row. */
+  readonly order: unknown;
+}
+
+/** The row that holds focus: its key as its row gave it, and as text. */
+interface Focused {
+  readonly key: unknown;
+  readonly text: string;
 }
 
 /** `compareDocumentPosition`'s answer for a node that comes after, and not inside. */
 const FOLLOWS = 4;
+
+/** A part of the page that takes the keys a screen of rows is turned with for itself. */
+const TAKES_KEYS = 'input, textarea, select, [contenteditable]';
 
 /**
  * Only draws the rows on screen, so long tables stay fast.
@@ -44,7 +68,8 @@ const FOLLOWS = 4;
  * middle one of those measured, a height that stays as it is while such rows stand above the window. What the page draws under a row (its open details, its children) counts in that row's height. The row that
  * holds focus stays drawn, in its own place, wherever the list is scrolled to: a person who edits a cell is never put out of it. The window follows whatever scrolls the table: its scroll area, a scroller of the page's own, or the page.
  * The page binds the table's source again, `[nasVirtualRows]="source"`, and its `@for` reads `rows()` (`#shown="nasVirtualRows"`). In
- * print every row is drawn.
+ * print every row is drawn. Over a source in `blocks` mode a row that is not loaded yet is drawn as a placeholder row. Bound to what
+ * `groupRows` returns, the window is of the groups' headings and rows together.
  */
 @Component({
   selector: 'tbody[nasVirtualRows]',
@@ -54,8 +79,8 @@ const FOLLOWS = 4;
   host: { 'data-part': 'virtual-rows', '(focusin)': 'entered($event)', '(focusout)': 'left($event)' },
 })
 export class NasVirtualRows<Row = unknown, K = unknown, F = unknown> {
-  /** The table source. */
-  readonly nasVirtualRows = input.required<NasTableSource<Row, K, F>>();
+  /** The table source, or what `groupRows` returns. */
+  readonly nasVirtualRows = input.required<NasTableSource<Row, K, F> | NasVirtualList<Row>>();
   /** How many extra rows to draw above and below the screen. @default 10 */
   readonly overscan = input(10);
   /** A guess of the row height, in pixels. @default 41 */
@@ -67,87 +92,166 @@ export class NasVirtualRows<Row = unknown, K = unknown, F = unknown> {
   private readonly app = inject(ApplicationRef);
   private readonly host = inject<ElementRef<HTMLTableSectionElement>>(ElementRef).nativeElement;
   private readonly drawn = contentChildren(NasTableRow, { descendants: true });
-  /** Each measured row's height, by its key as text. */
-  private readonly heights = signal<ReadonlyMap<string, number>>(new Map());
-  /** The row that holds focus, by its key as text. */
-  private readonly focused = signal<string | null>(null);
+  /** Each measured row's height, by its key as text. A list in another order finds each row's height again by it. */
+  private readonly heights = new Map<string, number>();
+  /** Counts the measurements taken, so what reads the heights reads them again. */
+  private readonly measured = signal(0);
+  /** A height has changed since the middle one was last worked out. */
+  private unsettled = false;
+  private readonly focused = signal<Focused | null>(null, { equal: (a, b) => a?.text === b?.text });
   /** The table rows moved to the held row's place, and by how much. */
   private moved: { readonly rows: readonly HTMLElement[]; readonly shift: number } = { rows: [], shift: 0 };
   private readonly view = signal({ top: 0, height: 900 });
   private readonly printing = signal(false);
   private readonly columnsHeld = signal(1);
+  // A browser lays an element out no taller than a height of its own (some 33 million pixels in one, half that in another), measured
+  // once the part is drawn. A tenth of it is left for what stands around the rows.
+  /** The tallest the rows may be drawn. A list taller than it is drawn squeezed into it. */
+  private readonly room = signal(Infinity);
 
   protected readonly columns = this.columnsHeld.asReadonly();
-  private readonly source = computed(() => this.nasVirtualRows());
-  /** Each row's place in the list, by its key as text. */
-  private readonly places = computed(
-    () =>
-      new Map(
-        this.source()
-          .rows()
-          .map((row, at) => [String(this.source().keyFor(row)), at] as const),
-      ),
-  );
   /** The height a row not measured yet counts as, once some are: the middle one of theirs, which one tall row does not move. */
   private readonly middle = signal<number | null>(null);
-  private readonly usual = computed(() => this.middle() ?? this.estimate());
+  protected readonly usual = computed(() => this.middle() ?? this.estimate());
+
+  private readonly list = computed<Places<Row>>(() => {
+    const given = this.nasVirtualRows();
+    if (given instanceof NasTableSource) {
+      const source = given as NasTableSource<Row, K, F>;
+      const rows = source.rows();
+      const blocks = source.mode === 'blocks';
+      const from = source.mode === 'pages' ? source.start() : 0;
+      const keyOf = (row: Row): string => String(source.keyFor(row));
+      return {
+        count: source.placeCount(),
+        at: (at) => source.rowAt(at),
+        keyOf,
+        each: (each) => (blocks ? rows.forEach((row) => each(row, source.indexOf(source.keyFor(row)))) : rows.forEach(each)),
+        placeOf: (key, text) => {
+          const at = source.indexOf(key as K);
+          if (at >= 0) return at - from;
+          // A page may hand its rows another form of the key than the source's own: found by its text.
+          const row = rows.find((each) => keyOf(each) === text);
+          return row === undefined ? -1 : source.indexOf(source.keyFor(row)) - from;
+        },
+        has: (key) => source.indexOf(key as K) >= 0,
+        source: true,
+        // In blocks mode a page that lands puts rows in places that were empty: no row on hand moves until the list is asked anew.
+        order: blocks ? source.question() : null,
+      };
+    }
+    const rows = given.rows();
+    const keyOf = (row: Row): string => String((row as { readonly key?: unknown }).key);
+    let places: Map<string, number> | null = null;
+    const placeOf = (text: string): number => (places ??= new Map(rows.map((row, at) => [keyOf(row), at] as const))).get(text) ?? -1;
+    return {
+      count: rows.length,
+      at: (at) => rows[at],
+      keyOf,
+      each: (each) => rows.forEach(each),
+      placeOf: (_, text) => placeOf(text),
+      has: (key) => placeOf(String(key)) >= 0,
+      source: false,
+      order: null,
+    };
+  });
+
+  /** The heights last made, and the list they were made of. */
+  private made: { readonly index: HeightIndex; readonly count: number; readonly order: unknown } | null = null;
+
+  /** Each place's height. A list that changes makes it anew, every measured row found again by its key. */
+  private readonly index = computed(() => {
+    const list = this.list();
+    const made = this.made;
+    if (made && list.order !== null && made.order === list.order && made.count === list.count) return made.index;
+    const index = heightIndex(list.count);
+    if (this.heights.size > 0)
+      list.each((row, at) => {
+        const height = this.heights.get(list.keyOf(row));
+        if (height !== undefined) index.put(at, height);
+      });
+    this.made = { index, count: list.count, order: list.order };
+    return index;
+  });
+
+  /** The place of the row that holds focus, or -1. */
+  private readonly heldAt = computed(() => {
+    const focused = this.focused();
+    return focused === null ? -1 : this.list().placeOf(focused.key, focused.text);
+  });
 
   /** The rows that are drawn, and the space above and below them. */
-  readonly window = computed<Window>(() => {
-    const source = this.source();
-    const rows = source.rows();
-    if (this.printing()) return { start: 0, end: rows.length, before: 0, after: 0, guessed: false, held: null };
-    const heights = this.heights();
+  readonly window = computed<VirtualWindow>(() => {
+    const list = this.list();
+    if (this.printing())
+      return { start: 0, end: list.count, first: 0, last: list.count, before: 0, after: 0, guessed: false, held: null, squeeze: 1 };
+    this.measured();
     const usual = this.usual();
-    const measured = (at: number): number | undefined => heights.get(String(source.keyFor(rows[at]!)));
-    const heightOf = (at: number): number => measured(at) ?? usual;
-    const { top, height } = this.view();
-    const slack = this.overscan() * usual;
-    const focused = this.focused();
-    const held = focused === null ? -1 : (this.places().get(focused) ?? -1);
-    let at = 0;
-    let offset = 0;
-    let heldTop = 0;
-    const step = (): void => {
-      if (at === held) heldTop = offset;
-      offset += heightOf(at);
-      at += 1;
-    };
-    let guessed = false;
-    while (at < rows.length && offset + heightOf(at) <= top - slack) {
-      guessed ||= measured(at) === undefined;
-      step();
-    }
-    const start = at;
-    const before = offset;
-    while (at < rows.length && offset < top + height + slack) step();
-    const end = at;
-    const foot = offset;
-    while (at < rows.length) step();
-    const after = offset - foot;
-    if (held < 0 || (held >= start && held < end)) return { start, end, before, after, guessed, held: null };
-    // Drawn beside the window, at whose edge it takes its height from a spacer, and moved from there to its own place.
-    const tall = heightOf(held);
-    return held < start
-      ? { start, end, before: before - tall, after, guessed, held: { at: held, shift: heldTop - (before - tall) } }
-      : { start, end, before, after: after - tall, guessed, held: { at: held, shift: heldTop - foot } };
+    return windowOf({
+      index: this.index(),
+      usual,
+      ...this.view(),
+      slack: this.overscan() * usual,
+      held: this.heldAt(),
+      loaded: (at) => list.at(at) !== undefined,
+      room: this.room(),
+    });
   });
 
   /** The visible rows, to loop over with `@for`. */
-  readonly rows = computed(() => {
-    const { start, end, held } = this.window();
-    const rows = this.source().rows();
-    const shown = rows.slice(start, end);
-    if (!held) return shown;
-    return held.at < start ? [rows[held.at]!, ...shown] : [...shown, rows[held.at]!];
+  readonly rows = computed<readonly Row[]>(() => {
+    const list = this.list();
+    const shown: Row[] = [];
+    if (this.printing()) {
+      list.each((row) => shown.push(row));
+      return shown;
+    }
+    const { first, last, held } = this.window();
+    for (let at = first; at < last; at += 1) shown.push(list.at(at)!);
+    const row = held ? list.at(held.at) : undefined;
+    if (row === undefined) return shown;
+    return held!.at < first ? [row, ...shown] : [...shown, row];
+  });
+
+  /** The places near the screen whose rows are not on hand: drawn as placeholder rows, before and after the rows that are. */
+  protected readonly waiting = computed(() => {
+    if (this.printing()) return { before: [], after: [] };
+    const { start, end, first, last } = this.window();
+    const span = (from: number, to: number): number[] => Array.from({ length: Math.max(0, to - from) }, (_, i) => from + i);
+    return { before: span(start, first), after: span(last, end) };
+  });
+
+  /** The place of each row drawn, by its key as text. */
+  private readonly shown = computed(() => {
+    const list = this.list();
+    const places = new Map<string, number>();
+    if (this.printing()) {
+      list.each((row, at) => places.set(list.keyOf(row), at));
+      return places;
+    }
+    const { first, last, held } = this.window();
+    const put = (at: number): void => {
+      const row = list.at(at);
+      if (row !== undefined) places.set(list.keyOf(row), at);
+    };
+    for (let at = first; at < last; at += 1) put(at);
+    if (held) put(held.at);
+    return places;
   });
 
   constructor() {
     const destroyRef = inject(DestroyRef);
-    destroyRef.onDestroy(this.table.drawsWindow());
+    // Grouped rows are not the source's own: the table takes each one's place, and how many there are, from here.
+    destroyRef.onDestroy(
+      this.table.drawsWindow({
+        count: () => (this.list().source ? null : this.list().count),
+        indexOf: (key) => (this.list().source ? null : this.list().placeOf(key, String(key))),
+      }),
+    );
     effect(() => {
       const { start, end } = this.window();
-      untracked(() => this.source().setVisibleRange(start, end - start));
+      const given = this.nasVirtualRows();
+      if (given instanceof NasTableSource) untracked(() => given.setVisibleRange(start, end - start));
     });
     // The spacers span the header's columns, counted after every render, since the page may show or hide one at any time.
     afterEveryRender(() => {
@@ -166,9 +270,11 @@ export class NasVirtualRows<Row = unknown, K = unknown, F = unknown> {
       const view = this.doc.defaultView;
       if (!view) return;
       const onScroll = (): void => this.read();
+      const onKey = (event: KeyboardEvent): void => this.turned(event);
       // Heard on its way down, so a scroll of any scroller around the table counts: a scroll event does not bubble.
       view.addEventListener('scroll', onScroll, { capture: true, passive: true });
       view.addEventListener('resize', onScroll, { passive: true });
+      view.addEventListener('keydown', onKey);
       const Observer = view.ResizeObserver;
       const observer = Observer ? new Observer(() => this.measure()) : null;
       observer?.observe(this.host);
@@ -187,34 +293,72 @@ export class NasVirtualRows<Row = unknown, K = unknown, F = unknown> {
       destroyRef.onDestroy(() => {
         view.removeEventListener('scroll', onScroll, { capture: true });
         view.removeEventListener('resize', onScroll);
+        view.removeEventListener('keydown', onKey);
         observer?.disconnect();
         print?.removeEventListener?.('change', onPrint);
         view.removeEventListener('beforeprint', before);
         view.removeEventListener('afterprint', onPrint);
       });
       this.printing.set(!!print?.matches);
+      this.room.set(this.tallest());
       this.read();
     });
+  }
+
+  /** The tallest this browser draws an element, less a tenth; no limit where it cannot be measured. */
+  private tallest(): number {
+    const probe = this.doc.createElement('div');
+    probe.style.cssText = 'position:absolute;visibility:hidden;width:1px;height:1000000000px';
+    this.doc.body.appendChild(probe);
+    const height = probe.getBoundingClientRect().height;
+    probe.remove();
+    return height > 0 && height < 1_000_000_000 ? Math.floor(height * 0.9) : Infinity;
+  }
+
+  /** Whether the rows scroll in their own area: one taller than the window scrolls nothing itself, and the page scrolls them. */
+  private ownArea(view: Window): DOMRect | null {
+    const area = this.area?.element.getBoundingClientRect();
+    return area !== undefined && area.height <= view.innerHeight ? area : null;
   }
 
   /** Where the screen is over the rows: how far its top is below the first row's top, and how tall it is. */
   private read(): void {
     const view = this.doc.defaultView;
     if (!view) return;
-    const area = this.area?.element.getBoundingClientRect();
-    // A scroll area taller than the window scrolls nothing itself: the window is the screen then, as it is with no area.
-    const own = area !== undefined && area.height <= view.innerHeight;
-    const height = own ? area.height : view.innerHeight;
-    const top = (own ? area.top : 0) - this.host.getBoundingClientRect().top;
+    const own = this.ownArea(view);
+    const height = own ? own.height : view.innerHeight;
+    const top = (own ? own.top : 0) - this.host.getBoundingClientRect().top;
     const now = this.view();
     if (Math.abs(now.top - top) > 0.5 || now.height !== height) this.view.set({ top, height });
+  }
+
+  // In a list drawn squeezed, the browser's own turn of a screen would pass over several screens of rows: the scroll is moved by the
+  // share of a screen that shows the next one.
+  /** A key that turns a screen of rows, in a list drawn squeezed: turned by a screen of the list, less a tenth. */
+  private turned(event: KeyboardEvent): void {
+    const { squeeze } = this.window();
+    if (squeeze === 1 || event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return;
+    const space = event.key === ' ';
+    const way = event.key === 'PageDown' || (space && !event.shiftKey) ? 1 : event.key === 'PageUp' || space ? -1 : 0;
+    const view = this.doc.defaultView;
+    const target = event.target as Element | null;
+    if (way === 0 || !view || !target) return;
+    const area = this.ownArea(view) ? this.area!.element : null;
+    const scroller = area ?? this.doc.scrollingElement;
+    const root = target === this.doc.body || target === this.doc.documentElement;
+    // The key is the scroller's own when it is pressed on it, on a row inside it, or on nothing in particular.
+    const within = area ? area.contains(target) : root || this.host.contains(target);
+    if (!scroller || !within || target.matches?.(TAKES_KEYS) || (space && target !== area && !root)) return;
+    event.preventDefault();
+    scroller.scrollBy({ top: (way * this.view().height * 0.9) / squeeze });
   }
 
   /** Focus came into a row: that row, or the one it is drawn under, stays drawn while focus is in it. */
   protected entered(event: FocusEvent): void {
     const target = event.target as Node;
     const own = this.ownRows().filter(({ element }) => element.contains(target) || element.compareDocumentPosition(target) === FOLLOWS);
-    this.focused.set(own.length > 0 ? String(own.at(-1)!.nasTableRow()) : null);
+    const key = own.at(-1)?.nasTableRow();
+    this.focused.set(own.length > 0 ? { key, text: String(key) } : null);
   }
 
   /** Focus left the rows. As a person turns to another window it does not: the browser gives it back when they return. */
@@ -228,7 +372,7 @@ export class NasVirtualRows<Row = unknown, K = unknown, F = unknown> {
 
   /** The rows drawn that are the list's own, the first with each key; the others stand under one of them (its children, its details). */
   private ownRows(): readonly NasTableRow[] {
-    const places = this.places();
+    const places = this.shown();
     const own = new Map<string, NasTableRow>();
     for (const row of this.drawn()) {
       const key = String(row.nasTableRow());
@@ -237,15 +381,22 @@ export class NasVirtualRows<Row = unknown, K = unknown, F = unknown> {
     return [...own.values()];
   }
 
+  /** Whether a row of this body is the part's own: a spacer, or a row that stands for one not on hand. */
+  private isOwn(row: Element | null): boolean {
+    const part = row?.getAttribute('data-part');
+    return part === 'virtual-spacer' || part === 'virtual-placeholder';
+  }
+
   /** Moves the held row, and what is drawn under it, to its own place in the list. */
   private placeHeld(): void {
     const { held } = this.window();
     // A row that went from the list with focus in it may have said nothing.
     if (this.focused() !== null && !this.holdsFocus()) this.focused.set(null);
     const own = this.ownRows();
-    const row = held ? own.find((each) => this.places().get(String(each.nasTableRow())) === held.at)?.element : undefined;
+    const places = this.shown();
+    const row = held ? own.find((each) => places.get(String(each.nasTableRow())) === held.at)?.element : undefined;
     const rows: HTMLElement[] = [];
-    for (let at: Element | null = row ?? null; at && at !== this.host.lastElementChild; at = at.nextElementSibling) {
+    for (let at: Element | null = row ?? null; at && !this.isOwn(at); at = at.nextElementSibling) {
       if (at !== row && own.some(({ element }) => element === at)) break;
       rows.push(at as HTMLElement);
     }
@@ -257,31 +408,48 @@ export class NasVirtualRows<Row = unknown, K = unknown, F = unknown> {
   private measure(): void {
     const rows = this.ownRows();
     if (rows.length === 0) return;
-    if (isDevMode() && rows.length > this.rows().length)
-      throw new Error(
-        'nasVirtualRows: the page draws more of the list than its window. Draw `shown.rows()`, and for a tree `tree.rowsOf(shown.rows())`.',
+    if (isDevMode()) {
+      const list = this.list();
+      const ofList = new Set(
+        this.drawn()
+          .map((row) => row.nasTableRow())
+          .filter((key) => list.has(key))
+          .map(String),
       );
-    const spacer = this.host.lastElementChild as HTMLElement | null;
+      if (ofList.size > this.rows().length)
+        throw new Error(
+          'nasVirtualRows: the page draws more of the list than its window. Draw `shown.rows()`, and for a tree `tree.rowsOf(shown.rows())`.',
+        );
+    }
+    // The first of the part's own rows after the page's: a row that waits for its own, or the spacer.
+    let foot = this.host.lastElementChild;
+    while (foot?.previousElementSibling && this.isOwn(foot.previousElementSibling)) foot = foot.previousElementSibling;
     // Where each row stands in the page, the held one before it is moved.
     const topOf = (row: HTMLElement): number => row.getBoundingClientRect().top - (this.moved.rows.includes(row) ? this.moved.shift : 0);
     const tops = rows.map((row) => topOf(row.element));
-    const end = spacer ? spacer.getBoundingClientRect().top : tops[tops.length - 1]! + rows[rows.length - 1]!.element.offsetHeight;
-    const next = new Map(this.heights());
+    const end = foot ? foot.getBoundingClientRect().top : tops[tops.length - 1]! + rows[rows.length - 1]!.element.offsetHeight;
+    const index = untracked(this.index);
+    const places = this.shown();
+    const middle = this.middle();
     let changed = false;
     rows.forEach((row, i) => {
       const height = (i + 1 < tops.length ? tops[i + 1]! : end) - tops[i]!;
       if (height <= 0) return;
       const key = String(row.nasTableRow());
-      if (Math.abs((next.get(key) ?? -1) - height) > 0.5) {
-        next.set(key, height);
-        changed = true;
-      }
+      if (Math.abs((this.heights.get(key) ?? -1) - height) <= 0.5) return;
+      this.heights.set(key, height);
+      const at = places.get(key);
+      if (at !== undefined) index.put(at, height);
+      changed = true;
+      // One more row of the middle height leaves the middle where it is.
+      if (middle === null || Math.abs(middle - height) > 0.5) this.unsettled = true;
     });
-    if (changed) this.heights.set(next);
+    if (changed) this.measured.update((n) => n + 1);
     // Rows above the window that count as the usual height would move everything on the screen with it: it stays while there are any.
-    if (next.size > 0 && (this.middle() === null || !this.window().guessed)) {
-      const sorted = [...next.values()].sort((a, b) => a - b);
+    if (this.unsettled && (middle === null || !this.window().guessed)) {
+      const sorted = [...this.heights.values()].sort((a, b) => a - b);
       this.middle.set(sorted[Math.floor(sorted.length / 2)]!);
+      this.unsettled = false;
     }
     this.read();
   }

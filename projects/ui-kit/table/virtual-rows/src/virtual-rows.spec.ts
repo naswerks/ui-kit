@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, ErrorHandler, signal } from '@angular/core';
 import { TestBed, type ComponentFixture } from '@angular/core/testing';
 import { NasTableRow } from '@naswerks/ui-kit/table/row';
-import { treeRows } from '@naswerks/ui-kit/table/tree';
+import { groupRows, treeRows } from '@naswerks/ui-kit/table/tree';
 import { NasTableScroll } from '@naswerks/ui-kit/table/scroll-area';
 import { NasTable, tableSource } from '@naswerks/ui-kit/table/source';
 import { memorySource, settleTable, testPeople, type TestPerson } from '../../../test-support/table';
@@ -405,5 +405,136 @@ describe('virtual rows', () => {
     await settleTable(fixture);
     expect(el.textContent, 'open').toContain('Person 900');
     expect(placeOf(el, 'Person 155')).toBe(before);
+  });
+});
+
+/** A list of 5,000 people in blocks mode. Its first page lands at once; the test answers every other one by hand. */
+@Component({
+  imports: [NasTable, NasTableRow, NasVirtualRows],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `
+    <table [nasTable]="source">
+      <thead>
+        <tr>
+          <th>Name</th>
+        </tr>
+      </thead>
+      <tbody [nasVirtualRows]="source" #shown="nasVirtualRows">
+        @for (row of shown.rows(); track row.id) {
+          <tr [nasTableRow]="row.id">
+            <td>{{ row.name }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  `,
+})
+class InBlocks {
+  readonly asked: { readonly start: number; readonly answer: () => void }[] = [];
+  readonly source = tableSource<TestPerson>({
+    key: (row) => row.id,
+    pageSize: 50,
+    mode: 'blocks',
+    loadDelay: 0,
+    load: ({ start, count }) => {
+      const page = { rows: testPeople(Math.min(count, 5000 - start), start), total: 5000 };
+      return start === 0 ? Promise.resolve(page) : new Promise((done) => this.asked.push({ start, answer: () => done(page) }));
+    },
+  });
+}
+
+/** 3,000 people under their three teams, the headings and the rows drawn by one loop. */
+@Component({
+  imports: [NasTable, NasTableRow, NasVirtualRows],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `
+    <table [nasTable]="source">
+      <thead>
+        <tr>
+          <th>Name</th>
+        </tr>
+      </thead>
+      <tbody [nasVirtualRows]="groups" #shown="nasVirtualRows">
+        @for (item of shown.rows(); track item.key) {
+          <tr [nasTableRow]="item.key">
+            <td>{{ item.kind === 'group' ? item.label + ' (' + item.count + ')' : item.row?.name }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  `,
+})
+class Grouped {
+  readonly source = memorySource(testPeople(3000), { pageSize: 3000 }).source;
+  readonly groups = groupRows(() => this.source.rows(), { by: (row) => [row.team], key: (row) => row.id });
+}
+
+describe('virtual rows, over a list in blocks mode and over grouped rows', () => {
+  afterEach(() => vi.restoreAllMocks());
+
+  const rowsOf = (el: HTMLElement): HTMLElement[] => [...el.querySelectorAll<HTMLElement>('tr[data-part="table-row"]')];
+  const wordsOf = (el: HTMLElement): (string | undefined)[] => rowsOf(el).map((row) => row.textContent?.trim());
+
+  it('a place whose row is not on hand is drawn as a row that waits, and its row takes its place when its page lands', async () => {
+    const layout = layOut();
+    const fixture = TestBed.createComponent(InBlocks);
+    const host = fixture.componentInstance;
+    await settleTable(fixture);
+    const el = fixture.nativeElement as HTMLElement;
+    const waiting = (): number => el.querySelectorAll('tr[data-part="virtual-placeholder"]').length;
+    expect(el.querySelector('table')?.getAttribute('aria-rowcount'), 'the whole list, from its first answer').toBe('5001');
+    expect(wordsOf(el)[0]).toBe('Person 0');
+    expect(waiting()).toBe(0);
+    expect(standing(el), 'as tall as the whole list').toBe(5000 * 40);
+    expect(host.asked, 'at rest on the first page, nothing more is read').toEqual([]);
+
+    // Half way down the list, where no page has been read.
+    await layout.scrollTo(fixture, 2500 * 40);
+    expect(wordsOf(el)).toEqual([]);
+    expect(waiting()).toBeGreaterThan(10);
+    expect(el.querySelectorAll('tr[data-part="virtual-placeholder"][aria-hidden="true"]').length).toBe(waiting());
+    expect(
+      host.asked.map((page) => page.start),
+      'the two pages under the rows near the screen',
+    ).toEqual([2450, 2500]);
+    expect(standing(el)).toBe(5000 * 40);
+
+    host.asked[1]!.answer();
+    await settleTable(fixture);
+    expect(wordsOf(el)[0]).toBe('Person 2500');
+    expect(waiting(), 'the ten places before it still wait for their page').toBe(10);
+    host.asked[0]!.answer();
+    await settleTable(fixture);
+    expect(wordsOf(el)[0]).toBe('Person 2490');
+    expect(waiting()).toBe(0);
+    expect(rowsOf(el)[0]!.getAttribute('aria-rowindex'), 'its place in the whole list, after the header').toBe('2492');
+    expect(standing(el)).toBe(5000 * 40);
+    expect(host.asked.length, 'and nothing was asked twice').toBe(2);
+  });
+
+  it('bound to grouped rows, the window is of the headings and the rows together, each at its place among them all', async () => {
+    const layout = layOut();
+    const fixture = TestBed.createComponent(Grouped);
+    await settleTable(fixture);
+    const el = fixture.nativeElement as HTMLElement;
+    const count = (): string | null | undefined => el.querySelector('table')?.getAttribute('aria-rowcount');
+    expect(wordsOf(el).slice(0, 3)).toEqual(['North (1000)', 'Person 0', 'Person 3']);
+    expect(el.querySelectorAll('tr').length).toBeLessThan(200);
+    expect(count(), 'three headings, 3,000 rows and the header').toBe('3004');
+    expect(standing(el)).toBe(3003 * 40);
+
+    // The second group's heading stands after the first group's heading and its thousand rows.
+    await layout.scrollTo(fixture, 1001 * 40);
+    const heading = rowsOf(el).find((row) => row.textContent?.trim() === 'South (1000)')!;
+    expect(heading.getAttribute('aria-rowindex')).toBe('1003');
+    expect(heading.getBoundingClientRect().top, 'at the top of the screen').toBe(0);
+    expect(standing(el)).toBe(3003 * 40);
+
+    // Closed, the first group is its heading alone, and everything after it moves up.
+    fixture.componentInstance.groups.toggle('group:North');
+    await layout.scrollTo(fixture, 0);
+    expect(wordsOf(el).slice(0, 3)).toEqual(['North (1000)', 'South (1000)', 'Person 1']);
+    expect(count()).toBe('2004');
+    expect(standing(el)).toBe(2003 * 40);
   });
 });
