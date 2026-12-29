@@ -178,3 +178,163 @@ describe('local rows', () => {
     expect([source.state(), source.total()]).toEqual(['empty', 0]);
   });
 });
+
+/** A row of any kind of value, for the order two thousand of them are put in. */
+interface Mixed {
+  readonly id: number;
+  readonly a: unknown;
+  readonly b: unknown;
+}
+
+/** The order a comparison of the rows themselves gives: the measure the loader's sort is held to. */
+function comparedByRows(rows: readonly Mixed[], sort: readonly NasTableSortKey[]): readonly Mixed[] {
+  const collator = new Intl.Collator();
+  const plain = (value: unknown): number | bigint | string | null => {
+    const now = value instanceof Date ? value.getTime() : typeof value === 'boolean' ? Number(value) : value;
+    if (now === null || now === undefined || (typeof now === 'number' && Number.isNaN(now))) return null;
+    return typeof now === 'number' || typeof now === 'bigint' || typeof now === 'string' ? now : String(now);
+  };
+  return [...rows].sort((left, right) => {
+    for (const { key, dir } of sort) {
+      const x = plain((left as unknown as Record<string, unknown>)[key]);
+      const y = plain((right as unknown as Record<string, unknown>)[key]);
+      if (x === null || y === null) {
+        if (x !== y) return x === null ? 1 : -1;
+        continue;
+      }
+      const order = typeof x === 'string' || typeof y === 'string' ? collator.compare(String(x), String(y)) : x < y ? -1 : x > y ? 1 : 0;
+      if (order !== 0) return dir === 'asc' ? order : -order;
+    }
+    return 0;
+  });
+}
+
+describe('localRows, sorting many rows', () => {
+  it('puts two thousand rows of every kind of value in the order a comparison of the rows gives, ties in the order they came', async () => {
+    let state = 5;
+    const next = (): number => {
+      state = (state * 1103515245 + 12345) & 0x7fffffff;
+      return state / 0x7fffffff;
+    };
+    const any = (): unknown => {
+      const kind = Math.floor(next() * 8);
+      const n = Math.floor(next() * 40);
+      return [n, n / 7, `w${n}`, `W${n}`, new Date(2020, 0, 1 + n), n % 2 === 0, null, Number.NaN][kind];
+    };
+    const rows: Mixed[] = Array.from({ length: 2000 }, (_, id) => ({ id, a: any(), b: any() }));
+    const sorts: NasTableSortKey[][] = [
+      [{ key: 'a', dir: 'asc' }],
+      [{ key: 'a', dir: 'desc' }],
+      [
+        { key: 'b', dir: 'desc' },
+        { key: 'a', dir: 'asc' },
+      ],
+      [
+        { key: 'a', dir: 'asc' },
+        { key: 'b', dir: 'asc' },
+        { key: 'missing', dir: 'desc' },
+      ],
+    ];
+    const load = localRows(rows);
+    for (const sort of sorts) {
+      const got = page(await load(request({ sort, count: rows.length }))).rows.map((row) => row.id);
+      expect(got, JSON.stringify(sort)).toEqual(comparedByRows(rows, sort).map((row) => row.id));
+    }
+    expect(page(await load(request({ count: rows.length }))).rows, 'with no sort, the rows as they are').toEqual(rows);
+  });
+
+  it('puts columns of texts alone and of numbers alone in that same order, whatever characters the texts hold', async () => {
+    let state = 9;
+    const next = (): number => {
+      state = (state * 1103515245 + 12345) & 0x7fffffff;
+      return state / 0x7fffffff;
+    };
+    const pick = <T>(from: readonly T[]): T => from[Math.floor(next() * from.length) % from.length]!;
+    // Plain letters, digits and signs, in both cases, with texts that start alike and texts that are the same.
+    const plain = [
+      '',
+      'a',
+      'A',
+      'ab',
+      'aB',
+      'Ab',
+      'AB',
+      'abc',
+      'ab c',
+      'ab-c',
+      'b',
+      'B',
+      'ba',
+      '10',
+      '9',
+      '09',
+      'a1',
+      'a10',
+      'a9',
+      'Zed',
+      'zed',
+      'zeD',
+      ' a',
+      'a ',
+    ];
+    // Letters with accents, and letters the language orders as two (a sharp s, a ligature).
+    const accented = [
+      ...plain,
+      'é',
+      'e',
+      'É',
+      'ea',
+      'éa',
+      'eb',
+      'straße',
+      'strasse',
+      'strast',
+      'Zoë',
+      'zoe',
+      'zoo',
+      'æ',
+      'ae',
+      'af',
+      'ñ',
+      'n',
+      'nz',
+      'ña',
+      'ö',
+      'oe',
+      'of',
+    ];
+    // An accent as a character of its own, and characters made of a pair.
+    const any = [...accented, 'e\u0301', 'e\u0301a', '\u{1F600}', '\u{1F600}a', 'a\u{1F601}', '\u00ad', 'a\u00adb'];
+    const numbers = [0, -0, 1, 1.5, -3, 7, 7, 1e21, 5e-324, Infinity, -Infinity, Number.NaN, null];
+    const name = (): string => `${pick(['Ada', 'Ben', 'ada', 'Cleo'])} ${pick(['Park', 'Ortiz', 'park'])} ${Math.floor(next() * 50)}`;
+    const text = (from: readonly string[]): unknown => (next() < 0.1 ? null : next() < 0.5 ? name() : pick(from));
+    const rows = Array.from({ length: 3000 }, (_, id) => ({ id, a: text(plain), b: pick(numbers), c: text(accented), d: text(any) }));
+    const each = ['a', 'b', 'c', 'd'].flatMap((key) => [[{ key, dir: 'asc' }], [{ key, dir: 'desc' }]] as NasTableSortKey[][]);
+    const sorts: NasTableSortKey[][] = [
+      ...each,
+      [
+        { key: 'a', dir: 'desc' },
+        { key: 'b', dir: 'asc' },
+      ],
+      [
+        { key: 'b', dir: 'desc' },
+        { key: 'd', dir: 'asc' },
+        { key: 'c', dir: 'desc' },
+      ],
+    ];
+    const load = localRows(rows);
+    for (const sort of sorts) {
+      const got = page(await load(request({ sort, count: rows.length }))).rows.map((row) => row.id);
+      expect(got, JSON.stringify(sort)).toEqual(comparedByRows(rows as unknown as Mixed[], sort).map((row) => row.id));
+    }
+  });
+
+  it('sorts a column of one text, of no value at all, and of no rows', async () => {
+    const same = Array.from({ length: 50 }, (_, id) => ({ id, a: 'Open', b: null }));
+    for (const key of ['a', 'b']) {
+      const got = page(await localRows(same)(request({ sort: [{ key, dir: 'desc' }], count: 50 }))).rows;
+      expect(got, key).toEqual(same);
+    }
+    expect(page(await localRows([])(request({ sort: [{ key: 'a', dir: 'asc' }] })))).toEqual({ rows: [], total: 0 });
+  });
+});

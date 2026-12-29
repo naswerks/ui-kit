@@ -1,7 +1,7 @@
 ---
 title: 'Accessibility'
 description: 'What the components handle for you, how they are tested, and what to check in your own app.'
-order: 4
+order: 5
 keywords:
   - 'accessibility'
   - 'a11y'

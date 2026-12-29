@@ -1,7 +1,21 @@
 <tr aria-hidden="true" data-part="virtual-spacer">
   <td class="!p-0 !border-0" [attr.colspan]="columns()" [style.height.px]="window().before"></td>
 </tr>
+@for (place of waiting().before; track place) {
+  <tr aria-hidden="true" data-part="virtual-placeholder" [style.height.px]="usual()">
+    <td class="!p-0" [attr.colspan]="columns()">
+      <div class="px-4"><div class="skeleton h-4 w-full"></div></div>
+    </td>
+  </tr>
+}
 <ng-content />
+@for (place of waiting().after; track place) {
+  <tr aria-hidden="true" data-part="virtual-placeholder" [style.height.px]="usual()">
+    <td class="!p-0" [attr.colspan]="columns()">
+      <div class="px-4"><div class="skeleton h-4 w-full"></div></div>
+    </td>
+  </tr>
+}
 <tr aria-hidden="true" data-part="virtual-spacer">
   <td class="!p-0 !border-0" [attr.colspan]="columns()" [style.height.px]="window().after"></td>
 </tr>

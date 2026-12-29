@@ -1,0 +1,29 @@
+<div class="flex flex-col gap-2">
+  <div class="h-80 rounded-box border border-base-300 bg-base-100" nasTableScroll [nasTableScrollFill]="false" tabindex="0" aria-label="Readings by hour">
+    <table class="table" [nasTable]="sites" [nasVirtualColumns]="hours" #cols="nasVirtualColumns">
+      <thead nasStickyHeader>
+        <tr>
+          <th class="w-40" nasColumnPin>Site</th>
+          <th nasColumnGap="before"></th>
+          @for (hour of cols.columns(); track hour.key) {
+            <th class="text-end" [nasVirtualColumn]="hour">{{ hour.label }}</th>
+          }
+          <th nasColumnGap="after"></th>
+        </tr>
+      </thead>
+      <tbody [nasVirtualRows]="sites" #shown="nasVirtualRows">
+        @for (row of shown.rows(); track row.id) {
+          <tr [nasTableRow]="row.id">
+            <td class="truncate font-medium" nasColumnPin>{{ row.name }}</td>
+            <td nasColumnGap="before"></td>
+            @for (hour of cols.columns(); track hour.key) {
+              <td class="text-end tabular-nums" [nasVirtualColumn]="hour">{{ reading(row.n, hour.n) }}</td>
+            }
+            <td nasColumnGap="after"></td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+  <p class="m-0 text-sm">{{ shown.rows().length }} of 1,000 rows and {{ cols.columns().length }} of 5,000 columns are drawn.</p>
+</div>

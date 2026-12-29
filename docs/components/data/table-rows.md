@@ -61,7 +61,7 @@ testIds:
     desc: 'Cell error: the button with the icon.'
 kind: 'part'
 since: '0.1.0'
-changed: '0.11.0'
+changed: '0.12.0'
 card:
   example: 'table-row-open'
   scale: 0.6
@@ -102,6 +102,24 @@ row-select-picks
 The header checkbox selects every loaded row, also the ones you have to scroll to. To let users select every row on the server, add a button that calls `selectMatching()`. A row
 can also be locked, with a reason that shows why it can't be selected.
 
+If the header checkbox itself should select every row on the server, write it yourself:
+
+<!-- code
+import { tableSource } from '@naswerks/ui-kit/table/source';
+
+protected readonly list = tableSource<{ id: string }>({ key: (row) => row.id, load: async () => ({ rows: [], total: 0 }) });
+-->
+
+```html
+<input
+  type="checkbox"
+  class="checkbox checkbox-sm"
+  aria-label="Select every matching row"
+  [checked]="list.selection().matching"
+  (change)="list.selection().matching ? list.clearSelection() : list.selectMatching()"
+/>
+```
+
 Always check permissions on your server too, because the browser doesn't know about locked rows it hasn't loaded. See
 [selection](table.md#selection).
 
@@ -129,7 +147,8 @@ tree-rows-folders
 Each open row has `children`, which is `loading`, `ready`, `empty`, `error` or `denied`. Show it on the row, so a folder that failed doesn't look
 empty. To try again, call `loadChildren(key)` on the source.
 
-If your tree is long, combine it with [virtual rows](table-scrolling.md#virtual-rows): loop over `tree.rowsOf(shown.rows())`. This doesn't work with groups.
+If your tree is long, combine it with [virtual rows](table-scrolling.md#virtual-rows): loop over `tree.rowsOf(shown.rows())`. If your
+grouped list is long, bind the groups to virtual rows: `[nasVirtualRows]="groups"`.
 
 ## Row expansion helpers
 

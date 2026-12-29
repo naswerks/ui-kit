@@ -1,0 +1,26 @@
+<div class="h-80 rounded-box border border-base-300 bg-base-100" nasTableScroll [nasTableScrollFill]="false" tabindex="0" aria-label="Readings by day">
+  <table class="table" [nasTable]="sensors" [nasVirtualColumns]="days" #cols="nasVirtualColumns">
+    <thead nasStickyHeader>
+      <tr>
+        <th class="w-40" nasColumnPin>Sensor</th>
+        <th nasColumnGap="before"></th>
+        @for (day of cols.columns(); track day.key) {
+          <th class="text-end" [nasVirtualColumn]="day">{{ day.label }}</th>
+        }
+        <th nasColumnGap="after"></th>
+      </tr>
+    </thead>
+    <tbody [nasVirtualRows]="sensors" #shown="nasVirtualRows">
+      @for (row of shown.rows(); track row.id) {
+        <tr [nasTableRow]="row.id">
+          <td class="truncate font-medium" nasColumnPin>{{ row.name }}</td>
+          <td nasColumnGap="before"></td>
+          @for (day of cols.columns(); track day.key) {
+            <td class="text-end tabular-nums" [nasVirtualColumn]="day">{{ reading(row.n, day.n) }}</td>
+          }
+          <td nasColumnGap="after"></td>
+        </tr>
+      }
+    </tbody>
+  </table>
+</div>

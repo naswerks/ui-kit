@@ -1,0 +1,47 @@
+<article class="flex flex-col gap-3" data-demo-part="table-anywhere">
+  <header class="flex flex-wrap items-center justify-between gap-2">
+    <h1 class="text-2xl font-bold">A list scrolled anywhere</h1>
+    <div class="flex flex-wrap items-center gap-2">
+      <span class="text-sm" role="status" data-testid="anywhere-read">{{ read() }} requests, {{ list.rows().length }} of {{ list.total() ?? '…' }} on hand</span>
+      <span class="text-sm" data-testid="anywhere-picked">{{ list.selectedCount() }} picked</span>
+      <span class="text-sm" data-testid="anywhere-opened">{{ opened() }}</span>
+      <label class="flex items-center gap-2 text-sm">
+        <span>Status</span>
+        <select class="select select-sm w-32" data-testid="anywhere-status" (change)="status($any($event.target).value)">
+          <option value="">Any</option>
+          @for (each of statuses; track each) {
+            <option [value]="each">{{ each }}</option>
+          }
+        </select>
+      </label>
+      <button type="button" class="btn btn-sm" data-testid="anywhere-fail" (click)="failNext()">Fail the next read</button>
+      <button type="button" class="btn btn-sm" data-testid="anywhere-refresh" (click)="list.refresh()">Push a refresh</button>
+    </div>
+  </header>
+  <div class="rounded-box border border-base-300 bg-base-100" nasTableScroll tabindex="0" aria-label="Entries" data-testid="anywhere-scroll">
+    <table class="table table-fixed w-full" [nasTable]="list" data-testid="anywhere">
+      <thead nasStickyHeader>
+        <tr>
+          <th class="w-12">
+            <input type="checkbox" class="checkbox checkbox-sm" data-testid="anywhere-every" aria-label="Select every matching entry"
+                   [checked]="list.selection().matching" (change)="every()" />
+          </th>
+          <th class="w-1/4" nasColumnSort="n">No</th>
+          <th class="w-1/2">Name</th>
+          <th class="w-1/4">Status</th>
+        </tr>
+      </thead>
+      <tbody [nasVirtualRows]="list" #shown="nasVirtualRows">
+        @for (row of shown.rows(); track row.id) {
+          <tr [nasTableRow]="row.id" [attr.data-testid]="'anywhere-row-' + row.n">
+            <td><input type="checkbox" class="checkbox checkbox-sm" [nasRowSelect]="row.id" [attr.aria-label]="'Select ' + row.name" /></td>
+            <td class="tabular-nums">{{ row.n }}</td>
+            <td class="truncate"><button type="button" class="link link-hover text-start font-medium" nasTableRowLink (click)="opened.set(row.name)">{{ row.name }}</button></td>
+            <td>{{ row.status }}</td>
+          </tr>
+        }
+      </tbody>
+      <tbody nasTableState testId="anywhere-state"></tbody>
+    </table>
+  </div>
+</article>

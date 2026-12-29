@@ -22,6 +22,13 @@ keywords:
   - 'nas-table-state'
   - 'tablesource'
   - 'table state'
+  - 'graphql'
+  - 'hotchocolate'
+  - 'cursor'
+  - 'skip take'
+  - 'scroll anywhere'
+  - 'saved view'
+  - 'saved filter'
 api:
   - 'NasTable'
   - 'tableSource'
@@ -37,6 +44,16 @@ api:
   - 'NasTableSelection'
   - 'NasTableTargets'
   - 'NasTableState'
+  - 'NasTableQuestion'
+  - 'NasTableList'
+  - 'offsetRows'
+  - 'cursorRows'
+  - 'NasOffsetRowsOptions'
+  - 'NasOffsetVariables'
+  - 'NasOffsetPage'
+  - 'NasCursorRowsOptions'
+  - 'NasCursorVariables'
+  - 'NasCursorPage'
 slots:
   - name: '[state-empty]'
     desc: 'Table state: your own content for the empty state.'
@@ -72,7 +89,7 @@ classnames:
       desc: 'A table with a clearer header.'
 kind: 'part'
 since: '0.3.0'
-changed: '0.8.0'
+changed: '0.12.0'
 card:
   example: 'table-plain'
   scale: 0.65
@@ -171,23 +188,134 @@ export const people = tableSource<Person, string, string>({
 void people.setFilter('ada'); // shows Ada Park
 ```
 
+### From a GraphQL server
+
+`offsetRows` and `cursorRows` return a `load` function for a GraphQL field. They write the variables and read the answer. You run the
+query with your own client. Import them from `@naswerks/ui-kit/table/graphql`.
+
+Use `offsetRows` for a field paged with `skip` and `take`:
+
+```ts
+import { Injectable } from '@angular/core';
+import { offsetRows } from '@naswerks/ui-kit/table/graphql';
+import { tableSource } from '@naswerks/ui-kit/table/source';
+
+export interface Person {
+  readonly id: string;
+  readonly name: string;
+  readonly team: string;
+}
+
+const PEOPLE = `
+  query People($skip: Int, $take: Int, $where: PersonFilterInput, $order: [PersonSortInput!]) {
+    people(skip: $skip, take: $take, where: $where, order: $order) {
+      items { id name team }
+      totalCount
+    }
+  }
+`;
+
+@Injectable({ providedIn: 'root' })
+export class People {
+  readonly list = tableSource<Person, string, { name?: string }>({
+    key: (row) => row.id,
+    pageSize: 100,
+    filter: {},
+    load: offsetRows<Person>({
+      run: async (variables, signal) => {
+        const response = await fetch('/graphql', {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ query: PEOPLE, variables }),
+          signal,
+        });
+        const answer = (await response.json()) as { data?: { people: { items: Person[]; totalCount: number } } };
+        return answer.data?.people;
+      },
+    }),
+  });
+}
+```
+
+`run` gets `{ skip, take, where, order }` and the abort signal, and returns the field: its rows in `items` and its total in `totalCount`.
+If it returns `null` or `undefined`, the request fails, so a field your server left empty beside an error shows as an error and not as
+an empty list.
+
+Use `cursorRows` for a connection, paged with `first` and `after`. Set `mode` to `append`, because a cursor can only read the page after
+the last one:
+
+<!-- code
+import { cursorRows, type NasCursorPage } from '@naswerks/ui-kit/table/graphql';
+import { tableSource } from '@naswerks/ui-kit/table/source';
+
+interface Person {
+  readonly id: string;
+  readonly name: string;
+}
+declare function query(variables: object, signal: AbortSignal): Promise<{ people: NasCursorPage<Person> }>;
+-->
+
+```ts
+const list = tableSource<Person>({
+  key: (row) => row.id,
+  mode: 'append',
+  load: cursorRows<Person>({
+    run: async (variables, signal) => (await query(variables, signal)).people,
+  }),
+});
+```
+
+`run` gets `{ first, after, where, order }`. In your query, select `nodes` or `edges { node cursor }`, and `pageInfo { endCursor hasNextPage }`.
+Add `totalCount` if your server has it.
+
+Both send the sort and the filter the way a HotChocolate server reads them:
+
+| The source has                             | The variable                                 |
+| ------------------------------------------ | -------------------------------------------- |
+| A sort by name, then by team descending    | `order: [{ name: 'ASC' }, { team: 'DESC' }]` |
+| No sort                                    | `order: null`                                |
+| A column filter with text                  | `where: { name: { contains: 'ada' } }`       |
+| A column filter with a list                | `where: { team: { in: ['North', 'East'] } }` |
+| A column filter with a number or a boolean | `where: { age: { eq: 30 } }`                 |
+| Several column filters                     | `where: { and: [ … ] }`                      |
+| No filter, or a filter of another shape    | `where: null`                                |
+
+Pass `where` or `order` to write them yourself, such as for a search text:
+
+<!-- code
+import { offsetRows, type NasOffsetPage } from '@naswerks/ui-kit/table/graphql';
+
+interface Person {
+  readonly id: string;
+}
+declare function run(variables: object, signal: AbortSignal): Promise<NasOffsetPage<Person>>;
+-->
+
+```ts
+const load = offsetRows<Person, string>({
+  run,
+  where: (text) => (text ? { or: [{ name: { contains: text } }, { team: { contains: text } }] } : null),
+});
+```
+
 ### What you can read
 
 Everything is a signal, except `expansion`:
 
-| Signal                       | What it is                                                                   |
-| ---------------------------- | ---------------------------------------------------------------------------- |
-| `rows`                       | The rows of the current page, or every loaded row in `append` mode.          |
-| `state`                      | `loading`, `ready`, `empty`, `error` or `denied`.                            |
-| `total`                      | The number of rows in the whole list.                                        |
-| `page`, `pages`, `pageSize`  | The current page, the number of pages and the page size.                     |
-| `start`                      | The position of the first row on screen, counted from 0.                     |
-| `sort`, `filter`             | The current sort and filter.                                                 |
-| `selection`, `selectedCount` | The selected rows.                                                           |
-| `refreshing`                 | Whether the rows are being loaded again.                                     |
-| `failed`, `error`            | Whether something couldn't be loaded, and the error.                         |
-| `tail`                       | The state of the next page in `append` mode.                                 |
-| `expansion`                  | The rows that are open: `expansion.open()`, or `expansion.has(key)` for one. |
+| Signal                       | What it is                                                                      |
+| ---------------------------- | ------------------------------------------------------------------------------- |
+| `rows`                       | The rows of the current page, or every loaded row in `append` or `blocks` mode. |
+| `state`                      | `loading`, `ready`, `empty`, `error` or `denied`.                               |
+| `total`                      | The number of rows in the whole list.                                           |
+| `page`, `pages`, `pageSize`  | The current page, the number of pages and the page size.                        |
+| `question`                   | The sort, the filter and the page size together.                                |
+| `start`                      | The position of the first row on screen, counted from 0.                        |
+| `sort`, `filter`             | The current sort and filter.                                                    |
+| `selection`, `selectedCount` | The selected rows.                                                              |
+| `refreshing`                 | Whether the rows are being loaded again.                                        |
+| `failed`, `error`            | Whether something couldn't be loaded, and the error.                            |
+| `tail`                       | The state of the next page in `append` mode.                                    |
+| `expansion`                  | The rows that are open: `expansion.open()`, or `expansion.has(key)` for one.    |
 
 ### Pages
 
@@ -213,6 +341,44 @@ list.start(); // 0, once they land
 
 To load more rows as the user scrolls instead, set `mode` to `append` and add [infinite scroll](table-scrolling.md#infinite-scroll).
 
+### Scroll anywhere
+
+In `blocks` mode the table is as long as the whole list from the first answer, and rows load as they come on screen. The user can drag
+the scrollbar anywhere. Use it with [virtual rows](table-scrolling.md#virtual-rows).
+
+```example
+table-blocks
+```
+
+Your `load` function gets a `start` anywhere in the list, so your server must page by position, as `skip` and `take` do. Rows that
+aren't loaded yet show as placeholder rows. While the user drags the scrollbar, the table waits until they stop before it loads:
+`loadDelay` sets how long, in milliseconds. `maxBlocks` limits how many pages of rows stay in memory.
+
+### Saved views
+
+`question()` returns the sort, the filter and the page size as one object. Save it, and pass it to `setQuestion()` to load the list with
+all three in one request:
+
+<!-- code
+import { inject } from '@angular/core';
+import { tableSource } from '@naswerks/ui-kit/table/source';
+
+class People {
+  readonly list = tableSource<{ id: string }>({ key: (row) => row.id, load: async () => ({ rows: [], total: 0 }) });
+}
+-->
+
+```ts
+const list = inject(People).list;
+
+localStorage.setItem('people-view', JSON.stringify(list.question())); // { sort, filter, pageSize }
+
+const saved = localStorage.getItem('people-view');
+if (saved) void list.setQuestion(JSON.parse(saved));
+```
+
+A store can hold it the same way. See [Keep the sort and filter in your store](../../guide/usage/tables.md#keep-the-sort-and-filter-in-your-store).
+
 ### Refresh and save
 
 | Method            | What it does                                                                                                      |
@@ -220,6 +386,7 @@ To load more rows as the user scrolls instead, set `mode` to `append` and add [i
 | `refresh()`       | Loads the rows again. The old ones stay on screen until the new ones arrive.                                      |
 | `refreshRow(key)` | Loads one row again, using `loadRow`.                                                                             |
 | `setRow(row)`     | Updates a row that's already in the list, such as with the result of a save.                                      |
+| `setRows(rows)`   | Updates several rows that are already in the list.                                                                |
 | `removeRow(key)`  | Takes a row out of the list, after your server has deleted it.                                                    |
 | `saving(work)`    | Runs a save and makes sure a slower request can't bring the old value back.                                       |
 | `pause()`         | Holds refreshes while the user is editing. Call `resume()` once for every `pause()`.                              |

@@ -1,0 +1,34 @@
+<article class="flex flex-col gap-3" data-demo-part="table-wide" [attr.dir]="rtl ? 'rtl' : null">
+  <header class="flex flex-wrap items-center justify-between gap-2">
+    <h1 class="text-2xl font-bold">Wide table</h1>
+    <span class="text-sm" role="status" data-testid="wide-loaded">{{ list.rows().length }} readings of {{ columns().length }} measures</span>
+  </header>
+  <div class="rounded-box border border-base-300 bg-base-100" nasTableScroll tabindex="0" aria-label="Readings" data-testid="wide-scroll">
+    <table class="table table-fixed" [nasTable]="list" [nasVirtualColumns]="columns()" [nasVirtualColumnsOverscan]="overscan"
+           #cols="nasVirtualColumns" data-testid="wide">
+      <thead nasStickyHeader>
+        <tr>
+          <th class="w-40" nasColumnPin>Name</th>
+          <th nasColumnGap="before"></th>
+          @for (c of cols.columns(); track c.key) {
+            <th class="text-end" [nasVirtualColumn]="c" nasColumnResize (resized)="resize(c.key, $event)">{{ c.label }}</th>
+          }
+          <th nasColumnGap="after"></th>
+        </tr>
+      </thead>
+      <tbody [nasVirtualRows]="list" #shown="nasVirtualRows">
+        @for (row of shown.rows(); track row.id) {
+          <tr [nasTableRow]="row.id">
+            <td class="truncate font-medium" nasColumnPin>{{ row.name }}</td>
+            <td nasColumnGap="before"></td>
+            @for (c of cols.columns(); track c.key) {
+              <td class="truncate text-end tabular-nums" [nasVirtualColumn]="c">{{ row[c.key] }}</td>
+            }
+            <td nasColumnGap="after"></td>
+          </tr>
+        }
+      </tbody>
+      <tbody nasTableState testId="wide-state"></tbody>
+    </table>
+  </div>
+</article>

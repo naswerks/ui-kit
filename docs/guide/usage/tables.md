@@ -16,6 +16,10 @@ keywords:
   - 'move rows'
   - 'column menu'
   - 'grouped headers'
+  - 'graphql'
+  - 'ngxs'
+  - 'store'
+  - 'saved filter'
 ---
 
 You write a normal HTML `<table>` and add the features you need as directives. There's no column configuration to learn, and you only load
@@ -91,6 +95,9 @@ export class People {
 
 Keep the source in a service. The rows, selection and scroll position are then still there when the user comes back to the page. Call `reset()`
 when they sign out, so the next user doesn't see the same rows.
+
+If your server is GraphQL, [`offsetRows` and `cursorRows`](../../components/data/table.md#from-a-graphql-server) write the `load` function
+for you.
 
 ## Build the table
 
@@ -208,6 +215,68 @@ Use `setPageSize()` to let the user pick how many rows they see. A page can't be
 ```example
 guide-tables-page-size
 ```
+
+## Keep the sort and filter in your store
+
+A table source doesn't need a store, but a store can drive it. `question()` is the sort, the filter and the page size as one object, and
+`setQuestion()` sets all three with one request. Save the object in your store, and call `setQuestion()` from an action, such as when
+the user picks a saved filter:
+
+<!-- code
+// in '@ngxs/store'
+export interface StateContext<T> {
+  getState(): T;
+  patchState(value: Partial<T>): void;
+}
+export declare function Action(action: unknown): MethodDecorator;
+export declare function State<T>(options: { name: string; defaults: T }): ClassDecorator;
+// in './people'
+import type { NasTableSource } from '@naswerks/ui-kit/table/source';
+export interface PeopleFilter {
+  readonly name?: string;
+}
+export declare class People {
+  readonly list: NasTableSource<{ id: string }, string, PeopleFilter>;
+}
+-->
+
+```ts
+import { Injectable, inject } from '@angular/core';
+import type { NasTableQuestion } from '@naswerks/ui-kit/table/source';
+import { Action, State, type StateContext } from '@ngxs/store';
+import { People, type PeopleFilter } from './people';
+
+type View = NasTableQuestion<PeopleFilter>;
+
+export class SaveView {
+  static readonly type = '[People] Save view';
+  constructor(readonly name: string) {}
+}
+
+export class ApplyView {
+  static readonly type = '[People] Apply view';
+  constructor(readonly view: View) {}
+}
+
+@State<{ views: Record<string, View> }>({ name: 'people', defaults: { views: {} } })
+@Injectable()
+export class PeopleState {
+  private readonly people = inject(People);
+
+  @Action(SaveView)
+  save(context: StateContext<{ views: Record<string, View> }>, { name }: SaveView) {
+    context.patchState({ views: { ...context.getState().views, [name]: this.people.list.question() } });
+  }
+
+  @Action(ApplyView)
+  apply(_context: StateContext<{ views: Record<string, View> }>, { view }: ApplyView) {
+    return this.people.list.setQuestion(view);
+  }
+}
+```
+
+Keep the rows in the table source and not in the store. The source already ignores late results, keeps the selection through a refresh
+and puts a saved row in place.
 
 ## Show and hide columns
 

@@ -1,8 +1,8 @@
 import { computed, signal, type Signal, type WritableSignal } from '@angular/core';
 import { NasRowExpansion } from '@naswerks/ui-kit/record-grid';
 
-/** How a long list is shown: `pages` or `append`. */
-export type NasTableMode = 'pages' | 'append';
+/** How a long list is shown: `pages`, `append` or `blocks`. */
+export type NasTableMode = 'pages' | 'append' | 'blocks';
 
 /** The state of a list. */
 export type NasTableStateArm = 'loading' | 'ready' | 'empty' | 'error' | 'denied';
@@ -47,6 +47,13 @@ export interface NasTableTargets<K> {
   readonly except: readonly K[];
 }
 
+/** What a list is asked: its sort, its filter and its page size. */
+export interface NasTableQuestion<F = unknown> {
+  readonly sort: readonly NasTableSortKey[];
+  readonly filter: F;
+  readonly pageSize: number;
+}
+
 /** The options for a table source. */
 export interface NasTableOptions<Row, K = string, F = unknown> {
   /** Returns the key of a row. */
@@ -59,7 +66,12 @@ export interface NasTableOptions<Row, K = string, F = unknown> {
   readonly pageSize?: number;
   /** The most rows one request asks for. Set it to your server's limit. */
   readonly maxCount?: number;
-  /** One page at a time (`pages`, the default), or more rows as the user scrolls (`append`). */
+  // `blocks` holds the list's whole length from its first answer and reads the pages near the screen, as the table's virtual rows
+  // say which rows are shown (`setVisibleRange`): a person scrolls anywhere in the list at once.
+  /**
+   * One page at a time (`pages`, the default), more rows as the user scrolls (`append`), or the whole length of the list at once with
+   * the rows loaded as they come on screen (`blocks`).
+   */
   readonly mode?: NasTableMode;
   /** The sort to start with. */
   readonly sort?: readonly NasTableSortKey[];
@@ -67,8 +79,14 @@ export interface NasTableOptions<Row, K = string, F = unknown> {
   readonly filter?: F;
   /** Returns why a row can't be selected, or null if it can. */
   locked?(row: Row): string | null;
-  /** How many pages around the screen to reload on a refresh in `append` mode. The default is 2. */
+  /** How many pages around the screen to reload on a refresh in `append` and `blocks` mode. The default is 2. */
   readonly near?: number;
+  // A list at rest on rows it lacks reads them a moment later; while it keeps moving on to more of them, once it has stopped for this
+  // long. With 0 it reads at once, always.
+  /** In `blocks` mode, how long to wait for a fast scroll to stop before loading, in milliseconds. The default is 100. */
+  readonly loadDelay?: number;
+  /** In `blocks` mode, the most pages of rows to keep. The ones shown longest ago are dropped first. By default, every page is kept. */
+  readonly maxBlocks?: number;
   // A new question (a sort, a filter) that fails keeps the rows on screen and the state they had, as a failed page does: the failure
   // is in `error()`, the state rows say it, and `retry()` asks it again. Off unless set: the list empties into its error state.
   /** Keeps the old rows on screen when a new sort or filter fails. */
@@ -78,6 +96,16 @@ export interface NasTableOptions<Row, K = string, F = unknown> {
 /** A row in its place in append mode, the place its server gave it. */
 interface Slot<Row> {
   readonly row: Row;
+  /** When the answer that put it here was asked for. */
+  readonly at: number;
+  /** Read before the last refresh and not since: shown until it comes near the screen and is read again. */
+  readonly stale: boolean;
+}
+
+/** A page of a list in blocks mode, at the place its server gave it. */
+interface Block<Row> {
+  /** Its rows from its first place on; `null` where the row has gone since. */
+  readonly rows: readonly (Row | null)[];
   /** When the answer that put it here was asked for. */
   readonly at: number;
   /** Read before the last refresh and not since: shown until it comes near the screen and is read again. */
@@ -102,7 +130,7 @@ interface Children<Row> {
   readonly version: number;
 }
 
-type Purpose = 'query' | 'page' | 'refresh' | 'more' | 'stale';
+type Purpose = 'query' | 'page' | 'refresh' | 'more' | 'stale' | 'block';
 
 /** What a request reads, and how to send the same one again. */
 interface Ask<K> {
@@ -139,6 +167,9 @@ interface Failure<K> {
 
 const NO_KEYS = new Set<never>();
 
+/** How long a list that has come upon rows it lacks waits to see whether it is moving on, in milliseconds: two frames of a screen. */
+const MOVING_ON_MS = 32;
+
 // Makes a table's source: the rows of one list and everything about them a table draws, held as signals, fed by the host's own
 // `load`. Created anywhere (a service, a store's service, a component) and kept as long as its holder: a table that is destroyed
 // and drawn again finds its rows, its open rows and its scroll where it left them.
@@ -152,7 +183,8 @@ export function tableSource<Row, K = string, F = unknown>(options: NasTableOptio
 
 // The source behind a table. It never fetches: every read is a request to the host's `load`, a start, a count, the sort, the
 // filter and an abort signal. A new sort, filter or refresh starts a new version of the list: the old version's requests are
-// aborted and their answers dropped. In pages mode one page is on its way at a time, the last one asked for.
+// aborted and their answers dropped. In pages mode one page is on its way at a time, the last one asked for. In blocks mode the
+// pages near the screen are, each in the place its start gives it, and the list is as long as its total from the first answer.
 //
 // One rule says which of two answers is newer, whatever each is (a page, a refresh, one row, a row's children, a row the page put in, a
 // row taken out): the one asked for later. The newest word on each row is kept while something older may still come, so an older answer
@@ -170,6 +202,14 @@ export class NasTableSource<Row, K = string, F = unknown> {
   private readonly pageRows = signal<readonly Row[]>([]);
   /** In append mode, every place read so far, by the server's own numbering; `null` where it answered no row. */
   private readonly slots = signal<readonly (Slot<Row> | null)[]>([]);
+  /** In blocks mode, the pages read so far, by the place each starts at. */
+  private readonly blocks = signal<ReadonlyMap<number, Block<Row>>>(new Map());
+  // A new page size asks the list anew, and the pages on hand stay on screen until its answer lands: they stand where the size they
+  // were read by put them, not where the new one would.
+  /** In blocks mode, the page size the pages on hand were read by. */
+  private laid = 0;
+  /** In blocks mode with no total, where the list ends, once a page has come back short. */
+  private readonly edge = signal<number | null>(null);
   private readonly startHeld = signal(0);
   private readonly totalHeld = signal<number | null>(null);
   private readonly stateHeld = signal<NasTableStateArm>('loading');
@@ -191,8 +231,10 @@ export class NasTableSource<Row, K = string, F = unknown> {
     const most = this.options.maxCount;
     return most === undefined ? this.sizeHeld() : Math.max(1, Math.floor(most));
   });
-  /** The rows of the current page, or every loaded row in `append` mode. */
+  /** The rows of the current page, or every loaded row in `append` and `blocks` mode. */
   readonly rows: Signal<readonly Row[]>;
+  /** How many places the list has: one for each row in `rows`, or in `blocks` mode one for each row of the whole list. */
+  readonly placeCount: Signal<number>;
   /** The position of the first row on screen, counted from 0. */
   readonly start = this.startHeld.asReadonly();
   /** The number of rows in the whole list, or null if it's unknown. */
@@ -207,6 +249,12 @@ export class NasTableSource<Row, K = string, F = unknown> {
   readonly sort = this.sortHeld.asReadonly();
   /** The current filter. */
   readonly filter: Signal<F>;
+  /** What the list is asked now: its sort, its filter and its page size. Save it to bring the list back with `setQuestion`. */
+  readonly question = computed<NasTableQuestion<F>>(() => ({
+    sort: this.sortHeld(),
+    filter: this.filterHeld(),
+    pageSize: this.sizeHeld(),
+  }));
   /** The selected rows. */
   readonly selection = computed<NasTableSelection<K>>(() => {
     const held = this.selectionHeld();
@@ -247,7 +295,35 @@ export class NasTableSource<Row, K = string, F = unknown> {
   });
 
   /** Each row's place among the rows on screen, by key. */
-  private readonly places = computed(() => new Map(this.rows().map((row, at) => [this.keyOf(row), at] as const)));
+  private readonly places = computed(() => {
+    const rows = this.held();
+    if (this.placesKept?.rows === rows) return this.placesKept.places;
+    const places = new Map<K, number>();
+    for (let at = 0; at < rows.length; at += 1) places.set(this.keyOf(rows[at]!), at);
+    return places;
+  });
+  /** The places of the rows a row was put into: the same keys in the same order, so the same places. */
+  private placesKept: { readonly rows: readonly Row[]; readonly places: Map<K, number> } | null = null;
+  /** The rows on screen as the source holds them. Read only for what a row put in place of another with its key leaves as it was. */
+  private readonly held: Signal<readonly Row[]>;
+  // A list of the page's rows that `swap` made and nothing outside has read yet is the source's alone: the next row is put into
+  // it, so a burst of changed rows copies the list once and not once for each.
+  /** The page's rows as `swap` last made them, until `rows` is read. */
+  private own: Row[] | null = null;
+  /** Blocks mode: each row's place in the whole list, by key. A row two pages hold stands where the page read last has it. */
+  private readonly spots = computed(() => {
+    const spots = new Map<K, number>();
+    const read = new Map<K, number>();
+    for (const [start, block] of this.blocks())
+      block.rows.forEach((row, i) => {
+        if (row === null) return;
+        const key = this.keyOf(row);
+        if (spots.has(key) && read.get(key)! >= block.at) return;
+        spots.set(key, start + i);
+        read.set(key, block.at);
+      });
+    return spots;
+  });
   /** Every child row on hand, by key. */
   private readonly childRows = computed(
     () => new Map([...this.childrenHeld().values()].flatMap((held) => held.rows.map((row) => [this.keyOf(row), row] as const))),
@@ -278,16 +354,35 @@ export class NasTableSource<Row, K = string, F = unknown> {
   private readonly heldRows = new Set<K>();
   private visible: { start: number; count: number } | null = null;
   private waiters: (() => void)[] = [];
+  private readonly loadDelay: number;
+  private readonly maxBlocks: number;
+  /** Blocks mode: which way the rows shown last scrolled, down the list (1), up it (-1) or neither. */
+  private heading = 0;
+  /** Blocks mode: when the list last came upon pages it lacks, which those were, and the wait for it to stop moving on to others. */
+  private wantedAt = 0;
+  private wantedLast = '';
+  private waiting: ReturnType<typeof setTimeout> | null = null;
+  /** Blocks mode: when each page was last shown, by a count of its own, for `maxBlocks`. */
+  private readonly shownAt = new Map<number, number>();
+  private looks = 0;
 
   constructor(options: NasTableOptions<Row, K, F>) {
     this.options = options;
     this.mode = options.mode ?? 'pages';
     this.near = Math.max(0, Math.floor(options.near ?? 2));
+    this.loadDelay = Math.max(0, options.loadDelay ?? 100);
+    this.maxBlocks = options.maxBlocks === undefined ? Infinity : Math.max(1, Math.floor(options.maxBlocks));
     this.sizeHeld.set(this.sizeOf(options.pageSize ?? 20));
     this.sortHeld.set(options.sort ?? []);
     this.filterHeld = signal(options.filter as F);
     this.filter = this.filterHeld.asReadonly();
-    this.rows = computed(() => (this.mode === 'pages' ? this.pageRows() : this.appended()));
+    this.held = computed(() => (this.mode === 'pages' ? this.pageRows() : this.mode === 'append' ? this.appended() : this.blockRows()));
+    this.rows = computed(() => {
+      const rows = this.held();
+      if (rows === this.own) this.own = null;
+      return rows;
+    });
+    this.placeCount = computed(() => (this.mode === 'blocks' ? this.extent() : this.rows().length));
   }
 
   // ── Asking ─────────────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -324,7 +419,10 @@ export class NasTableSource<Row, K = string, F = unknown> {
     // A page on its way is where the person is going: its first row is the one to keep.
     const first = this.listAsks().find((asked) => asked.purpose !== 'refresh')?.start ?? this.startHeld();
     this.sizeHeld.set(next);
-    if (this.mode !== 'pages' || !this.started) return Promise.resolve();
+    if (!this.started) return Promise.resolve();
+    // A page of another size starts in other places: the pages on hand say nothing of them.
+    if (this.mode === 'blocks') return this.query();
+    if (this.mode !== 'pages') return Promise.resolve();
     return this.turnTo(Math.floor(first / next) * next);
   }
 
@@ -355,8 +453,21 @@ export class NasTableSource<Row, K = string, F = unknown> {
     return this.query();
   }
 
+  // Sets what the list is asked in one go, for a saved view, an address or a store that holds it: one new version and one request,
+  // where `setSort` and `setFilter` in turn make two.
+  /** Sets the sort, the filter and the page size together, and loads the list once. Leave one out to keep it as it is. */
+  setQuestion(question: Partial<NasTableQuestion<F>>): Promise<void> {
+    if (question.pageSize !== undefined) this.sizeHeld.set(this.sizeOf(question.pageSize));
+    if (question.sort !== undefined) this.sortHeld.set(question.sort);
+    if ('filter' in question) {
+      this.filterHeld.set(question.filter as F);
+      if (this.selectionHeld().matching) this.clearSelection();
+    }
+    return this.query();
+  }
+
   // Reads the list again as a new version, the rows on screen staying until the new ones land: the page in pages mode; in append
-  // mode the pages near the screen (every page, when no part says which rows are), the rest marked stale and read again as they come
+  // and blocks mode the pages near the screen (every page, when no part says which rows are), the rest marked stale and read again as they come
   // near. While a page, a new question or another refresh is on its way it waits for that to land, then runs once for all the calls that
   // came meanwhile: a list refreshed faster than it loads still changes. While paused it is held, and runs once on the last `resume()`.
   /** Loads the rows again. The old ones stay on screen until the new ones arrive. */
@@ -365,18 +476,25 @@ export class NasTableSource<Row, K = string, F = unknown> {
       this.heldRefresh = true;
       return this.whenRun();
     }
-    if (this.listAsks().some((asked) => asked.purpose !== 'more' && asked.purpose !== 'stale')) return this.readAgain();
+    const waitsFor = (asked: Asked<K>): boolean => asked.purpose !== 'more' && asked.purpose !== 'stale' && asked.purpose !== 'block';
+    if (this.listAsks().some(waitsFor)) return this.readAgain();
     const state = this.stateHeld();
-    if ((state !== 'ready' && state !== 'empty') || (this.mode === 'append' && this.outdated())) return this.query();
+    if ((state !== 'ready' && state !== 'empty') || (this.mode !== 'pages' && this.outdated())) return this.query();
     // The rows alone are asked for anew: an answer on its way for one row, or for a row's children, stands by when it was asked for.
     this.version += 1;
     this.cancel((asked) => asked.what === 'rows');
     const size = this.sizeHeld();
     if (this.mode === 'pages') return this.ask((this.page() - 1) * size, size, 'refresh');
     const near = new Set(this.nearPages());
-    this.slots.update((slots) =>
-      slots.map((slot, at) => (slot && !near.has(Math.floor(at / size) * size) ? { ...slot, stale: true } : slot)),
-    );
+    if (this.mode === 'blocks')
+      this.blocks.update(
+        (blocks) =>
+          new Map([...blocks].map(([start, block]) => [start, near.has(start) || block.stale ? block : { ...block, stale: true }])),
+      );
+    else
+      this.slots.update((slots) =>
+        slots.map((slot, at) => (slot && !near.has(Math.floor(at / size) * size) ? { ...slot, stale: true } : slot)),
+      );
     const asks = this.spans(near.size > 0 ? [...near] : [0], 'refresh');
     // The next page was on its way in the version before: it is still wanted.
     if (this.tailHeld() === 'loading') asks.push(this.ask(this.slots().length, size, 'more'));
@@ -398,7 +516,7 @@ export class NasTableSource<Row, K = string, F = unknown> {
       (row, asked) => {
         this.forgive(asked);
         const newest = this.hear(key, { row, at: asked.sent, put: false, save: 0 });
-        if (newest !== null) this.swap(key, newest);
+        if (newest !== null) this.swap(new Map([[key, newest]]));
         else if (row === null) this.takeOut(key, asked.sent, false);
       },
     );
@@ -530,8 +648,18 @@ export class NasTableSource<Row, K = string, F = unknown> {
 
   /** Tells the source which rows are on screen. */
   setVisibleRange(start: number, count: number): void {
-    this.visible = { start: Math.max(0, start), count: Math.max(0, count) };
+    const shown = { start: Math.max(0, start), count: Math.max(0, count) };
+    // A move of less than a screen is a scroll, and the list reads ahead of it; a longer one is a jump, with nothing ahead to read.
+    const by = shown.start - (this.visible?.start ?? shown.start);
+    if (by !== 0) this.heading = Math.abs(by) <= Math.max(shown.count, this.visible!.count) ? Math.sign(by) : 0;
+    this.visible = shown;
     if (this.mode === 'append' && !this.outdated()) this.spans(this.stalePages(), 'stale');
+    if (this.mode === 'blocks') {
+      const size = this.sizeHeld();
+      for (let at = Math.floor(shown.start / size) * size; at < shown.start + shown.count; at += size)
+        this.shownAt.set(at, (this.looks += 1));
+      this.readBlocks();
+    }
   }
 
   // Forgets the list: its rows, total, page, page size, sort and filter (back to the ones it opened with), selection, open rows,
@@ -543,6 +671,8 @@ export class NasTableSource<Row, K = string, F = unknown> {
     this.started = false;
     this.failures.set([]);
     this.visible = null;
+    this.heading = 0;
+    this.wantedAt = 0;
     this.heldRefresh = false;
     this.heldRows.clear();
     this.clearRows();
@@ -569,13 +699,22 @@ export class NasTableSource<Row, K = string, F = unknown> {
 
   /** Updates a row you already have, such as the result of a save. */
   setRow(row: Row): void {
+    this.setRows([row]);
+  }
+
+  /** Updates several rows you already have, in one pass. */
+  setRows(rows: readonly Row[]): void {
     if (this.save() < this.resetAt) return;
-    const key = this.keyOf(row);
-    // A row that is gone is not put back, nor one that a later save has answered.
-    const word = this.words.get(key);
-    if (word && (word.row === null || word.save > this.save())) return;
-    if (this.onHand(key) || this.out.size > 0) this.words.set(key, { row, at: (this.clock += 1), put: true, save: this.save() });
-    this.swap(key, row);
+    const put = new Map<K, Row>();
+    for (const row of rows) {
+      const key = this.keyOf(row);
+      // A row that is gone is not put back, nor one that a later save has answered.
+      const word = this.words.get(key);
+      if (word && (word.row === null || word.save > this.save())) continue;
+      if (this.out.size > 0 || this.onHand(key)) this.words.set(key, { row, at: (this.clock += 1), put: true, save: this.save() });
+      put.set(key, row);
+    }
+    if (put.size > 0) this.swap(put);
   }
 
   // Takes a row the server says is gone out of the list, and the total one lower, once however often it is told. When it was the only
@@ -595,8 +734,18 @@ export class NasTableSource<Row, K = string, F = unknown> {
     return at === undefined ? undefined : this.rows()[at];
   }
 
+  /** Returns the row at a place in the list, or undefined if it isn't loaded. */
+  rowAt(index: number): Row | undefined {
+    if (this.mode !== 'blocks') return this.rows()[index];
+    const size = this.laid || this.sizeHeld();
+    const start = Math.floor(index / size) * size;
+    const row = this.blocks().get(start)?.rows[index - start];
+    return row === undefined || row === null || this.spots().get(this.keyOf(row)) !== index ? undefined : row;
+  }
+
   /** Returns the position of a row in the whole list, or -1. */
   indexOf(key: K): number {
+    if (this.mode === 'blocks') return this.spots().get(key) ?? -1;
     const at = this.places().get(key);
     return at === undefined ? -1 : this.startHeld() + at;
   }
@@ -710,13 +859,40 @@ export class NasTableSource<Row, K = string, F = unknown> {
     for (const [key, { at }] of this.words) if (at < oldest) this.words.delete(key);
   }
 
-  /** Puts a row in place of the one with its key, wherever the list shows it. */
-  private swap(key: K, row: Row): void {
+  /** Puts each row in place of the one with its key, wherever the list shows it. */
+  private swap(put: ReadonlyMap<K, Row>): void {
     this.keepLocks();
-    const swapped = (rows: readonly Row[]): readonly Row[] =>
-      rows.some((r) => this.keyOf(r) === key) ? rows.map((r) => (this.keyOf(r) === key ? row : r)) : rows;
-    this.pageRows.update(swapped);
-    this.slots.update((slots) => slots.map((slot) => (slot && this.keyOf(slot.row) === key ? { ...slot, row } : slot)));
+    const now = (row: Row): Row => put.get(this.keyOf(row)) ?? row;
+    if (this.mode === 'pages') {
+      const places = this.places();
+      const shown = this.pageRows();
+      let rows = this.own === shown ? this.own : null;
+      for (const [key, row] of put) {
+        const at = places.get(key);
+        if (at === undefined) continue;
+        rows ??= [...shown];
+        rows[at] = row;
+      }
+      if (rows) {
+        this.placesKept = { rows, places };
+        this.own = rows;
+        if (rows !== shown) this.pageRows.set(rows);
+      }
+    } else if (this.mode === 'append') {
+      this.slots.update((slots) => slots.map((slot) => (slot && put.has(this.keyOf(slot.row)) ? { ...slot, row: now(slot.row) } : slot)));
+    } else {
+      const size = this.laid || this.sizeHeld();
+      const spots = this.spots();
+      const blocks = new Map(this.blocks());
+      for (const key of put.keys()) {
+        const start = Math.floor((spots.get(key) ?? -1) / size) * size;
+        const block = blocks.get(start);
+        if (block) blocks.set(start, { ...block, rows: block.rows.map((row) => (row === null ? null : now(row))) });
+      }
+      this.blocks.set(blocks);
+    }
+    if (this.childrenHeld().size === 0) return;
+    const swapped = (rows: readonly Row[]): readonly Row[] => (rows.some((row) => put.has(this.keyOf(row))) ? rows.map(now) : rows);
     this.childrenHeld.update((map) => new Map([...map].map(([parent, held]) => [parent, { ...held, rows: swapped(held.rows) }])));
   }
 
@@ -728,8 +904,19 @@ export class NasTableSource<Row, K = string, F = unknown> {
     const onScreen = this.places().has(key);
     const place = this.slots().findIndex((slot) => slot !== null && this.keyOf(slot.row) === key);
     const slot = this.slots()[place];
+    const spot = this.mode === 'blocks' ? this.spots().get(key) : undefined;
     this.pageRows.update(without);
     this.slots.update((slots) => slots.filter((each) => each === null || this.keyOf(each.row) !== key));
+    // Its place stays, empty, until the pages near the screen are read again: the rows after it stand a place too far till then.
+    if (spot !== undefined)
+      this.blocks.update((blocks) => {
+        const size = this.laid || this.sizeHeld();
+        const start = Math.floor(spot / size) * size;
+        const block = blocks.get(start);
+        return block
+          ? new Map(blocks).set(start, { ...block, rows: block.rows.map((row, i) => (start + i === spot ? null : row)) })
+          : blocks;
+      });
     this.childrenHeld.update(
       (map) =>
         new Map(
@@ -758,6 +945,8 @@ export class NasTableSource<Row, K = string, F = unknown> {
   private sure(onScreen: boolean, at = 0): boolean {
     // Another row moves up into its page, unless that was the last.
     if (this.mode === 'pages') return onScreen && this.startHeld() + this.pageRows().length === this.totalHeld();
+    // Every row after it moves up a place, in pages that may not be on hand.
+    if (this.mode === 'blocks') return false;
     // The pages read before a save are; so is a row of the newest answer. A later page may have been asked for with the row gone already.
     return this.answering > 0 || (onScreen && at === this.listAt);
   }
@@ -822,11 +1011,101 @@ export class NasTableSource<Row, K = string, F = unknown> {
     return asks.some((asked) => asked.what === 'rows' && asked.purpose === 'query');
   }
 
-  /** Append mode's pages near the screen, by their starts: the rows shown and `near` pages on each side, or every page held. */
+  /** Blocks mode's rows: every row on hand, in the list's order, each once. */
+  private blockRows(): readonly Row[] {
+    const spots = this.spots();
+    const rows: Row[] = [];
+    for (const [start, block] of [...this.blocks()].sort((a, b) => a[0] - b[0]))
+      block.rows.forEach((row, i) => {
+        if (row !== null && spots.get(this.keyOf(row)) === start + i) rows.push(row);
+      });
+    return rows;
+  }
+
+  /** Blocks mode: how many places the list has: its total, or while that is unknown the places read and one page more. */
+  private extent(): number {
+    const end = this.totalHeld() ?? this.edge();
+    if (end !== null) return end;
+    let read = 0;
+    for (const [start, block] of this.blocks()) read = Math.max(read, start + block.rows.length);
+    return read === 0 ? 0 : read + this.sizeHeld();
+  }
+
+  /** Blocks mode: the places the list reads for: the rows shown, and half a page on in the way they last moved. */
+  private reach(): { readonly from: number; readonly to: number } {
+    const shown = this.visible ?? { start: 0, count: 0 };
+    const ahead = Math.ceil(this.sizeHeld() / 2);
+    return {
+      from: Math.max(0, shown.start - (this.heading < 0 ? ahead : 0)),
+      to: shown.start + shown.count + (this.heading > 0 ? ahead : 0),
+    };
+  }
+
+  /** Blocks mode: the pages in reach that are not on hand or are stale, less the ones on their way and the ones that failed. */
+  private wantedBlocks(): number[] {
+    const count = this.extent();
+    if (!this.visible || count === 0) return [];
+    const size = this.sizeHeld();
+    const { from, to } = this.reach();
+    const blocks = this.blocks();
+    const asks = [...this.listAsks(), ...this.failures().map((failure) => failure.asked)];
+    const wanted: number[] = [];
+    for (let start = Math.floor(from / size) * size; start < Math.min(to, count); start += size) {
+      const held = blocks.get(start);
+      if (held && !held.stale) continue;
+      if (asks.some((asked) => asked.what === 'rows' && asked.start < start + size && start < asked.start + asked.count)) continue;
+      wanted.push(start);
+    }
+    return wanted;
+  }
+
+  // A list that comes upon rows it lacks waits a moment to see whether it is moving on. At rest, or scrolling on over the same pages,
+  // it reads them then. One that keeps coming upon other pages (a scrollbar dragged through the list) would ask for every page it
+  // passes: it reads once it has stopped coming upon new ones for `loadDelay`.
+  /** Blocks mode: reads the pages in reach that are wanted, a moment from now or once the list has stopped moving on to other pages. */
+  private readBlocks(): void {
+    if (this.stateHeld() !== 'ready' || this.outdated()) return;
+    const wanted = this.wantedBlocks().join();
+    if (wanted === '') return;
+    if (this.loadDelay === 0) return this.askBlocks();
+    // Still waiting for the same pages: the wait runs on.
+    if (this.waiting !== null && wanted === this.wantedLast) return;
+    const now = Date.now();
+    const rested = now - this.wantedAt >= this.loadDelay;
+    this.wantedAt = now;
+    this.wantedLast = wanted;
+    if (this.waiting !== null) clearTimeout(this.waiting);
+    this.waiting = setTimeout(
+      () => {
+        this.waiting = null;
+        this.askBlocks();
+      },
+      rested ? Math.min(MOVING_ON_MS, this.loadDelay) : this.loadDelay,
+    );
+  }
+
+  private askBlocks(): void {
+    if (this.stateHeld() !== 'ready' || this.outdated()) return;
+    const { from, to } = this.reach();
+    // A page asked for on the way, and now out of reach, is given up.
+    this.cancel((asked) => asked.what === 'rows' && asked.purpose === 'block' && (asked.start + asked.count <= from || asked.start >= to));
+    const blocks = this.blocks();
+    const wanted = this.wantedBlocks();
+    this.spans(
+      wanted.filter((start) => blocks.has(start)),
+      'stale',
+    );
+    this.spans(
+      wanted.filter((start) => !blocks.has(start)),
+      'block',
+    );
+  }
+
+  /** The pages near the screen, by their starts: the rows shown and `near` pages on each side, or in append mode every page held. */
   private nearPages(): number[] {
     const size = this.sizeHeld();
-    const held = this.slots().length;
-    const shown = this.visible ?? { start: 0, count: held };
+    const held = this.mode === 'blocks' ? this.extent() : this.slots().length;
+    const shown = this.visible ?? { start: 0, count: this.mode === 'blocks' ? size : held };
     const first = Math.max(0, Math.floor(shown.start / size - this.near));
     const last = Math.ceil(Math.min(held, shown.start + shown.count + this.near * size) / size);
     return Array.from({ length: Math.max(0, last - first) }, (_, i) => (first + i) * size);
@@ -978,7 +1257,23 @@ export class NasTableSource<Row, K = string, F = unknown> {
       this.stateHeld.set('denied');
       return;
     }
-    const rows = this.hearAll(answer.rows, asked);
+    // A row's word is weighed against a request still on its way, whose answer may be older than this one, against a word newer
+    // than this request, and against a row that is gone. With none of those, each row is as this answer has it, and every word
+    // on hand is older than anything that can still land: the words are let go, and no word is written for each row only to be
+    // forgotten once the answer is in. A million rows are then taken in as one list.
+    let plain = this.out.size === 0 && this.gone.size === 0;
+    if (plain) {
+      for (const word of this.words.values()) {
+        if (word.at <= asked.sent && word.row !== null) continue;
+        plain = false;
+        break;
+      }
+    }
+    if (plain) this.words.clear();
+    const heard: readonly (Row | null)[] = plain
+      ? answer.rows
+      : answer.rows.map((row) => this.hear(this.keyOf(row), { row, at: asked.sent, put: false, save: 0 }));
+    const rows = plain ? answer.rows.slice() : heard.filter((row) => row !== null);
     // It counted the rows that have gone since it was asked for.
     const since = [...this.words].filter(([key, word]) => word.row === null && word.at > asked.sent && !this.childKeys.has(key)).length;
     const total = answer.total === null ? null : Math.max(0, answer.total - since);
@@ -996,9 +1291,12 @@ export class NasTableSource<Row, K = string, F = unknown> {
     if (this.mode === 'pages') {
       this.pageRows.set(rows);
       this.startHeld.set(rows.length > 0 ? asked.start : 0);
-    } else this.place(asked, rows, answer.rows.length);
+    } else if (this.mode === 'blocks') this.placeBlocks(asked, heard);
+    else this.place(asked, rows, answer.rows.length);
     this.stateHeld.set(this.rows().length > 0 ? 'ready' : 'empty');
-    this.forgive(asked, new Set(rows.map((row) => this.keyOf(row))));
+    if (this.failures().length > 0) this.forgive(asked, new Set(rows.map((row) => this.keyOf(row))));
+    // The rows shown may stand where this answer brought none.
+    if (this.mode === 'blocks') this.readBlocks();
     return this.readChildrenAgain(rows);
   }
 
@@ -1037,6 +1335,70 @@ export class NasTableSource<Row, K = string, F = unknown> {
     this.tailHeld.set(more ? 'idle' : 'end');
   }
 
+  /**
+   * Puts an answer's rows in their places in blocks mode, a page to each `pageSize` of them. `heard` holds each row as the newest word
+   * has it, `null` where it is gone.
+   */
+  private placeBlocks(asked: Asked<K>, heard: readonly (Row | null)[]): void {
+    const size = this.sizeHeld();
+    const question = asked.purpose === 'query';
+    const before = question ? new Map<K, number>() : this.spots();
+    const blocks = new Map(question ? [] : this.blocks());
+    if (question) {
+      this.shownAt.clear();
+      this.laid = size;
+    }
+    for (let from = 0; from < asked.count; from += size) {
+      const start = asked.start + from;
+      const rows = heard.slice(from, from + size);
+      // A later page the answer did not reach is asked for again by itself. The answer's own first page is held as it came, even
+      // with no row: asked again, it would come the same.
+      if (rows.length > 0 || from === 0) blocks.set(start, { rows, at: asked.sent, stale: false });
+      else blocks.delete(start);
+      if (!this.shownAt.has(start)) this.shownAt.set(start, (this.looks += 1));
+    }
+    // A row that another page holds too has moved. The page that was asked for last has its place: the other gives the row up, so no
+    // row stands in the list twice, and is read again when it next comes near the screen.
+    heard.forEach((row, i) => {
+      const was = row === null ? undefined : before.get(this.keyOf(row));
+      if (was === undefined || (was >= asked.start && was < asked.start + asked.count)) return;
+      const other = Math.floor(was / size) * size;
+      const held = blocks.get(other);
+      if (!held) return;
+      const here = asked.start + i;
+      const [start, place] = held.at > asked.sent ? [Math.floor(here / size) * size, here] : [other, was];
+      const page = blocks.get(start);
+      if (page) blocks.set(start, { ...page, stale: true, rows: page.rows.map((each, j) => (start + j === place ? null : each)) });
+    });
+    // Without a total, a page that comes back short is the last one, until a page that reaches that end comes back whole.
+    const total = this.totalHeld();
+    const edge = this.edge();
+    const reached = asked.start + heard.length;
+    if (total !== null || question) this.edge.set(null);
+    if (total === null && heard.length < asked.count) this.edge.set(reached);
+    else if (total === null && edge !== null && reached >= edge) this.edge.set(null);
+    const end = total ?? this.edge();
+    if (end !== null)
+      for (const [start, block] of [...blocks]) {
+        if (start >= end) blocks.delete(start);
+        else if (start + block.rows.length > end) blocks.set(start, { ...block, rows: block.rows.slice(0, end - start) });
+      }
+    if (blocks.size > this.maxBlocks) {
+      // The pages in reach stay; of the others, the ones shown longest ago go first.
+      const { from, to } = this.visible ? this.reach() : { from: asked.start, to: asked.start + asked.count };
+      const far = [...blocks.keys()]
+        .filter((start) => start + size <= from || start >= to)
+        .sort((a, b) => (this.shownAt.get(a) ?? 0) - (this.shownAt.get(b) ?? 0));
+      for (const start of far) {
+        if (blocks.size <= this.maxBlocks) break;
+        blocks.delete(start);
+        this.shownAt.delete(start);
+      }
+    }
+    this.blocks.set(blocks);
+    this.tailHeld.set('end');
+  }
+
   /** Reads a row's children on from the ones `read` so far, the server's first `start`, and holds them once the last has come. */
   private readChildren(parentKey: K, read: readonly Row[] = [], start = 0, version = this.version, sent?: number): Promise<void> {
     const count = this.maxCount();
@@ -1072,6 +1434,7 @@ export class NasTableSource<Row, K = string, F = unknown> {
   /** Reads again the children asked for in an older version, of the rows that have just landed: a row that is gone has none to read. */
   private readChildrenAgain(rows: readonly Row[]): Promise<void> {
     const held = this.childrenHeld();
+    if (held.size === 0) return Promise.resolve();
     const out = new Set([...this.out].filter((asked) => asked.what === 'children').map((asked) => asked.key));
     const old = rows
       .map((row) => this.keyOf(row))
@@ -1087,6 +1450,11 @@ export class NasTableSource<Row, K = string, F = unknown> {
     this.keepLocks();
     this.pageRows.set([]);
     this.slots.set([]);
+    this.blocks.set(new Map());
+    this.edge.set(null);
+    this.shownAt.clear();
+    if (this.waiting !== null) clearTimeout(this.waiting);
+    this.waiting = null;
     this.childrenHeld.set(new Map());
     this.startHeld.set(0);
     this.totalHeld.set(null);
@@ -1106,6 +1474,7 @@ export class NasTableSource<Row, K = string, F = unknown> {
       this.keepLocks();
       this.pageRows.set([]);
       this.slots.set([]);
+      this.blocks.set(new Map());
       this.stateHeld.set('error');
     }
   }

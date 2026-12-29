@@ -1,0 +1,23 @@
+<div class="flex flex-col gap-2">
+  <div class="flex flex-wrap items-center gap-2">
+    <div class="join" role="group" aria-label="Changes">
+      @for (each of rates; track each.perSecond) {
+        <button type="button" class="btn btn-sm join-item" [class.btn-primary]="rate() === each.perSecond" [attr.aria-pressed]="rate() === each.perSecond" (click)="rate.set(each.perSecond)">{{ each.label }}</button>
+      }
+    </div>
+    <button type="button" class="btn btn-sm" (click)="toggle()">{{ running() ? 'Stop' : 'Start' }}</button>
+  </div>
+  <div class="h-80 rounded-box border border-base-300 bg-base-100" nasTableScroll [nasTableScrollFill]="false" tabindex="0" aria-label="Quotes">
+    <table class="table table-fixed w-full" [nasTable]="quotes">
+      <thead nasStickyHeader>
+        <tr><th class="w-2/3">Stock</th><th class="w-1/3 text-end">Price</th></tr>
+      </thead>
+      <tbody [nasVirtualRows]="quotes" #shown="nasVirtualRows">
+        @for (row of shown.rows(); track row.id) {
+          <tr [nasTableRow]="row.id"><td>{{ row.name }}</td><td class="text-end tabular-nums">{{ row.price.toFixed(2) }}</td></tr>
+        }
+      </tbody>
+    </table>
+  </div>
+  <p class="m-0 text-sm">In the last second: {{ last().changes }} changes put in, {{ last().frames }} frames drawn.</p>
+</div>

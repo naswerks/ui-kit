@@ -1,6 +1,6 @@
 {
   "name": "@naswerks/ui-kit",
-  "version": "0.11.0",
+  "version": "0.12.0",
   "description": "Angular components and directives styled with Tailwind CSS and daisyUI: pickers, form controls, tables, dialogs and page layouts, accessible and server-rendered.",
   "author": "The naswerks authors",
   "license": "MIT",
@@ -122,6 +122,7 @@
     "./table/state": "./table/state/src/public-api.ts",
     "./table/infinite-scroll": "./table/infinite-scroll/src/public-api.ts",
     "./table/virtual-rows": "./table/virtual-rows/src/public-api.ts",
+    "./table/virtual-columns": "./table/virtual-columns/src/public-api.ts",
     "./table/select": "./table/select/src/public-api.ts",
     "./table/pin": "./table/pin/src/public-api.ts",
     "./table/resize": "./table/resize/src/public-api.ts",
@@ -129,6 +130,7 @@
     "./table/cell-error": "./table/cell-error/src/public-api.ts",
     "./table/tree": "./table/tree/src/public-api.ts",
     "./table/columns": "./table/columns/src/public-api.ts",
+    "./table/graphql": "./table/graphql/src/public-api.ts",
     "./engine": "./engine/src/public-api.ts",
     "./theme": "./theme/src/public-api.ts",
     "./shell": "./shell/src/public-api.ts",

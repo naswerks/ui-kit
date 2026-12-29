@@ -25,6 +25,7 @@ calendar-previous
 cell-error
 choice-reason
 column-filter
+column-gap
 column-resize-handle
 column-sort
 column-sort-arrow
@@ -244,6 +245,7 @@ tree-search
 tree-spacer
 tree-toggle
 unit
+virtual-placeholder
 virtual-rows
 virtual-spacer
 

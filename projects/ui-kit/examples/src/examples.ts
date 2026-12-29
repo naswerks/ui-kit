@@ -120,6 +120,7 @@ import { NasTableState } from '@naswerks/ui-kit/table/state';
 import { NasTableScroll } from '@naswerks/ui-kit/table/scroll-area';
 import { NasInfiniteScroll } from '@naswerks/ui-kit/table/infinite-scroll';
 import { NasVirtualRows } from '@naswerks/ui-kit/table/virtual-rows';
+import { NasVirtualColumns } from '@naswerks/ui-kit/table/virtual-columns';
 import { NasRowSelect } from '@naswerks/ui-kit/table/select';
 import { NasColumnPin } from '@naswerks/ui-kit/table/pin';
 import { NasColumnResize } from '@naswerks/ui-kit/table/resize';
@@ -134,6 +135,12 @@ import { NasExampleTableStateKinds } from './components/table-state-kinds';
 import { NasExampleTableScrollSticky } from './components/table-scroll-sticky';
 import { NasExampleInfiniteScrollAppend } from './components/infinite-scroll-append';
 import { NasExampleVirtualRowsThousands } from './components/virtual-rows-thousands';
+import { NasExampleVirtualRowsGroups } from './components/virtual-rows-groups';
+import { NasExampleVirtualColumnsWide } from './components/virtual-columns-wide';
+import { NasExampleTableBlocks } from './components/table-blocks';
+import { NasExampleGuideTablePerformanceRows } from './components/guide-table-performance-rows';
+import { NasExampleGuideTablePerformanceColumns } from './components/guide-table-performance-columns';
+import { NasExampleGuideTablePerformanceStream } from './components/guide-table-performance-stream';
 import { NasExampleRowSelectPicks } from './components/row-select-picks';
 import { NasExampleColumnPinWide } from './components/column-pin-wide';
 import { NasExampleColumnResizeWidths } from './components/column-resize-widths';
@@ -1861,6 +1868,14 @@ export const NAS_EXAMPLES: readonly NasExampleEntry[] = [
         poster: MARKUP,
         source: SOURCES['table-local']!,
       },
+      {
+        id: 'table-blocks',
+        name: 'blocks',
+        caption: 'Drag the scrollbar anywhere in 100,000 rows: the rows there load, and the count of requests stays small.',
+        component: NasExampleTableBlocks,
+        poster: { kind: 'frame', height: '23rem' },
+        source: SOURCES['table-blocks']!,
+      },
     ],
   },
   {
@@ -1958,6 +1973,29 @@ export const NAS_EXAMPLES: readonly NasExampleEntry[] = [
         component: NasExampleVirtualRowsThousands,
         poster: { kind: 'frame', height: '20rem' },
         source: SOURCES['virtual-rows-thousands']!,
+      },
+      {
+        id: 'virtual-rows-groups',
+        name: 'groups',
+        caption: '10,000 rows in groups. Close a group: the rows after it move up.',
+        component: NasExampleVirtualRowsGroups,
+        poster: { kind: 'frame', height: '20rem' },
+        source: SOURCES['virtual-rows-groups']!,
+      },
+    ],
+  },
+  {
+    id: 'virtual-columns',
+    component: NasVirtualColumns,
+    description: 'Only the columns near the screen drawn, in the header and in every row.',
+    examples: [
+      {
+        id: 'virtual-columns-wide',
+        name: 'wide',
+        caption: 'Scroll sideways: 200 columns, a dozen rendered, and the first one pinned.',
+        component: NasExampleVirtualColumnsWide,
+        poster: { kind: 'frame', height: '20rem' },
+        source: SOURCES['virtual-columns-wide']!,
       },
     ],
   },
@@ -2484,6 +2522,37 @@ export const NAS_EXAMPLES: readonly NasExampleEntry[] = [
         component: NasExampleGuideTablesMoveRows,
         poster: MARKUP,
         source: SOURCES['guide-tables-move-rows']!,
+      },
+    ],
+  },
+  {
+    id: 'guide-table-performance',
+    component: NasExampleGuideTablePerformanceRows,
+    description: 'The examples of the Table performance guide.',
+    examples: [
+      {
+        id: 'guide-table-performance-rows',
+        name: 'rows',
+        caption: 'Pick 1,000,000 rows, then click a header to sort them or type to filter them.',
+        component: NasExampleGuideTablePerformanceRows,
+        poster: { kind: 'frame', height: '28rem' },
+        source: SOURCES['guide-table-performance-rows']!,
+      },
+      {
+        id: 'guide-table-performance-columns',
+        name: 'columns',
+        caption: 'Scroll both ways through 1,000 rows of 5,000 columns.',
+        component: NasExampleGuideTablePerformanceColumns,
+        poster: { kind: 'frame', height: '23rem' },
+        source: SOURCES['guide-table-performance-columns']!,
+      },
+      {
+        id: 'guide-table-performance-stream',
+        name: 'stream',
+        caption: 'Click Start: rows all over a list of 100,000 change, and the first row shows it.',
+        component: NasExampleGuideTablePerformanceStream,
+        poster: { kind: 'frame', height: '29rem' },
+        source: SOURCES['guide-table-performance-stream']!,
       },
     ],
   },

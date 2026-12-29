@@ -1,0 +1,12 @@
+<ag-grid-angular
+  class="block h-[600px] w-[1200px]"
+  [theme]="theme"
+  [rowData]="rows"
+  [columnDefs]="columns"
+  [getRowId]="idOf"
+  [rowHeight]="rowHeight"
+  [headerHeight]="headerHeight"
+  [getRowHeight]="heightOfRow"
+  [animateRows]="false"
+  (gridReady)="ready($event)"
+/>

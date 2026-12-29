@@ -1,0 +1,33 @@
+{
+  "compileOnSave": false,
+  "compilerOptions": {
+    "strict": true,
+    "noImplicitOverride": true,
+    "noImplicitReturns": true,
+    "noFallthroughCasesInSwitch": true,
+    "noUncheckedSideEffectImports": false,
+    "skipLibCheck": true,
+    "isolatedModules": true,
+    "experimentalDecorators": true,
+    "importHelpers": true,
+    "target": "ES2022",
+    "module": "preserve",
+    "moduleResolution": "bundler",
+    "lib": ["ES2023", "DOM", "DOM.Iterable"],
+    "types": [],
+    "paths": {
+      "@parts/ag-enterprise": ["./src/parts/ag-enterprise.stub.ts"],
+      "@parts/blocks": ["./src/parts/blocks.ts"],
+      "@parts/graphql": ["./src/parts/graphql.ts"],
+      "@parts/set-rows": ["./src/parts/set-rows.ts"],
+      "@parts/virtual-columns": ["./src/parts/virtual-columns.ts"]
+    }
+  },
+  "angularCompilerOptions": {
+    "strictInjectionParameters": true,
+    "strictInputAccessModifiers": true,
+    "strictTemplates": true,
+    "strictStandalone": true
+  },
+  "files": ["src/main.ts", "size/empty.ts", "size/kit.ts", "size/ag.ts"]
+}

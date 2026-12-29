@@ -462,6 +462,7 @@ steps-vertical
 sticky
 tab
 tab-active
+table-fixed
 tabs
 tabs-border
 tabs-lift
