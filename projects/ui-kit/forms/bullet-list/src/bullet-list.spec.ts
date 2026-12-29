@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { FormField, form, maxLength } from '@angular/forms/signals';
 import { NasBulletList, NasBulletSlot } from './bullet-list';
 
 @Component({
@@ -10,6 +11,7 @@ import { NasBulletList, NasBulletSlot } from './bullet-list';
       label="Steps to reproduce"
       testId="steps"
       [maxLength]="most()"
+      [itemMaxLength]="longest()"
       [(value)]="items"
       [bullets]="marks()"
       [handles]="grips()"
@@ -25,9 +27,21 @@ import { NasBulletList, NasBulletSlot } from './bullet-list';
 class Host {
   readonly items = signal<readonly string[]>(['Open the report', 'Press Export']);
   readonly most = signal<number | undefined>(undefined);
+  readonly longest = signal<number | undefined>(undefined);
   readonly marks = signal(false);
   readonly grips = signal(true);
   readonly told: string[] = [];
+}
+
+/** A list under a signal form whose rule gives it a most of two items. */
+@Component({
+  imports: [NasBulletList, FormField],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  template: `<nas-bullet-list label="Steps" testId="ruled" [formField]="f.steps" />`,
+})
+class Ruled {
+  readonly model = signal<{ steps: readonly string[] }>({ steps: ['One'] });
+  readonly f = form(this.model, (p) => maxLength(p.steps, 2));
 }
 
 async function settle(fixture: ComponentFixture<unknown>) {
@@ -218,6 +232,73 @@ describe('nas-bullet-list', () => {
     paste(boxes()[1]!, '', '\nWait\nSave');
     await settle(fixture);
     expect(host.items()).toEqual(['Open the report', 'Press Export', 'Wait', 'Save']);
+    done();
+  });
+
+  it("a signal form's length rule on the list is its most items: the form hands it over by the name maxLength", async () => {
+    const fixture = TestBed.createComponent(Ruled);
+    document.body.appendChild(fixture.nativeElement);
+    await settle(fixture);
+    const add = by('ruled-add') as HTMLButtonElement;
+    expect(add.disabled, 'one item of two').toBe(false);
+    add.click();
+    await settle(fixture);
+    const boxes = [...document.querySelectorAll<HTMLTextAreaElement>('[data-testid^="ruled-item-"]')];
+    boxes[1]!.value = 'Two';
+    boxes[1]!.dispatchEvent(new Event('input', { bubbles: true }));
+    await settle(fixture);
+    expect(fixture.componentInstance.model().steps).toEqual(['One', 'Two']);
+    expect(add.disabled, 'at the most the rule gives').toBe(true);
+    fixture.nativeElement.remove();
+  });
+
+  it('with a most for one item, each box stops typing there, and a paste of lines is cut to the room each item has', async () => {
+    const { fixture, host, boxes, done } = await render();
+    expect(
+      boxes().map((box) => box.hasAttribute('maxlength')),
+      'no limit until one is set',
+    ).toEqual([false, false]);
+    host.longest.set(12);
+    await settle(fixture);
+    expect(boxes().map((box) => box.getAttribute('maxlength'))).toEqual(['12', '12']);
+
+    const second = boxes()[1]!;
+    second.focus();
+    second.setSelectionRange(6, 6);
+    paste(second, '', 'the big green button\nWait for the file to arrive\nSave');
+    await settle(fixture);
+    expect(host.items(), 'the text there is kept, and what is pasted is cut to fit beside it').toEqual([
+      'Open the report',
+      'Press the bi',
+      'Wait for the',
+      'SaveExport',
+    ]);
+    expect(
+      host
+        .items()
+        .slice(1)
+        .every((item) => item.length <= 12),
+    ).toBe(true);
+    expect(document.activeElement, 'the caret is after what was pasted last').toBe(boxes()[3]);
+    expect(boxes()[3]!.selectionStart).toBe(4);
+    done();
+  });
+
+  it('a value the program set is never cut: a paste beside it adds what has room, and nothing where there is none', async () => {
+    const { fixture, host, boxes, done } = await render();
+    host.longest.set(5);
+    await settle(fixture);
+    expect(host.items(), 'longer than the most, and whole').toEqual(['Open the report', 'Press Export']);
+    const first = boxes()[0]!;
+    first.focus();
+    first.setSelectionRange(4, 4);
+    paste(first, '<ul><li>One</li><li>Twenty</li></ul>', '');
+    await settle(fixture);
+    expect(host.items(), 'one letter fits after "Open"; the text after the caret is whole, and takes no more').toEqual([
+      'OpenO',
+      ' the report',
+      'Press Export',
+    ]);
     done();
   });
 

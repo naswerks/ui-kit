@@ -64,6 +64,11 @@ interface Row {
  * paste of several lines becomes an item a line, the first into the caret's place. An empty list shows one empty box, and the value
  * of one empty box is no items. The slot `nasBulletSlot` draws beside the item a person is in.
  *
+ * Two limits: `maxLength` is the most items, which is what a form's own length rule on a list means and what a signal form hands the
+ * control by that name; at it the Add button is disabled and Enter adds none, and a paste of more is kept whole for the form to
+ * refuse. `itemMaxLength` is the most characters in one item: typing stops there, and a paste is cut to fit each item it fills, as
+ * a browser cuts a paste into a box with `maxlength`. A value the program set is never cut.
+ *
  * A form control: it binds through `[formField]`, a reactive `FormControl`, `[(ngModel)]` or `[(value)]`. Typing is `typing`; an item
  * added, removed, moved or pasted, and the texts as the person leaves the list, are `committed`; a value the program set fires
  * neither. Store HTML of list items with `listToHtml` and read it back with `htmlToList`.
@@ -96,8 +101,10 @@ export class NasBulletList extends NasControlState implements FormValueControl<r
   readonly handles = input(true, { transform: booleanAttribute });
   /** The most rows a text box grows to before it scrolls. @default 4 */
   readonly rows = input<number>(4);
-  /** The most items allowed. @default undefined */
+  /** The most items allowed. A signal form's `maxLength` rule on the list sets it. @default undefined */
   readonly maxLength = input<number | undefined>(undefined);
+  /** The most characters allowed in one item. @default undefined */
+  readonly itemMaxLength = input<number | undefined>(undefined);
   /** The test ID. Each item is `{id}-item-{n}`, the Add button is `{id}-add`, and the menu of moves is `{id}-moves-panel`. @default null */
   readonly testId = input<string | null>(null);
 
@@ -261,7 +268,10 @@ export class NasBulletList extends NasControlState implements FormValueControl<r
     }
   }
 
-  /** A paste of several items: HTML's list items, or the text's lines; the first goes into the caret's place, the rest after it. */
+  /**
+   * A paste of several items: HTML's list items, or the text's lines; the first goes into the caret's place, the rest after it. A
+   * paste of one line is the text box's own, which a browser cuts at `maxlength`.
+   */
   protected onPaste(index: number, event: ClipboardEvent): void {
     const data = event.clipboardData;
     if (!data || !this.changeable()) return;
@@ -277,15 +287,21 @@ export class NasBulletList extends NasControlState implements FormValueControl<r
     const text = rows[index]!.text;
     const before = text.slice(0, start);
     const after = text.slice(end);
-    const pasted = lines.map((line, i) => {
+    const most = this.itemMaxLength();
+    // Each pasted line is cut to the room its item has beside the text already there, which is kept.
+    const fitted = lines.map((line, i) => {
+      const held = (i === 0 ? before.length : 0) + (i === lines.length - 1 ? after.length : 0);
+      return most === undefined ? line : line.slice(0, Math.max(0, most - held));
+    });
+    const pasted = fitted.map((line, i) => {
       const first = i === 0 ? before : '';
-      const last = i === lines.length - 1 ? after : '';
+      const last = i === fitted.length - 1 ? after : '';
       return i === 0 ? { ...rows[index]!, text: first + line + last } : this.row(first + line + last);
     });
     const next = [...rows];
     next.splice(index, 1, ...pasted);
     this.change(next, true);
-    this.focusItem(index + lines.length - 1, lines[lines.length - 1]!.length + (lines.length === 1 ? before.length : 0));
+    this.focusItem(index + fitted.length - 1, fitted[fitted.length - 1]!.length + (fitted.length === 1 ? before.length : 0));
   }
 
   protected onHandleDown(): void {
