@@ -3,6 +3,14 @@
 Every change a host can see is listed here, under the version that ships it. Under `0.x`, a removed or changed name is a minor
 release with a **Breaking** line, an addition is a minor release, and a fix is a patch.
 
+## 0.12.2 — 2026-12-29
+
+A change to the Table performance guide's text. No component changes.
+
+### Changed
+
+- **Docs:** the Table performance guide no longer says the day its measurements were taken.
+
 ## 0.12.1 — 2026-12-29
 
 A correction of the Table performance guide's numbers. No component changes.
