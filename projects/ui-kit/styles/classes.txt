@@ -1,6 +1,8 @@
 !border-0
 !p-0
 -end-1
+-me-1
+-ms-1
 -ms-2
 -rotate-90
 -top-1
@@ -14,6 +16,8 @@
 [scrollbar-width:none]
 [text-transform:inherit]
 absolute
+after:-inset-1
+after:absolute
 alert
 alert-error
 alert-info
@@ -174,6 +178,7 @@ hidden
 hover:bg-base-200
 hover:bg-base-content/5
 hover:bg-current/10
+hover:bg-current/20
 hover:bg-primary/10
 hover:bg-primary/30
 hover:nas-text-primary

@@ -40,6 +40,7 @@ describe('NasMultiSelect (pick several)', () => {
   const list = () => document.querySelector('[data-part="multi-select-list"]') as HTMLElement | null;
   const rows = () => [...(list()?.querySelectorAll('nas-option-row') ?? [])] as HTMLElement[];
   const active = (trigger: HTMLElement) => document.getElementById(trigger.getAttribute('aria-activedescendant') ?? '');
+  const removes = (within: Element) => [...within.querySelectorAll<HTMLElement>('[data-part="multi-select-remove"]')];
 
   it('the trigger is a field of chips: the picks, and a locked choice outlined with its reason', async () => {
     const { trigger } = await render({ value: ['Admin', 'GuestEditor'] });
@@ -206,6 +207,83 @@ describe('NasMultiSelect (pick several)', () => {
     trigger.click();
     await settle(fixture);
     expect([trigger.getAttribute('aria-expanded'), !!list()]).toEqual(['false', false]);
+  });
+
+  it('removable: each chip but a locked one has a remove control, named for its pick and never a tab stop', async () => {
+    const { trigger } = await render({ value: ['Admin', 'GuestEditor', 'Billing'], removable: true, testId: 'roles' });
+    expect(removes(trigger).map((r) => [r.getAttribute('role'), r.getAttribute('aria-label'), r.getAttribute('data-testid')])).toEqual([
+      ['button', 'Remove Admin', 'roles-remove-Admin'],
+      ['button', 'Remove Billing', 'roles-remove-Billing'],
+    ]);
+    expect(trigger.querySelector('button, [tabindex]'), 'a button holds no button and nothing with a tabindex').toBeNull();
+    const chips = [...trigger.querySelectorAll('.badge')];
+    expect(
+      chips.map((c) => c.textContent?.trim()),
+      "a chip's text is its label alone",
+    ).toEqual(['Admin', 'GuestEditor', 'Billing']);
+    expect(removes(chips[1]!), 'the locked choice has none').toEqual([]);
+  });
+
+  it('a press on a remove control takes that pick off as unticking its row does; the list stays shut and the trigger has focus', async () => {
+    const { fixture, trigger, changes } = await render({ value: ['Admin', 'GuestEditor', 'Billing'], removable: true });
+    trigger.blur();
+    await settle(fixture);
+    const told: string[] = [];
+    for (const name of ['entered', 'typing', 'committed', 'opened', 'closed'] as const)
+      fixture.componentInstance[name].subscribe(() => told.push(name));
+    removes(trigger)[1]!.click();
+    await settle(fixture);
+    expect(changes).toEqual([['Admin', 'GuestEditor']]);
+    expect(told, 'entered first, then one final change; the list was never opened').toEqual(['entered', 'committed']);
+    expect([trigger.getAttribute('aria-expanded'), !!list()]).toEqual(['false', false]);
+    expect(document.activeElement).toBe(trigger);
+    expect(removes(trigger).map((r) => r.getAttribute('aria-label'))).toEqual(['Remove Admin']);
+  });
+
+  it('with the list open, a press on a remove control leaves it open and unticks the row', async () => {
+    const { fixture, trigger, changes } = await render({ value: ['Admin', 'Billing'], removable: true });
+    trigger.click();
+    await settle(fixture);
+    removes(trigger)[0]!.click();
+    await settle(fixture);
+    expect(changes).toEqual([['Billing']]);
+    expect(trigger.getAttribute('aria-expanded')).toBe('true');
+    const ticks = rows().map((r) => (r.querySelector('input[type="checkbox"]') as HTMLInputElement).checked);
+    expect(ticks).toEqual([false, false, false, true]);
+    expect(document.activeElement).toBe(trigger);
+  });
+
+  it('a value that is no longer an option has a remove control too, and a press takes it off', async () => {
+    const { fixture, trigger, changes } = await render({ value: ['Admin', 'Retired'], removable: true });
+    const flagged = trigger.querySelector('[data-part="multi-select-stale"]')!;
+    expect(flagged.textContent?.trim()).toBe('Retired');
+    expect(removes(flagged).map((r) => r.getAttribute('aria-label'))).toEqual(['Remove Retired']);
+    removes(flagged)[0]!.click();
+    await settle(fixture);
+    expect(changes).toEqual([['Admin']]);
+    expect(trigger.querySelector('[data-part="multi-select-stale"]')).toBeNull();
+  });
+
+  it('no remove control without removable, on a disabled or a read-only control, or where the trigger shows a count', async () => {
+    for (const inputs of [
+      {},
+      { removable: true, disabled: true },
+      { removable: true, readonly: true },
+      { removable: true, summaryAfter: 1 },
+    ]) {
+      const { trigger } = await render({ value: ['Admin', 'Billing'], ...inputs });
+      expect(removes(trigger), JSON.stringify(inputs)).toEqual([]);
+    }
+  });
+
+  it('a value the program set shows its remove controls and fires nothing', async () => {
+    const { fixture, trigger } = await render({ value: ['Admin'], removable: true });
+    const told: string[] = [];
+    fixture.componentInstance.committed.subscribe(() => told.push('committed'));
+    fixture.componentRef.setInput('value', ['Admin', 'Auditor']);
+    await settle(fixture);
+    expect(removes(trigger).map((r) => r.getAttribute('aria-label'))).toEqual(['Remove Admin', 'Remove Auditor']);
+    expect(told).toEqual([]);
   });
 
   it('an invalid value says so once its error shows, never on a field no one has used', async () => {

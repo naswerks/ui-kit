@@ -7,6 +7,7 @@ keywords:
   - 'multiple'
   - 'checkboxes'
   - 'chips'
+  - 'remove'
   - 'tags'
   - 'select all'
   - 'search'
@@ -24,6 +25,8 @@ parts:
     desc: 'A selected value that is no longer an option.'
   - name: 'multi-select-summary'
     desc: 'The number of selected options.'
+  - name: 'multi-select-remove'
+    desc: 'The remove button of a selected option.'
   - name: 'list-all'
     desc: 'The Select all option.'
   - name: 'list-busy'
@@ -45,11 +48,13 @@ testIds:
     desc: 'The search input.'
   - name: '{id}-all'
     desc: 'The Select all option.'
+  - name: '{id}-remove-{key}'
+    desc: 'The remove button of a selected option, by its key.'
   - name: '{id}-retry'
     desc: 'The Retry button.'
 kind: 'part'
 since: '0.1.0'
-changed: '0.6.0'
+changed: '0.10.0'
 card:
   example: 'multi-select-roles'
 ---
@@ -66,6 +71,15 @@ multi-select-roles
 
 ```example
 multi-select-none
+```
+
+## Remove buttons
+
+Set `removable` to add a remove button to each selected option. A click removes that option, and the list stays as it is, open or closed.
+A locked option has no remove button.
+
+```example
+multi-select-removable
 ```
 
 ## Search and select all
@@ -100,6 +114,9 @@ are kept and marked, until the user removes them.
 
 If the list has a search input, focus goes there when it opens. Use Enter to select, because Space types a space.
 
+The remove buttons are for a mouse or a finger. With the keyboard, open the list and clear the option.
+
 ## Accessibility
 
 Screen readers hear the label with everything that is selected. Locked options and options that are no longer available say so.
+Each remove button is named after its option, such as "Remove Admin".

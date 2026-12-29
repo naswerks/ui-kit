@@ -125,6 +125,7 @@ mobile-menu
 modal-band
 money-box
 multi-select-list
+multi-select-remove
 multi-select-search
 multi-select-stale
 multi-select-summary
