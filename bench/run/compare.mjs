@@ -9,11 +9,14 @@
  *   npm run bench:compare -- --only L2,S3       some scenarios; the results go to dist/bench, not to bench/
  *   npm run bench:compare -- --rounds 2         fewer runs of each page than the five of a full run; to dist/bench likewise
  *   npm run bench:compare -- --without blocks   a part built from its stub though the kit has it
+ *   npm run bench:compare -- --enterprise       beside AG Grid Enterprise in place of Community; to dist/bench, never to bench/
  *
  * The rules of a fair run are kept here: the two grids take turns at going first, round by round; every page is a browser of its
  * own; each reading has a time cap; a row is the middle one of its runs with the least and the most beside it. A full run writes
  * bench/RESULTS.md and bench/results.json.
  */
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
 import { performance } from 'node:perf_hooks';
 import { buildApp, buildSizes } from './lib/build.mjs';
 import { flagsOf, listOf } from './lib/args.mjs';
@@ -30,7 +33,19 @@ import { runSteps } from './lib/steps.mjs';
 const FULL_ROUNDS = 5;
 
 async function main() {
-  const flags = flagsOf(process.argv.slice(2), { kit: 'value', only: 'value', rounds: 'value', without: 'value' });
+  const flags = flagsOf(process.argv.slice(2), {
+    kit: 'value',
+    only: 'value',
+    rounds: 'value',
+    without: 'value',
+    enterprise: 'switch',
+  });
+  const enterprise = Boolean(flags.enterprise);
+  if (enterprise && !existsSync(join(bench, 'node_modules/ag-grid-enterprise/package.json'))) {
+    throw new Error('AG Grid Enterprise is not installed in bench/: `npm run bench:compare -- --enterprise` installs it for the run');
+  }
+  /** Its license key, from the environment alone: it goes to the page with its address and is written nowhere. */
+  const license = enterprise ? (process.env.AG_GRID_LICENSE_KEY ?? '') : '';
   const rounds = Math.max(1, Math.floor(Number(flags.rounds ?? FULL_ROUNDS)) || FULL_ROUNDS);
   const only = flags.only ? listOf(flags.only).map((id) => id.toUpperCase()) : null;
   const unknown = (only ?? []).filter((id) => !RESULTS.some((row) => row.id === id));
@@ -43,9 +58,15 @@ async function main() {
   const lacks = Object.keys(kit.parts).filter((name) => !kit.parts[name]);
   console.log(`compare: the kit is ${kit.label}, from ${kit.from}${lacks.length > 0 ? `; not in this kit: ${lacks.join(', ')}` : ''}`);
 
-  const folder = buildApp(kit);
+  if (enterprise) {
+    console.log(
+      `compare: AG Grid Enterprise is loaded beside Community${license ? '' : ', in its trial mode: set AG_GRID_LICENSE_KEY to give it a license key'}`,
+    );
+  }
+  const folder = buildApp(kit, { enterprise });
   const runs = [];
-  if (wanted(SIZE_ROW)) {
+  // The size is weighed with the Community modules a table needs: a run with Enterprise leaves the row out.
+  if (wanted(SIZE_ROW) && !enterprise) {
     const sizes = buildSizes(kit, { ag: true });
     for (const grid of ['kit', 'ag']) {
       runs.push({ round: 1, page: 'three builds', grid, seconds: 0, notes: [], values: { [SIZE_ROW]: { kb: sizes[grid] / 1000 } } });
@@ -69,12 +90,20 @@ async function main() {
         const steps = page.steps.filter(has);
         if (steps.length === 0) continue;
         const began = performance.now();
-        const opened = await openPage(site.url, { ...page.query, grid, api: api.url });
+        const opened = await openPage(site.url, { ...page.query, grid, api: api.url, ...(license && grid === 'ag' ? { license } : {}) });
         browser ||= opened.version;
         const values = await runSteps(opened, steps, api);
         await opened.close();
         const seconds = (performance.now() - began) / 1000;
-        const notes = [...new Set(opened.notes.map(plain))];
+        // The paid edition without a key prints a banner of some lines to the console on every page: said once, in a line.
+        const said = opened.notes.map(plain);
+        const banner = (note) => enterprise && /^console: \*/.test(note);
+        const notes = [
+          ...new Set([
+            ...said.filter((note) => !banner(note)),
+            ...(said.some(banner) ? ['it ran in its trial mode: no license key was given'] : []),
+          ]),
+        ];
         runs.push({ round, page: page.title, grid, seconds, notes, values });
         const read = Object.entries(values).map(([key, value]) => {
           const row = rowOf(key);
@@ -95,12 +124,14 @@ async function main() {
     rows: gather(runs, kit),
     runs,
     kit,
-    facts: factsOf(kit, browser),
+    facts: factsOf(kit, browser, enterprise),
+    enterprise,
     rounds,
     seconds: (performance.now() - started) / 1000,
     only,
   };
-  const whole = !only && rounds === FULL_ROUNDS;
+  // Results beside the paid edition are the runner's own: they never go into the repository's folder.
+  const whole = !only && rounds === FULL_ROUNDS && !enterprise;
   const written = await write(whole ? bench : out, results);
   console.log(`\n${markdown(results)}`);
   console.log(`compare: wrote ${written.page} and ${written.data}${whole ? '' : ' (a part of a run: bench/RESULTS.md is left as it was)'}`);

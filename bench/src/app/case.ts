@@ -25,6 +25,8 @@ export interface Case {
   readonly wait: number;
   /** The most blocks of rows a server's list keeps; 0 keeps them all. */
   readonly limit: number;
+  /** A license key for AG Grid Enterprise, in a run that loads it; empty for its trial mode. */
+  readonly license: string;
 }
 
 const asked = new URLSearchParams(location.search);
@@ -46,6 +48,7 @@ export const CASE: Case = {
   paging: asked.get('paging') === 'cursor' ? 'cursor' : 'offset',
   wait: count('wait', 100),
   limit: count('limit', 0),
+  license: asked.get('license') ?? '',
 };
 
 /** The grid on the page: none until the runner mounts one, so the time of the first draw is the grid's alone. */

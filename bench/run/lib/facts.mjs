@@ -7,12 +7,14 @@ import { plain } from './plain.mjs';
 
 const versionOf = (name) => JSON.parse(readFileSync(join(bench, 'node_modules', name, 'package.json'), 'utf8')).version;
 
-export function factsOf(kit, browser) {
+export function factsOf(kit, browser, enterprise = false) {
   const processors = os.cpus();
   return {
     date: new Date().toISOString().slice(0, 10),
     kit: `@naswerks/ui-kit ${kit.version}, from ${kit.from}`,
-    agGrid: `ag-grid-community ${versionOf('ag-grid-community')}, ag-grid-angular ${versionOf('ag-grid-angular')}`,
+    agGrid: enterprise
+      ? `ag-grid-enterprise ${versionOf('ag-grid-enterprise')} beside ag-grid-community ${versionOf('ag-grid-community')}, ag-grid-angular ${versionOf('ag-grid-angular')}; a server's list by its server-side row model`
+      : `ag-grid-community ${versionOf('ag-grid-community')}, ag-grid-angular ${versionOf('ag-grid-angular')}`,
     angular: versionOf('@angular/core'),
     browser: plain(`Chromium ${browser}`),
     playwright: versionOf('playwright'),

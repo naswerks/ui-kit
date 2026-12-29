@@ -12,16 +12,22 @@ two script lines.
 
 ## Run it
 
-```sh
-npm ci                                    # the kit's own packages, at the root
-npm ci --prefix bench                     # the benchmark's: Angular, AG Grid Community, GraphQL for the test server, Playwright
-npx playwright install chromium           # once, on a machine without Playwright's Chromium
+After a clone, two commands:
 
-npm run build                             # the kit under test: dist/ui-kit
-npm run bench:compare                     # everything below, beside AG Grid; writes bench/RESULTS.md and bench/results.json
-npm run bench:compare -- --kit 0.10.0     # the same against a released kit from npm, as the control; writes bench/RESULTS.0.10.0.md
+```sh
+npm ci                  # the kit's own packages, at the root
+npm run bench:compare   # the comparison: writes bench/RESULTS.md and bench/results.json
+```
+
+The command gets what it lacks by itself, once, and says so as it does: the benchmark's own packages (Angular, AG Grid Community,
+GraphQL for the test server, Playwright), Chromium for Playwright, and a build of the kit. A build that is already there is used as
+it is, so after a change to the kit run `npm run build` again.
+
+```sh
+npm run bench:compare -- --rounds 1       # a quick look: one run of each page for each grid; a few minutes, to dist/bench
 npm run bench:compare -- --only L2,S3     # some scenarios; the results go to dist/bench and bench/RESULTS.md is left alone
 npm run bench:compare -- --rounds 2       # fewer runs than the five of a full run; to dist/bench likewise
+npm run bench:compare -- --kit 0.10.0     # the same against a released kit from npm, as the control; writes bench/RESULTS.0.10.0.md
 
 npm run bench                             # the kit's own check
 npm run bench -- --self-test              # the check's own check: over a table that draws every row it must be red
@@ -32,6 +38,27 @@ and the `@playwright/test` at the root. Raise the three together.
 
 A full comparison takes about 20 minutes, the check about 4. Run them on a machine that does nothing else: the comparison is of
 two grids on the same machine in the same run, and other work moves both.
+
+## Beside AG Grid Enterprise
+
+The comparison in this folder is with AG Grid Community, which is free. If you hold a license for AG Grid Enterprise, one switch
+runs the same scenarios beside it:
+
+```sh
+npm run bench:compare -- --enterprise
+AG_GRID_LICENSE_KEY="your key" npm run bench:compare -- --enterprise
+```
+
+- The command installs `ag-grid-enterprise`, at the version of the Community edition here, into `bench/node_modules` alone. No
+  manifest and no lockfile changes, and `npm ci --prefix bench` takes it out again.
+- Every page that draws AG Grid loads all the Enterprise modules beside the Community ones. A server's list is read by the
+  Enterprise edition's server-side row model in place of the infinite row model. Rows the page holds are drawn by the client-side
+  row model, which the two editions share.
+- The license key is read from the environment and goes to the page with its address. It is written to no file. Without one the
+  grid runs in its trial mode and says so in the browser's console, which the results' notes repeat.
+- The results are yours. They are written to `dist/bench` as `RESULTS.enterprise.md` and `results.enterprise.json`, never into
+  this folder, and the size row is left out, since it weighs the Community modules. AG Grid Enterprise is a paid product: read its
+  license before you publish numbers measured with it.
 
 ## What is drawn
 

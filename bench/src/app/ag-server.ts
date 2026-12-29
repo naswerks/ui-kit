@@ -1,9 +1,10 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { AgGridAngular } from 'ag-grid-angular';
-import { themeQuartz, type ColDef, type GridReadyEvent, type IDatasource, type IGetRowsParams } from 'ag-grid-community';
+import { themeQuartz, type ColDef, type GridOptions, type GridReadyEvent, type IDatasource, type IGetRowsParams } from 'ag-grid-community';
+import { serverSideOptions } from '@parts/ag-enterprise';
 import './ag-modules';
 import { CASE } from './case';
-import { cursorPage, offsetPage, type Question } from './connection';
+import { cursorPage, offsetPage, type Page, type Question } from './connection';
 import { HEADER_HEIGHT, ROW_HEIGHT, columnsFor, type Row } from './data';
 import { setHandle } from './handle';
 
@@ -18,16 +19,12 @@ function questionOf(params: IGetRowsParams): Question {
   };
 }
 
+/** Reads one block of the list for a grid, whichever row model asks. */
+type Read = (question: Question) => Promise<Page>;
+
 /** Blocks read by offset: any block can be asked for at any time. */
-function offsetSource(): IDatasource {
-  return {
-    getRows: (params) => {
-      offsetPage(CASE.api, questionOf(params)).then(
-        (page) => params.successCallback(page.rows, page.total),
-        () => params.failCallback(),
-      );
-    },
-  };
+function offsetReader(): Read {
+  return (question) => offsetPage(CASE.api, question);
 }
 
 /**
@@ -35,41 +32,46 @@ function offsetSource(): IDatasource {
  * row the next block starts at, as a promise while the block is on its way: a block asked for before the one above it has landed
  * waits for it. A block whose start no block ended at cannot be read, and fails. A new sort or filter is a new list.
  */
-function cursorSource(): IDatasource {
+function cursorReader(): Read {
   let asked = '';
   let ends = new Map<number, Promise<string | null>>();
-  return {
-    getRows: (params) => {
-      const question = questionOf(params);
-      const list = JSON.stringify([question.sort, question.filter]);
-      if (list !== asked) {
-        asked = list;
-        ends = new Map();
-      }
-      const after: Promise<string | null> | undefined = question.start === 0 ? Promise.resolve(null) : ends.get(question.start);
-      if (!after) {
-        params.failCallback();
-        return;
-      }
-      const page = after.then((cursor) => cursorPage(CASE.api, question, cursor));
-      ends.set(
-        params.endRow,
-        page.then(
-          (answer) => answer.endCursor,
-          () => null,
-        ),
-      );
+  return (question) => {
+    const list = JSON.stringify([question.sort, question.filter]);
+    if (list !== asked) {
+      asked = list;
+      ends = new Map();
+    }
+    const after: Promise<string | null> | undefined = question.start === 0 ? Promise.resolve(null) : ends.get(question.start);
+    if (!after) return Promise.reject(new Error('No block ended where this one starts.'));
+    const page = after.then((cursor) => cursorPage(CASE.api, question, cursor));
+    ends.set(
+      question.start + question.count,
       page.then(
-        (answer) => params.successCallback(answer.rows, answer.total),
+        (answer) => answer.endCursor,
+        () => null,
+      ),
+    );
+    return page;
+  };
+}
+
+/** The Community edition's infinite row model over a reader. */
+function infiniteOptions(read: Read): GridOptions<Row> {
+  const source: IDatasource = {
+    getRows: (params) => {
+      read(questionOf(params)).then(
+        (page) => params.successCallback(page.rows, page.total),
         () => params.failCallback(),
       );
     },
   };
+  return { rowModelType: 'infinite', datasource: source };
 }
 
 /**
- * AG Grid Community over a server's list: its infinite row model, blocks of a hundred rows, the wait for a fast scroll to stop and
- * the most blocks kept from the page's address, as the kit's list takes them.
+ * AG Grid over a server's list: the Community edition's infinite row model, or the Enterprise edition's server-side row model in
+ * a run that loads it. Blocks of a hundred rows, the wait for a fast scroll to stop and the most blocks kept come from the page's
+ * address, as the kit's list takes them.
  */
 @Component({
   selector: 'bench-ag-server',
@@ -79,12 +81,16 @@ function cursorSource(): IDatasource {
 })
 export class AgServer {
   protected readonly theme = themeQuartz;
-  protected readonly rowHeight = ROW_HEIGHT;
-  protected readonly headerHeight = HEADER_HEIGHT;
-  protected readonly blockSize = 100;
-  protected readonly wait = CASE.wait > 0 ? CASE.wait : undefined;
-  protected readonly limit = CASE.limit > 0 ? CASE.limit : undefined;
-  protected readonly source = CASE.paging === 'cursor' ? cursorSource() : offsetSource();
+  private readonly read = CASE.paging === 'cursor' ? cursorReader() : offsetReader();
+  protected readonly options: GridOptions<Row> = {
+    ...(serverSideOptions ?? infiniteOptions)(this.read),
+    rowHeight: ROW_HEIGHT,
+    headerHeight: HEADER_HEIGHT,
+    cacheBlockSize: 100,
+    animateRows: false,
+    ...(CASE.wait > 0 ? { blockLoadDebounceMillis: CASE.wait } : {}),
+    ...(CASE.limit > 0 ? { maxBlocksInCache: CASE.limit } : {}),
+  };
   protected readonly columns = columnsFor(6).map(
     (column) =>
       ({

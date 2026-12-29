@@ -16,6 +16,7 @@
     "lib": ["ES2023", "DOM", "DOM.Iterable"],
     "types": [],
     "paths": {
+      "@parts/ag-enterprise": ["./src/parts/ag-enterprise.stub.ts"],
       "@parts/blocks": ["./src/parts/blocks.ts"],
       "@parts/graphql": ["./src/parts/graphql.ts"],
       "@parts/set-rows": ["./src/parts/set-rows.ts"],

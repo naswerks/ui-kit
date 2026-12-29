@@ -1,14 +1,7 @@
 <ag-grid-angular
   class="block h-[600px] w-[1200px]"
-  rowModelType="infinite"
   [theme]="theme"
+  [gridOptions]="options"
   [columnDefs]="columns"
-  [datasource]="source"
-  [rowHeight]="rowHeight"
-  [headerHeight]="headerHeight"
-  [cacheBlockSize]="blockSize"
-  [blockLoadDebounceMillis]="wait"
-  [maxBlocksInCache]="limit"
-  [animateRows]="false"
   (gridReady)="ready($event)"
 />
