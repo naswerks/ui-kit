@@ -209,13 +209,20 @@ function comparedByRows(rows: readonly Mixed[], sort: readonly NasTableSortKey[]
   });
 }
 
+/** Numbers that look random and are the same on every run, each from 0 up to 1. Every step stays within 32 bits. */
+function numbersFrom(seed: number): () => number {
+  let state = seed;
+  return () => {
+    state = (state + 0x6d2b79f5) | 0;
+    let mixed = Math.imul(state ^ (state >>> 15), 1 | state);
+    mixed = (mixed + Math.imul(mixed ^ (mixed >>> 7), 61 | mixed)) ^ mixed;
+    return ((mixed ^ (mixed >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
 describe('localRows, sorting many rows', () => {
   it('puts two thousand rows of every kind of value in the order a comparison of the rows gives, ties in the order they came', async () => {
-    let state = 5;
-    const next = (): number => {
-      state = (state * 1103515245 + 12345) & 0x7fffffff;
-      return state / 0x7fffffff;
-    };
+    const next = numbersFrom(5);
     const any = (): unknown => {
       const kind = Math.floor(next() * 8);
       const n = Math.floor(next() * 40);
@@ -244,11 +251,7 @@ describe('localRows, sorting many rows', () => {
   });
 
   it('puts columns of texts alone and of numbers alone in that same order, whatever characters the texts hold', async () => {
-    let state = 9;
-    const next = (): number => {
-      state = (state * 1103515245 + 12345) & 0x7fffffff;
-      return state / 0x7fffffff;
-    };
+    const next = numbersFrom(9);
     const pick = <T>(from: readonly T[]): T => from[Math.floor(next() * from.length) % from.length]!;
     // Plain letters, digits and signs, in both cases, with texts that start alike and texts that are the same.
     const plain = [

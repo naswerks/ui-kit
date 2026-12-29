@@ -15,6 +15,7 @@
  *   elements  the table holds fewer than 800 elements at every size measured
  *   blocks    a jump in a server's list makes at most 2 requests, a drag of the scroll bar at most 3 (a kit with `blocks` mode)
  *   size      the table's entries add less than 60 kB of gzipped JavaScript to an empty application
+ *   data      at 100,000 rows, at least 90 rows in 100 hold a name of their own, and as many an amount of their own
  *
  * A rule whose part the kit lacks reads "not in this kit" and is no breach. A size that gives no answer in time is one.
  */
@@ -32,6 +33,8 @@ const MOST_TIMES = 1.5;
 const MOST_ELEMENTS = 800;
 const MOST_REQUESTS = { jump: 2, drag: 3 };
 const MOST_KB = 60;
+/** The least share of the rows whose name, and whose amount, no other row holds. */
+const LEAST_DISTINCT = 0.9;
 const ROUNDS = 5;
 const SERVER_ROUNDS = 3;
 /** How long a table may take to draw its first rows, in milliseconds. */
@@ -97,6 +100,22 @@ async function main() {
     const columns = (count) => ({ label: `${count} columns`, query: { rows: 10_000, columns: count } });
     if (kit.parts['virtual-columns']) await grows('columns', columns(20), columns(200), rounds);
     else rule('columns', null, 'not in this kit: it has no virtual columns');
+  }
+
+  // A sort is measured on the rows' values. A generator that falls into a loop hands it the same few thousand values over and over,
+  // and both grids then sort an easier list than the one the results name.
+  if (!selfTest) {
+    const page = await openPage(site.url, { rows: 100_000, grid: 'kit' });
+    const held = await page.call(20_000, 'distinct');
+    await page.close();
+    const share = held ? Math.min(held.names, held.amounts) / held.rows : null;
+    rule(
+      'data',
+      share !== null && share >= LEAST_DISTINCT,
+      held
+        ? `${held.names.toLocaleString('en-US')} names and ${held.amounts.toLocaleString('en-US')} amounts differ among ${held.rows.toLocaleString('en-US')} rows (at least ${LEAST_DISTINCT * 100} in 100)`
+        : 'the page gave no answer',
+    );
   }
 
   const most = [...elements].sort((a, b) => b[1] - a[1]);

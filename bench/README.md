@@ -66,6 +66,9 @@ One Angular application, built once for production, zoneless, every component `O
 (`src/app/case.ts`): the kit's table or AG Grid, over the same rows, the same columns at the same widths, rows 48 px tall, in a
 box of 1200 by 600 px. Each grid's code is loaded only by the page that draws it.
 
+The rows are the same on every run, and nearly every row has a name and an amount of its own: a million rows hold 997,433
+different names and 951,200 different amounts. A sort is measured on those.
+
 - **The kit's side** is a table as a page writes one: `tableSource` over `localRows`, `nasTableScroll`, `nasStickyHeader`,
   `nasVirtualRows`, `nasTableRow`, a `nasColumnSort` on every header cell (`src/app/kit-*.ts`).
 - **AG Grid's side** is AG Grid Community with its client-side row model for rows the page holds, and its infinite row model for
@@ -173,6 +176,7 @@ The script keeps them (`run/compare.mjs`):
 | elements | the table holds fewer than 800 elements at every size measured                                                   |
 | blocks   | a jump in a server's list makes at most 2 requests, and a drag of the scroll bar at most 3 (a kit with `blocks`) |
 | size     | the table's entries add less than 60 kB of gzipped JavaScript to an empty application (1 kB is 1,000 bytes)      |
+| data     | at 100,000 rows, at least 90 rows in 100 hold a name of their own, and as many an amount of their own            |
 
 `rows` and `columns` take the middle of five runs at each size, the two sizes in turn; `blocks` the middle of three.
 

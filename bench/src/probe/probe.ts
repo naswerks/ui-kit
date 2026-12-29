@@ -1,6 +1,6 @@
 import type { Type } from '@angular/core';
 import { CASE, shown } from '../app/case';
-import { ROW_HEIGHT, ROWS, columnsFor, type Row } from '../app/data';
+import { ROW_HEIGHT, ROWS, columnsFor, numbersFrom, type Row } from '../app/data';
 import { handle } from '../app/handle';
 
 /**
@@ -412,13 +412,21 @@ const probe = {
     return until(() => shows(1, 'amount', mark), capMs, start);
   },
 
+  /** How many of the page's rows there are, and how many different names and amounts they hold: what a sort is measured on. */
+  distinct(): { rows: number; names: number; amounts: number } {
+    return {
+      rows: ROWS.length,
+      names: new Set(ROWS.map((row) => row.name)).size,
+      amounts: new Set(ROWS.map((row) => row.amount)).size,
+    };
+  },
+
   /**
    * Makes the changed rows of a stream before it runs, so the stream's time is the grid's alone: `perSecond` rows a second for
    * `seconds`, from all over the list, each with another amount. The same rows on every run.
    */
   streamReady(perSecond: number, seconds: number): number {
-    let seed = 11;
-    const next = (): number => (seed = (seed * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff;
+    const next = numbersFrom(11);
     const rows = Array.from({ length: Math.round(perSecond * seconds) }, (_, at) => ({
       ...ROWS[Math.floor(next() * ROWS.length) % ROWS.length]!,
       amount: at,
