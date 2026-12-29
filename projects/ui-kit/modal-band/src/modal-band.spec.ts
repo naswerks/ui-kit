@@ -14,14 +14,20 @@ import { NasModalBand, type NasHeadingLevel } from './modal-band';
     [heading]="'Add content'"
     [context]="'Payments platform docs'"
     [level]="level()"
+    [dismissHidden]="closeHidden()"
     (dismiss)="dismissed.set(dismissed() + 1)"
   >
     <span band-badges class="badge badge-sm">v2</span>
+    @if (edits()) {
+      <button band-actions type="button" class="btn btn-ghost btn-sm">Edit</button>
+    }
   </nas-modal-band>`,
 })
 class BandHost {
   readonly level = signal<NasHeadingLevel>(3);
   readonly dismissed = signal(0);
+  readonly closeHidden = signal(false);
+  readonly edits = signal(false);
 }
 
 /** Dialogs a page writes itself, each with a band: some named by the page, some by nobody; a band in no dialog; the kit's own. */
@@ -101,6 +107,30 @@ describe('nas-modal-band', () => {
     expect(close.getAttribute('type')).toBe('button');
     close.click();
     expect(host.dismissed()).toBe(1);
+  });
+
+  it('with its close mark hidden it draws none, and a dialog still reads its title', async () => {
+    const { el, host, settle } = await render();
+    host.closeHidden.set(true);
+    await settle();
+    expect(el.querySelector('button[aria-label="Close"]')).toBeNull();
+    expect(el.querySelector('h3')?.textContent?.trim()).toBe('Add content');
+    host.closeHidden.set(false);
+    await settle();
+    expect(el.querySelector('button[aria-label="Close"]')).not.toBeNull();
+  });
+
+  it('its own buttons are a part of the header, before the close mark; with none the part holds nothing', async () => {
+    const { el, host, settle } = await render();
+    const actions = el.querySelector('[data-part="band-actions"]')!;
+    expect(actions.childElementCount, 'empty, so its class hides it').toBe(0);
+    expect(actions.classList.contains('empty:hidden')).toBe(true);
+    host.edits.set(true);
+    await settle();
+    const edit = actions.querySelector('button')!;
+    expect(edit.textContent).toBe('Edit');
+    const close = el.querySelector('button[aria-label="Close"]')!;
+    expect(edit.compareDocumentPosition(close) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
   it('renders as its golden: a title, its badge and its context', async () => {

@@ -1,0 +1,30 @@
+<div class="mb-2 flex justify-end">
+  <nas-menu label="Columns" align="end" [items]="columnItems()" testId="columns" (picked)="toggle($event)" />
+</div>
+<table class="table" [nasTable]="list">
+  <thead>
+    <tr>
+      <th>Country</th>
+      @for (column of shown(); track column.key) {
+        <th [attr.aria-sort]="sortOf(column.key)">
+          <span class="flex items-center justify-between gap-1">
+            {{ column.label }}
+            <nas-menu variant="icon" size="xs" align="end" [label]="column.label + ' column'" [items]="headerItems()[column.key]"
+                      [testId]="'column-' + column.key" (picked)="act(column.key, $event)" />
+          </span>
+        </th>
+      }
+    </tr>
+  </thead>
+  <tbody>
+    @for (row of list.rows(); track row.id) {
+      <tr>
+        <td>{{ row.name }}</td>
+        @for (column of shown(); track column.key) {
+          <td>{{ row[column.key] }}</td>
+        }
+      </tr>
+    }
+  </tbody>
+  <tbody nasTableState></tbody>
+</table>

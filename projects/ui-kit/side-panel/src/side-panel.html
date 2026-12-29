@@ -5,6 +5,7 @@
     <nas-modal-band #band [heading]="heading()" [context]="context()" [level]="level()" [testId]="testId()" (dismiss)="close()">
       <ng-container ngProjectAs="[band-icon]"><ng-content select="[panel-icon]" /></ng-container>
       <ng-container ngProjectAs="[band-badges]"><ng-content select="[panel-badges]" /></ng-container>
+      <ng-container ngProjectAs="[band-actions]"><ng-content select="[panel-header-actions]" /></ng-container>
     </nas-modal-band>
     <div class="min-h-0 flex-1 overflow-y-auto px-6 py-4 max-md:px-4" data-part="side-panel-body">
       <ng-content />

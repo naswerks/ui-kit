@@ -10,6 +10,7 @@ import {
   LIST_NOTE_CLASS,
   RETRY_KEY,
   cutLineId,
+  emptyLineId,
   failedLineId,
   groupOptions,
   optionId,
@@ -36,7 +37,9 @@ export interface NasListLead {
  * It draws the options under their group headings (a `role="group"` named by its heading), each row the option itself
  * (`ngOption`, its value the option's key, its id `{list}-option-{key}`, its label for the typeahead), and the quiet lines that
  * are never options: the options on their way, options that could not be loaded (`{list}-failed`, with a Retry row under it), nothing
- * to choose, and how many the list left out (`{list}-cut`). A text box is described by the failure and the cut. A row is drawn picked by the opener's picked keys, never by the engine's, so a disabled value a list no longer offers still shows picked.
+ * to choose, and how many the list left out (`{list}-cut`). A text box is described by the failure and the cut. With `emptyHeard` the
+ * line for nothing to choose is `{list}-empty` and hidden from the list, which then holds nothing: its opener is described by it, as
+ * the select, the multi-select and the combobox are. A row is drawn picked by the opener's picked keys, never by the engine's, so a disabled value a list no longer offers still shows picked.
  */
 @Component({
   selector: 'nas-option-list',
@@ -63,6 +66,8 @@ export class NasOptionList<T = unknown> {
   readonly row = input<TemplateRef<NasRowContext<unknown>> | null>(null);
   /** The message when there are no options. @default null */
   readonly empty = input<string | null>(null);
+  /** Gives the message for no options an ID (`{list}-empty`) and hides it from the list, for a control that is described by it. @default false */
+  readonly emptyHeard = input<boolean>(false);
   /** How many more options there are. @default 0 */
   readonly more = input<number>(0);
   /** The keys of the selected options. @default [] */
@@ -99,6 +104,7 @@ export class NasOptionList<T = unknown> {
   protected readonly leadTestId = computed(() => testIdOf(this.testId(), 'all'));
 
   protected readonly failedId = computed(() => failedLineId(this.listbox.id()));
+  protected readonly emptyId = computed(() => emptyLineId(this.listbox.id()));
   protected readonly retryId = computed(() => retryRowId(this.listbox.id()));
   protected readonly retryOption: NasOption = { value: RETRY_KEY, label: this.words.retry };
   protected readonly retryTestId = computed(() => testIdOf(this.testId(), 'retry'));

@@ -17,9 +17,13 @@
       <p class="m-0 min-w-0 truncate text-base-content/70" data-part="band-context" [class.text-sm]="contextKind() === 'text'" [class.font-mono]="contextKind() === 'mono'" [class.text-xs]="contextKind() === 'mono'" [nasTooltip]="text">{{ text }}</p>
     }
   </div>
-  <span class="inline-flex shrink-0" [nasTooltip]="dismissDisabled() ? (dismissReason() ?? '') : ''">
-    <button type="button" class="btn btn-ghost btn-sm btn-square" [attr.aria-label]="words.close" [disabled]="dismissDisabled()" [nasTestId]="closeId()" (click)="dismiss.emit()"><nas-glyph name="close" class="h-4 w-4" /></button>
-  </span>
+  <!-- The dialog's own buttons (edit, open in a page): before the close button, the last on the line -->
+  <span class="inline-flex shrink-0 items-center gap-1 empty:hidden" data-part="band-actions"><ng-content select="[band-actions]" /></span>
+  @if (!dismissHidden()) {
+    <span class="inline-flex shrink-0" [nasTooltip]="dismissDisabled() ? (dismissReason() ?? '') : ''">
+      <button type="button" class="btn btn-ghost btn-sm btn-square" [attr.aria-label]="words.close" [disabled]="dismissDisabled()" [nasTestId]="closeId()" (click)="dismiss.emit()"><nas-glyph name="close" class="h-4 w-4" /></button>
+    </span>
+  }
 </header>
 
 <ng-template #titleText>{{ heading() }}</ng-template>

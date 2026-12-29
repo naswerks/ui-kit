@@ -116,6 +116,59 @@ class HostStars implements NasFieldControl {
 })
 class OwnControl {}
 
+/** A host's own control of several checkboxes: the element around them is its group, and what its label names. */
+@Component({
+  selector: 'host-days',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `
+    <div role="group" id="days-group">
+      <label><input type="checkbox" id="days-first" /> Monday</label>
+      <label><input type="checkbox" /> Tuesday</label>
+    </div>
+  `,
+  providers: [{ provide: NAS_FIELD_CONTROL, useExisting: HostDays }],
+})
+class HostDays implements NasFieldControl {
+  readonly fieldStatus = signal<NasFieldStatus>({
+    required: false,
+    invalid: false,
+    touched: false,
+    dirty: false,
+    disabled: false,
+    errors: [],
+    disabledReasons: [],
+    displayText: 'Monday',
+  });
+  focusTarget(): HTMLElement | null {
+    return document.getElementById('days-first');
+  }
+  labelTarget(): HTMLElement | null {
+    return document.getElementById('days-group');
+  }
+}
+
+@Component({
+  imports: [NasField, HostDays],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  template: `<nas-field label="Days" hint="When it runs" data-testid="days"><host-days /></nas-field>`,
+})
+class OwnGroup {}
+
+/** Values of several lines, drawn as text: a text area's, and a list's items. */
+@Component({
+  imports: [NasField, NasFieldInput, NasBulletList],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `
+    <nas-field label="Address" state="read-only" data-testid="address">
+      <textarea nasFieldInput [value]="address"></textarea>
+    </nas-field>
+    <nas-field label="Steps" state="preview" data-testid="steps"><nas-bullet-list [value]="['One', 'Two']" /></nas-field>
+  `,
+})
+class Lines {
+  readonly address = '12 Harbor Road\nElm Crossing';
+}
+
 /** A required amount in a frame, under a reactive form. */
 @Component({
   imports: [NasField, NasMoneyBox, ReactiveFormsModule],
@@ -419,6 +472,29 @@ describe('nas-field', () => {
     fixture.componentInstance.locked.set(false);
     await settle(fixture);
     expect(clears()).toEqual(['plain-clear']);
+    done();
+  });
+
+  it("a value of several lines is drawn with its line breaks: a text area's lines, and a list's items one a line", async () => {
+    const { frame, done } = await render(Lines);
+    const text = (id: string) => frame(id).querySelector<HTMLElement>('[data-part="field-text"]')!;
+    expect(text('address').textContent).toBe('12 Harbor Road\nElm Crossing');
+    expect(text('steps').textContent).toBe('One\nTwo');
+    for (const id of ['address', 'steps']) {
+      expect(text(id).classList.contains('whitespace-pre-line'), `${id}: the breaks are kept, the runs of spaces are not`).toBe(true);
+    }
+    done();
+  });
+
+  it("a host's control of several checkboxes: its group is what the label names and the hint describes, and the label points at no one box", async () => {
+    const { frame, done } = await render(OwnGroup);
+    const box = frame('days');
+    const group = box.querySelector('[role="group"]')!;
+    const label = box.querySelector<HTMLLabelElement>('[data-part="field-label"]')!;
+    expect(group.getAttribute('aria-labelledby')).toBe(label.id);
+    expect(group.getAttribute('aria-describedby')).toBe(box.querySelector('[data-part="field-hint"]')!.id);
+    expect(label.hasAttribute('for')).toBe(false);
+    expect(box.querySelector('input')!.hasAttribute('aria-describedby'), 'the hint is said once, on the group').toBe(false);
     done();
   });
 

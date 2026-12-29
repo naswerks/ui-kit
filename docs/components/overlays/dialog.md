@@ -9,6 +9,7 @@ keywords:
   - 'window'
   - 'busy'
   - 'close guard'
+  - 'must answer'
   - 'header'
   - 'close'
   - 'modal band'
@@ -26,10 +27,14 @@ slots:
     desc: 'Dialog: badges next to the heading.'
   - name: '[dialog-icon]'
     desc: 'Dialog: an icon before the heading.'
+  - name: '[dialog-header-actions]'
+    desc: 'Dialog: buttons at the end of the header, before the close button.'
   - name: '[band-icon]'
     desc: 'Modal band: an icon before the title.'
   - name: '[band-badges]'
     desc: 'Modal band: badges next to the title.'
+  - name: '[band-actions]'
+    desc: 'Modal band: buttons at the end of the header, before the close button.'
 parts:
   - name: 'dialog-box'
     desc: 'The dialog itself.'
@@ -49,6 +54,8 @@ parts:
     desc: 'The badges next to the title.'
   - name: 'band-context'
     desc: 'The text next to the title.'
+  - name: 'band-actions'
+    desc: 'Your buttons at the end of the header.'
 testIds:
   - name: '{id}'
     desc: 'Dialog: the dialog.'
@@ -67,6 +74,7 @@ classnames:
       desc: 'Stays visible at the bottom on phones.'
 kind: 'part'
 since: '0.1.0'
+changed: '0.11.0'
 card:
   example: 'modal-band-act'
 ---
@@ -85,6 +93,20 @@ Click Save, then try to close the dialog before it finishes.
 ```example
 dialog-rename
 ```
+
+### A dialog that must be answered
+
+Set `[closable]="false"` when the user has to choose before going on. The dialog then has no close button, and Escape and a click
+outside it do nothing. Only your own buttons close it, so give it one for each answer.
+
+```example
+dialog-answer
+```
+
+### Buttons in the header
+
+Add `dialog-header-actions` to a button that belongs in the header. It goes at the end, before the close button. Give an icon button an
+`aria-label`.
 
 ## Modal band
 
@@ -124,10 +146,10 @@ With `touch.css`, a modal on a phone opens from the bottom of the screen, fills 
 
 **Dialog.**
 
-| Key    | What it does                                       |
-| ------ | -------------------------------------------------- |
-| Tab    | Moves between controls. Focus stays in the dialog. |
-| Escape | Closes the dialog, unless it's busy.               |
+| Key    | What it does                                              |
+| ------ | --------------------------------------------------------- |
+| Tab    | Moves between controls. Focus stays in the dialog.        |
+| Escape | Closes the dialog, unless it's busy or `closable` is off. |
 
 When the dialog opens, focus goes to the element with `autofocus`, or to the first control. When it closes, focus goes back to where it was.
 
@@ -135,7 +157,8 @@ When the dialog opens, focus goes to the element with `autofocus`, or to the fir
 
 ## Accessibility
 
-**Dialog.** The dialog uses its heading as its name. Toasts are still announced while it's open.
+**Dialog.** The dialog uses its heading as its name. Toasts are still announced while it's open. With `closable` off, focus stays in
+the dialog and your own buttons are the only way out.
 
 **Modal band.** The title is a heading. Set `level` to change which one. While you save, set `dismissDisabled` to turn off the close button and
-`dismissReason` to say why.
+`dismissReason` to say why. Set `dismissHidden` to remove the close button when only your own buttons close the dialog.

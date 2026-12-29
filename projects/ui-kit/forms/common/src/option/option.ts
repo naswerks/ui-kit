@@ -50,22 +50,20 @@ export function groupOptions<T>(options: readonly NasOption<T>[]): NasOptionGrou
   return runsByGroup(options).map(({ name, rows }) => ({ name, options: rows }));
 }
 
+/** A badge's classes by its tone: whole literals, so the stylesheet build sees every one. */
+const BADGE_CLASS: Readonly<Record<string, string>> = {
+  primary: 'badge badge-xs badge-soft badge-primary',
+  info: 'badge badge-xs badge-soft badge-info',
+  success: 'badge badge-xs badge-soft badge-success',
+  warning: 'badge badge-xs badge-soft badge-warning',
+  error: 'badge badge-xs badge-soft badge-error',
+};
+/** The classes of a badge with no tone, or a neutral one. */
+const PLAIN_BADGE_CLASS = 'badge badge-xs badge-outline';
+
 /** Returns the classes for a badge. */
 export function badgeClass(badge: NasOptionBadge): string {
-  switch (badge.tone) {
-    case 'primary':
-      return 'badge badge-xs badge-soft badge-primary';
-    case 'info':
-      return 'badge badge-xs badge-soft badge-info';
-    case 'success':
-      return 'badge badge-xs badge-soft badge-success';
-    case 'warning':
-      return 'badge badge-xs badge-soft badge-warning';
-    case 'error':
-      return 'badge badge-xs badge-soft badge-error';
-    default:
-      return 'badge badge-xs badge-outline';
-  }
+  return (badge.tone ? BADGE_CLASS[badge.tone] : undefined) ?? PLAIN_BADGE_CLASS;
 }
 
 /** The size of a select, multi-select, combobox or menu. */
@@ -93,6 +91,9 @@ export const cutLineId = (listId: string): string => `${listId}-cut`;
 
 /** The id of a list's line that says its options could not be loaded (`{id}-failed`): what the picker is described by meanwhile. */
 export const failedLineId = (listId: string): string => `${listId}-failed`;
+
+/** The id of a list's line that says it has nothing to choose (`{id}-empty`), where its opener is described by it. */
+export const emptyLineId = (listId: string): string => `${listId}-empty`;
 
 /** The id of a list's Retry row (`{id}-retry`), which asks again for options that could not be loaded. */
 export const retryRowId = (listId: string): string => `${listId}-retry`;

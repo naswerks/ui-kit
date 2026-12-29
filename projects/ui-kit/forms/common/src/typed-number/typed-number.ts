@@ -1,6 +1,6 @@
 // A number as a person types it in a text box: the rules the money box and the number box share. Plain functions over text, with no
-// Angular in them: the locale's marks, a number as editable text, the text taken apart, which text a keystroke may make, a pasted
-// number with its grouping gone, and the text read back as a number.
+// Angular in them: the locale's marks, a number as editable text, the text taken apart, which text a keystroke may make and why
+// another is refused, a pasted number with its grouping gone, and the text read back as a number.
 
 /** How a locale writes a number: its decimal point, and the mark between its thousands. */
 export interface NasNumberMarks {
@@ -66,19 +66,30 @@ export interface NasTypedLimits {
 }
 
 /**
- * Whether a person may make the text this: a number within the limits, or no further past them than the text it replaces (`now`).
- * A number that came past the limits can so be shortened and changed, and never lengthened.
+ * Why a number input refused what the user typed or pasted: `not-a-number` for text that is no number, `minus` for a minus sign
+ * where `min` is 0 or more, `digits` for more digits before the decimal point than `digits`, and `decimals` for more digits after
+ * it than `decimals`, or a decimal point where `decimals` is 0.
  */
-export function takesTyped(text: string, now: string, limits: NasTypedLimits, marks: NasNumberMarks): boolean {
+export type NasNumberRefusal = 'not-a-number' | 'minus' | 'digits' | 'decimals';
+
+/**
+ * Why a person may not make the text this, or null when they may: it is a number within the limits, or no further past them than
+ * the text it replaces (`now`). A number that came past the limits can so be shortened and changed, and never lengthened.
+ */
+export function refusalOf(text: string, now: string, limits: NasTypedLimits, marks: NasNumberMarks): NasNumberRefusal | null {
   const next = typedParts(text, marks);
-  if (!next) return false;
+  if (!next) return 'not-a-number';
   const held = typedParts(now, marks);
-  return (
-    (!next.minus || limits.min === undefined || limits.min < 0 || !!held?.minus) &&
-    (!next.point || limits.decimals > 0 || !!held?.point) &&
-    next.whole.length <= Math.max(limits.digits, held?.whole.length ?? 0) &&
-    next.part.length <= Math.max(limits.decimals, held?.part.length ?? 0)
-  );
+  if (next.minus && limits.min !== undefined && !(limits.min < 0) && !held?.minus) return 'minus';
+  if (next.whole.length > Math.max(limits.digits, held?.whole.length ?? 0)) return 'digits';
+  const pointRefused = next.point && !(limits.decimals > 0) && !held?.point;
+  if (pointRefused || next.part.length > Math.max(limits.decimals, held?.part.length ?? 0)) return 'decimals';
+  return null;
+}
+
+/** Whether a person may make the text this: `refusalOf` finds no reason against it. */
+export function takesTyped(text: string, now: string, limits: NasTypedLimits, marks: NasNumberMarks): boolean {
+  return refusalOf(text, now, limits, marks) === null;
 }
 
 /**

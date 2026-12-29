@@ -16,6 +16,7 @@ import { NasMoneyBox } from './money-box';
       [(value)]="price"
       (typing)="told.push('typing')"
       (committed)="told.push('committed')"
+      (refused)="refusals.push($event)"
     />
     <button type="button" data-testid="away">Away</button>
   `,
@@ -26,6 +27,7 @@ class Host {
   readonly min = signal<number | undefined>(0);
   readonly format = signal<((value: number, decimals: number) => string) | null>(null);
   readonly told: string[] = [];
+  readonly refusals: string[] = [];
 }
 
 async function settle(fixture: ComponentFixture<unknown>) {
@@ -132,6 +134,19 @@ describe('nas-money-box', () => {
     expect(box.value).toBe('123456');
     await type('');
     expect(host.price()).toBeNull();
+    done();
+  });
+
+  it('a refused keystroke tells the host why: digits, places, no number, a minus', async () => {
+    const { host, box, type, done } = await render();
+    box.focus();
+    await type('123456');
+    expect(host.refusals, 'an amount within the limits').toEqual([]);
+    await type('1234567');
+    await type('12.345');
+    await type('12a');
+    await type('-5');
+    expect(host.refusals).toEqual(['digits', 'decimals', 'not-a-number', 'minus']);
     done();
   });
 

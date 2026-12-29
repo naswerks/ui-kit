@@ -84,8 +84,11 @@ export class NasConfirmDialog {
     return this.loaded();
   });
   protected readonly phraseMatches = computed(() => {
-    const phrase = this.options().phrase;
-    return !phrase || this.typed().trim() === phrase;
+    const { phrase, phraseAnyCase } = this.options();
+    if (!phrase) return true;
+    const typed = this.typed().trim();
+    // Capitals alone are set aside: an accent is still a different letter.
+    return phraseAnyCase ? typed.localeCompare(phrase, undefined, { sensitivity: 'accent' }) === 0 : typed === phrase;
   });
   /** The act is offered: it has loaded, its phrase is typed, and it is not already running. */
   protected readonly canAct = computed(() => this.ready() && this.phraseMatches() && !this.running());

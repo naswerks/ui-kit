@@ -1,0 +1,10 @@
+<nas-dashboard-frame heading="Settings" testId="settings" cardWidth="min(14rem, 45%)">
+  @for (link of links; track link.id) {
+    <a class="card card-border text-base-content no-underline hover:bg-base-200" [href]="'#' + link.id">
+      <span class="card-body gap-1 p-4">
+        <span class="font-semibold">{{ link.title }}</span>
+        <span class="text-sm text-base-content/70">{{ link.about }}</span>
+      </span>
+    </a>
+  }
+</nas-dashboard-frame>

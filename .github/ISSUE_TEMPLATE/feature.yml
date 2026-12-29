@@ -14,8 +14,9 @@ body:
     attributes:
       label: What you tried in your own application
       description: >-
-        Something an application can do itself, without reaching into a part, becomes a page in the guide's recipes. Say what stops you
-        there, so we can tell which this is.
+        The kit's order is the HTML element, a Tailwind class, a daisyUI class, a part of the kit, then a recipe from the guides. Say
+        which of these you tried and what stops you there. Something an application can do itself, without reaching into a part,
+        becomes a recipe in the guide.
   - type: textarea
     id: shape
     attributes:

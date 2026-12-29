@@ -142,3 +142,6 @@ npm install @naswerks/ui-kit@latest
 
 The changelog lists what changed in each release. The kit is still at `0.x`, so a minor release can include breaking changes. The changelog
 lists them under **Breaking** and tells you what to change. Components marked `experimental` are more likely to change than the others.
+
+The package holds two lists you can compare between two versions. `contracts/api.txt` has every export with its inputs and outputs.
+`contracts/hooks.txt` has every `data-part`, data attribute, CSS variable and test ID suffix that your styles and tests can use.

@@ -1,6 +1,6 @@
 ---
 title: 'Tree'
-description: 'A tree view with optional checkboxes and search.'
+description: 'A tree view with optional checkboxes, search and a menu of actions on each item.'
 order: 12
 keywords:
   - 'tree'
@@ -9,9 +9,13 @@ keywords:
   - 'checkbox tree'
   - 'permissions'
   - 'folders'
+  - 'row actions'
+  - 'context menu'
 api:
   - 'NasTree'
   - 'NasTreeNode'
+  - 'NasTreeAction'
+  - 'NasTreeActionPicked'
   - 'NasCheckedState'
   - 'checkedState'
   - 'toggleChecked'
@@ -26,6 +30,10 @@ parts:
     desc: 'The checkbox of an item.'
   - name: 'tree-label'
     desc: 'The label of an item.'
+  - name: 'tree-actions'
+    desc: "The button that opens the menu of an item's actions."
+  - name: 'tree-actions-menu'
+    desc: "The menu of an item's actions."
   - name: 'tree-search'
     desc: 'The search input.'
   - name: 'tree-scroll'
@@ -43,8 +51,13 @@ testIds:
     desc: 'An item.'
   - name: '{id}-search'
     desc: 'The search input.'
+  - name: '{id}-more-{key}'
+    desc: "The button that opens the menu of an item's actions."
+  - name: '{id}-actions'
+    desc: "The menu of an item's actions. The menu is `{id}-actions-panel` and an action is `{id}-actions-option-{action id}`."
 kind: 'part'
 since: '0.4.0'
+changed: '0.11.0'
 card:
   example: 'tree-permissions'
   scale: 0.6
@@ -69,6 +82,18 @@ This tree has a thousand files. Only the visible ones are drawn, so it stays fas
 tree-folders
 ```
 
+## Actions on an item
+
+Return an item's actions from `nodeActions`. An item with actions gets a button at the end of its row, which opens them in a menu.
+`actionPicked` tells you which action the user chose, and for which item.
+
+```example
+tree-actions
+```
+
+Users can also right-click the row. On touch screens, they hold the row for a moment. An action with `disabled` stays in the menu and
+can't be chosen. An item with no actions gets no button.
+
 ## Keyboard
 
 | Key          | What it does                                   |
@@ -80,7 +105,12 @@ tree-folders
 | A letter     | Jumps to the next item that starts with it.    |
 | Space        | Checks or unchecks an item.                    |
 | Enter        | Emits `activated`, for example to open a file. |
+| Shift + F10  | Opens the menu of the item's actions.          |
 
 ## Accessibility
 
 It uses the `tree` and `treeitem` roles. Screen readers hear each item's level, position and whether it's open or partly checked.
+
+The menu of actions is named after its item, such as "Actions for Budget". The button on each row is for the mouse and for touch, so
+it isn't a tab stop: Shift + F10 or the Menu key opens the same menu for the current item. Screen readers hear that key when the tree
+takes focus. When the menu closes, focus returns to the tree. You can change the menu's name and that sentence with `words.tree`.

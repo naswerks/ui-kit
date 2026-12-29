@@ -62,7 +62,7 @@ const LABEL_CLASS = 'min-w-0 flex-1 truncate';
 
 /**
  * The menu a handle opens in place of a drag: the moves a drag would make, as rows to click. A reorder list's handle, a tab, a
- * splitter's divider and a column's resize handle each open one.
+ * splitter's divider and a column's resize handle each open one. A tree's row opens one too, for the actions of its node.
  *
  * It is drawn by hand, with no overlay library, so a part that has one loads nothing more: a `menu` of `menuitem` rows (or
  * `menuitemradio`, for a size among several) over the page, in the top layer where the browser has one and inside the open dialog its

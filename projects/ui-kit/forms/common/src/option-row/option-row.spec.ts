@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, provideZonelessChangeDetection } fr
 import { TestBed } from '@angular/core/testing';
 import { expectGolden, goldenPath, serializeForGolden } from '../../../../test-support/dom-golden';
 import { NasRow } from '../row/row';
-import type { NasOption } from '../option/option';
+import { badgeClass, type NasOption } from '../option/option';
 import { NasOptionRow } from './option-row';
 
 const TEAM: NasOption<string> = {
@@ -72,6 +72,15 @@ describe('NasOptionRow (one row of the list panel)', () => {
     expect(row('drawn').querySelector('[data-part="option-label"]'), 'in place of the default').toBeNull();
 
     expectGolden(goldenPath('ui', 'option-row--kinds.html'), serializeForGolden(el));
+  });
+
+  it("a badge wears its tone's color, softly; one with no tone, or a neutral one, is outlined", () => {
+    for (const tone of ['primary', 'info', 'success', 'warning', 'error'] as const) {
+      expect(badgeClass({ text: 'new', tone }), tone).toBe(`badge badge-xs badge-soft badge-${tone}`);
+    }
+    for (const tone of ['neutral', null, undefined] as const) {
+      expect(badgeClass({ text: 'new', tone }), String(tone)).toBe('badge badge-xs badge-outline');
+    }
   });
 
   it("wears the one row look: the shared tint, written once with the menu's row", async () => {

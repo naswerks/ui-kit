@@ -11,6 +11,7 @@ keywords:
   - 'decimal'
 api:
   - 'NasNumberBox'
+  - 'NasNumberRefusal'
 parts:
   - name: 'number-box'
     desc: 'The input.'
@@ -29,6 +30,7 @@ testIds:
     desc: 'The button that increases the number.'
 kind: 'part'
 since: '0.10.0'
+changed: '0.11.0'
 card:
   example: 'number-box-stepper'
 ---
@@ -68,6 +70,20 @@ number-box-stepper
 
 Each button is disabled when the number reaches `min` or `max`. The buttons are left out of the tab order because the arrow keys already
 change the number, and a click on one leaves the focus where it is.
+
+## Say why a key was refused
+
+The input shows no message when it refuses what the user typed or pasted. To show your own, listen to `refused`. It fires with the
+reason: `'not-a-number'`, `'minus'`, `'digits'` or `'decimals'`.
+
+```example
+number-box-refused
+```
+
+The example shows the reason as the field's hint, and repeats it in an element with `role="status"` so that screen readers hear it.
+
+Typing isn't held to `min` and `max` on purpose. They are your form's rule, and its error tells the user when the number is out of
+range.
 
 ## Keyboard
 

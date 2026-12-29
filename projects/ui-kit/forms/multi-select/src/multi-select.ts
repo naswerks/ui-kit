@@ -33,6 +33,7 @@ import {
   ɵinjectWords as injectWords,
 } from '@naswerks/ui-kit/core';
 import {
+  ɵemptyLineId as emptyLineId,
   ɵfailedLineId as failedLineId,
   NasControlState,
   NasListPanel,
@@ -203,8 +204,16 @@ export class NasMultiSelect extends NasPickerInputs<string> implements FormValue
       ...(this.suggest() || !words ? this.offered() : this.options().filter(holds)),
     ];
   });
-  /** While the open list says its options could not be loaded, the element with focus is described by that line. */
-  protected readonly describedBy = computed(() => (this.open() && this.loadFailed() ? failedLineId(this.listId) : null));
+  /**
+   * While the open list says its options could not be loaded, or that a search left none to choose, the element with focus is
+   * described by that line. The line for none is no child of the listbox, which holds options alone, so the description is how it is
+   * heard.
+   */
+  protected readonly describedBy = computed(() => {
+    if (!this.open()) return null;
+    if (this.loadFailed()) return failedLineId(this.listId);
+    return this.searching() && this.shownOptions().length === 0 && !this.waiting() ? emptyLineId(this.listId) : null;
+  });
   /** The shown options a person may tick: what the select-all row stands for. */
   private readonly tickable = computed(() => this.shownOptions().filter((option) => !option.disabled));
   /** The select-all row: ticked when every option it stands for is, partly when some are. */

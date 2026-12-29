@@ -1,0 +1,9 @@
+<div class="flex flex-wrap items-center gap-2">
+  <button type="button" class="btn btn-primary btn-sm" (click)="dialog.show()">Close the report</button>
+  <span class="text-sm" role="status">{{ said() }}</span>
+</div>
+<nas-dialog #dialog heading="Save your changes?" context="Quarterly report" size="sm" testId="save-changes" [closable]="false">
+  <p class="m-0">You changed the report. Save the changes or discard them.</p>
+  <button dialog-actions type="button" class="btn btn-primary" (click)="answer('Saved.')">Save</button>
+  <button dialog-actions type="button" class="btn btn-outline btn-error" (click)="answer('Discarded.')">Discard</button>
+</nas-dialog>

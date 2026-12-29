@@ -6,7 +6,8 @@
   @if (state() === 'loading') {
     <div class="skeleton w-full" [class]="look().loading" aria-busy="true" data-part="field-loading"></div>
   } @else if (state() === 'preview' || state() === 'read-only') {
-    <p class="m-0 break-words" [class]="look().text" [nasLabelledBy]="labelId" data-part="field-text">{{ text() }}</p>
+    <!-- A text of several lines (a text area's, a list's items) keeps its line breaks -->
+    <p class="m-0 break-words whitespace-pre-line" [class]="look().text" [nasLabelledBy]="labelId" data-part="field-text">{{ text() }}</p>
   }
   <div class="flex items-center gap-2" [class]="look().control" [class.hidden]="state() !== 'editable'" data-part="field-control">
     <span class="inline-flex shrink-0 empty:hidden" data-part="field-leading"><ng-content select="[field-leading]" /></span>

@@ -28,6 +28,7 @@ import {
   ɵinjectWords as injectWords,
 } from '@naswerks/ui-kit/core';
 import {
+  ɵemptyLineId as emptyLineId,
   ɵfailedLineId as failedLineId,
   NasControlState,
   NasListPanel,
@@ -169,8 +170,15 @@ export class NasSelect<T = string> extends NasPickerInputs<T> implements FormVal
     const held = current ? this.key()(current.value) : this.heldKey();
     return held === null ? [] : [held];
   });
-  /** While the open list says its options could not be loaded, the element with focus is described by that line. */
-  protected readonly describedBy = computed(() => (this.open() && this.loadFailed() ? failedLineId(this.listId) : null));
+  /**
+   * While the open list says its options could not be loaded, or that it has none to choose, the element with focus is described by
+   * that line. The line for none is no child of the listbox, which holds options alone, so the description is how it is heard.
+   */
+  protected readonly describedBy = computed(() => {
+    if (!this.open()) return null;
+    if (this.loadFailed()) return failedLineId(this.listId);
+    return this.shownOptions().length === 0 && !this.waiting() ? emptyLineId(this.listId) : null;
+  });
   protected readonly triggerClass = computed(() =>
     this.variant() === 'pill' ? `${this.kit.looks.pillTrigger[this.size()]} max-w-full font-normal` : FIELD[this.size()],
   );

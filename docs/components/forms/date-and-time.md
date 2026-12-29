@@ -61,7 +61,7 @@ testIds:
     desc: 'A button for a common range.'
 kind: 'part'
 since: '0.4.0'
-changed: '0.8.0'
+changed: '0.11.0'
 card:
   example: 'calendar-day'
   scale: 0.62
@@ -79,8 +79,17 @@ The browser's own date input, with daisyUI's `input` class.
 date-input-native
 ```
 
-It comes with a calendar, keyboard support and the user's own language. Use `type="time"` for a time, or `type="datetime-local"` for a date
-and a time.
+It comes with a calendar, keyboard support and the user's own language. Use `type="time"` for a time.
+
+### A date and a time
+
+`type="datetime-local"` takes a date and a time in one input:
+
+```example
+date-input-datetime
+```
+
+The value has no time zone: `2026-03-17T09:30`. Show the zone next to the input if your users are in more than one.
 
 ## Calendar
 
