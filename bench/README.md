@@ -19,7 +19,7 @@ npx playwright install chromium           # once, on a machine without Playwrigh
 
 npm run build                             # the kit under test: dist/ui-kit
 npm run bench:compare                     # everything below, beside AG Grid; writes bench/RESULTS.md and bench/results.json
-npm run bench:compare -- --kit 0.10.0     # the same against a released kit from npm, as the control
+npm run bench:compare -- --kit 0.10.0     # the same against a released kit from npm, as the control; writes bench/RESULTS.0.10.0.md
 npm run bench:compare -- --only L2,S3     # some scenarios; the results go to dist/bench and bench/RESULTS.md is left alone
 npm run bench:compare -- --rounds 2       # fewer runs than the five of a full run; to dist/bench likewise
 
@@ -182,7 +182,7 @@ size/                             the empty application, the kit's table entries
 run/compare.mjs, run/check.mjs    the two commands
 run/lib/                          the kit under test, the builds, the browser, the test server, the steps, the report
 RESULTS.md, results.json          the last full comparison
-RESULTS.0.10.0.md, results.0.10.0.json   the same comparison of kit 0.10.0, kept as the control: copies of what that run wrote
+RESULTS.0.10.0.md, results.0.10.0.json   the same comparison of kit 0.10.0, kept as the control
 ```
 
 Everything a run builds goes to the repository's `dist/bench`. The kit under test, each released kit fetched, and the list of

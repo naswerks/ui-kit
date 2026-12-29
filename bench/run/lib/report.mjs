@@ -115,6 +115,12 @@ function notesOf(rows, runs, kit) {
 }
 
 /** `RESULTS.md`, whole. The run's facts stand in a block of plain text. */
+/** The names of a run's two files: a released kit's carry its version, so its run never takes the place of this tree's. */
+function namesOf(kit) {
+  const of = kit.from === 'npm' ? `.${kit.version}` : '';
+  return { page: `RESULTS${of}.md`, data: `results${of}.json` };
+}
+
 export function markdown({ rows, runs, kit, facts, rounds, seconds, only }) {
   const tally = (verdict) => rows.filter((result) => result.verdict === verdict).length;
   const part = (first) => rows.filter((result) => result.id.startsWith(first));
@@ -122,7 +128,7 @@ export function markdown({ rows, runs, kit, facts, rounds, seconds, only }) {
   const lines = [
     '# Table benchmark results',
     '',
-    'Written by `npm run bench:compare`, never by hand. `results.json` beside this file holds every reading of every run.',
+    `Written by \`npm run bench:compare\`, never by hand. \`${namesOf(kit).data}\` beside this file holds every reading of every run.`,
     '',
     '```text',
     `kit         ${facts.kit}`,
@@ -161,8 +167,9 @@ async function tidy(text, file) {
 
 /** Writes the two files of a run's results into a folder, and answers their paths. */
 export async function write(folder, results) {
-  const page = join(folder, 'RESULTS.md');
-  const data = join(folder, 'results.json');
+  const names = namesOf(results.kit);
+  const page = join(folder, names.page);
+  const data = join(folder, names.data);
   mkdirSync(folder, { recursive: true });
   writeFileSync(page, await tidy(markdown(results), page));
   const { rows, runs, kit, facts, rounds, seconds, only } = results;
