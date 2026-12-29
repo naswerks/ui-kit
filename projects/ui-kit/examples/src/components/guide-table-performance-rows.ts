@@ -14,10 +14,20 @@ interface Person {
 const FIRST = ['Ada', 'Ben', 'Cleo', 'Dev', 'Eli', 'Faye', 'Gus', 'Hana', 'Ivo', 'Juno', 'Kai', 'Lia', 'Max', 'Nia', 'Otto', 'Pia'];
 const LAST = ['Park', 'Ortiz', 'Varga', 'Lund', 'Moss', 'Reyes', 'Holm', 'Tan', 'Weber', 'Shaw', 'Novak', 'Quinn'];
 
+/** Numbers that look random and are the same on every run, each from 0 up to 1. */
+function numbersFrom(seed: number): () => number {
+  let state = seed;
+  return () => {
+    state = (state + 0x6d2b79f5) | 0;
+    let mixed = Math.imul(state ^ (state >>> 15), 1 | state);
+    mixed = (mixed + Math.imul(mixed ^ (mixed >>> 7), 61 | mixed)) ^ mixed;
+    return ((mixed ^ (mixed >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
 /** `count` people with made-up names and amounts, the same on every run. */
 function people(count: number): Person[] {
-  let seed = 7;
-  const next = (): number => (seed = (seed * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff;
+  const next = numbersFrom(7);
   return Array.from({ length: count }, (_, i) => ({
     id: `p${i + 1}`,
     name: `${FIRST[Math.floor(next() * FIRST.length) % FIRST.length]!} ${LAST[Math.floor(next() * LAST.length) % LAST.length]!} ${Math.floor(next() * 1e6)}`,

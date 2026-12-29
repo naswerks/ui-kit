@@ -43,10 +43,23 @@ export function columnsFor(count: number): Column[] {
   return [...BASE, ...numbered].slice(0, count);
 }
 
+/**
+ * Numbers that look random and are the same on every run, each from 0 up to 1. Every step stays within 32 bits, so the numbers
+ * never fall into a short loop: a list of a million rows holds a million different values.
+ */
+export function numbersFrom(seed: number): () => number {
+  let state = seed;
+  return () => {
+    state = (state + 0x6d2b79f5) | 0;
+    let mixed = Math.imul(state ^ (state >>> 15), 1 | state);
+    mixed = (mixed + Math.imul(mixed ^ (mixed >>> 7), 61 | mixed)) ^ mixed;
+    return ((mixed ^ (mixed >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
 /** The same rows on every run: the names and amounts come from a generator that starts at the same number each time. */
 export function makeRows(count: number, numbered: number): Row[] {
-  let seed = 7;
-  const next = (): number => (seed = (seed * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff;
+  const next = numbersFrom(7);
   const pick = (from: readonly string[]): string => from[Math.floor(next() * from.length) % from.length]!;
   return Array.from({ length: count }, (_, at) => {
     const row: Record<string, string | number> = {

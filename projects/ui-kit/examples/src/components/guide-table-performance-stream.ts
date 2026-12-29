@@ -11,6 +11,17 @@ interface Quote {
   readonly price: number;
 }
 
+/** Numbers that look random and are the same on every run, each from 0 up to 1. */
+function numbersFrom(seed: number): () => number {
+  let state = seed;
+  return () => {
+    state = (state + 0x6d2b79f5) | 0;
+    let mixed = Math.imul(state ^ (state >>> 15), 1 | state);
+    mixed = (mixed + Math.imul(mixed ^ (mixed >>> 7), 61 | mixed)) ^ mixed;
+    return ((mixed ^ (mixed >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
 /** 100,000 rows that change many times a second, each change put in with `setRow`. It shows the changes and the frames this machine drew in the last second. */
 @Component({
   selector: 'nas-example-guide-table-performance-stream',
@@ -55,8 +66,7 @@ export class NasExampleGuideTablePerformanceStream {
     const view = this.view;
     if (!view) return;
     this.running.set(true);
-    let seed = 11;
-    const next = (): number => (seed = (seed * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff;
+    const next = numbersFrom(11);
     const price = (): number => Math.round(next() * 20_000) / 100;
     let before: number | null = null;
     /** The changes that are due and not put in yet: a part of one is carried to the next frame. */
