@@ -411,6 +411,58 @@ describe('the table source', () => {
     expect([source.rowOf('p4'), source.total(), source.indexOf('p5')]).toEqual([undefined, 29, 4]);
   });
 
+  it('rows put in one after another show together, and a list a page has read is never changed under it', async () => {
+    const { source, calls } = make();
+    source.attach();
+    calls[0]!.answer(people(0, 10), 30);
+    await settle();
+    const before = source.rows();
+    source.setRow({ id: 'p1', name: 'First' });
+    source.setRow({ id: 'p2', name: 'Second' });
+    source.setRows([
+      { id: 'p3', name: 'Third' },
+      { id: 'p1', name: 'First again' },
+    ]);
+    const between = source.rows();
+    expect(between.slice(0, 5).map((row) => row.name)).toEqual(['Person 0', 'First again', 'Second', 'Third', 'Person 4']);
+    expect(
+      before.slice(0, 5).map((row) => row.name),
+      'the list read before',
+    ).toEqual(people(0, 5).map((row) => row.name));
+    source.setRow({ id: 'p4', name: 'Fourth' });
+    expect(between[4]!.name, 'the list read between').toBe('Person 4');
+    expect([source.rows()[4]!.name, source.rowOf('p4')!.name, source.indexOf('p4')]).toEqual(['Fourth', 'Fourth', 4]);
+    source.setRow({ id: 'p5', name: 'Fifth' });
+    source.removeRow('p2');
+    expect(
+      source
+        .rows()
+        .map((row) => row.name)
+        .slice(0, 5),
+    ).toEqual(['Person 0', 'First again', 'Third', 'Fourth', 'Fifth']);
+  });
+
+  it('a list read after a row was put in shows the row as the server has it, and one read before it keeps the row put in', async () => {
+    const { source, calls } = make();
+    source.attach();
+    calls[0]!.answer(people(0, 10), 30);
+    await settle();
+    source.setRow({ id: 'p1', name: 'Put in' });
+    void source.refresh();
+    calls[1]!.answer(people(0, 10, ' read after'), 30);
+    await settle();
+    expect(source.rowOf('p1')!.name, 'asked for after the row was put in').toBe('Person 1 read after');
+    void source.refresh();
+    source.setRow({ id: 'p2', name: 'Put in while it was read' });
+    calls[2]!.answer(people(0, 10, ' read before'), 30);
+    await settle();
+    expect([source.rowOf('p1')!.name, source.rowOf('p2')!.name]).toEqual(['Person 1 read before', 'Put in while it was read']);
+    void source.refresh();
+    calls[3]!.answer(people(0, 10, ' read last'), 30);
+    await settle();
+    expect(source.rowOf('p2')!.name, 'and the next list has the row as the server has it').toBe('Person 2 read last');
+  });
+
   it('a table destroyed and drawn again: the source keeps its rows, its open rows and the scroll its area kept', async () => {
     const { source, calls } = make();
     source.attach();

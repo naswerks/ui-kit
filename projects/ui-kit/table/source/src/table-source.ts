@@ -296,11 +296,20 @@ export class NasTableSource<Row, K = string, F = unknown> {
 
   /** Each row's place among the rows on screen, by key. */
   private readonly places = computed(() => {
-    const rows = this.rows();
-    return this.placesKept?.rows === rows ? this.placesKept.places : new Map(rows.map((row, at) => [this.keyOf(row), at] as const));
+    const rows = this.held();
+    if (this.placesKept?.rows === rows) return this.placesKept.places;
+    const places = new Map<K, number>();
+    for (let at = 0; at < rows.length; at += 1) places.set(this.keyOf(rows[at]!), at);
+    return places;
   });
   /** The places of the rows a row was put into: the same keys in the same order, so the same places. */
   private placesKept: { readonly rows: readonly Row[]; readonly places: Map<K, number> } | null = null;
+  /** The rows on screen as the source holds them. Read only for what a row put in place of another with its key leaves as it was. */
+  private readonly held: Signal<readonly Row[]>;
+  // A list of the page's rows that `swap` made and nothing outside has read yet is the source's alone: the next row is put into
+  // it, so a burst of changed rows copies the list once and not once for each.
+  /** The page's rows as `swap` last made them, until `rows` is read. */
+  private own: Row[] | null = null;
   /** Blocks mode: each row's place in the whole list, by key. A row two pages hold stands where the page read last has it. */
   private readonly spots = computed(() => {
     const spots = new Map<K, number>();
@@ -367,7 +376,12 @@ export class NasTableSource<Row, K = string, F = unknown> {
     this.sortHeld.set(options.sort ?? []);
     this.filterHeld = signal(options.filter as F);
     this.filter = this.filterHeld.asReadonly();
-    this.rows = computed(() => (this.mode === 'pages' ? this.pageRows() : this.mode === 'append' ? this.appended() : this.blockRows()));
+    this.held = computed(() => (this.mode === 'pages' ? this.pageRows() : this.mode === 'append' ? this.appended() : this.blockRows()));
+    this.rows = computed(() => {
+      const rows = this.held();
+      if (rows === this.own) this.own = null;
+      return rows;
+    });
     this.placeCount = computed(() => (this.mode === 'blocks' ? this.extent() : this.rows().length));
   }
 
@@ -851,16 +865,18 @@ export class NasTableSource<Row, K = string, F = unknown> {
     const now = (row: Row): Row => put.get(this.keyOf(row)) ?? row;
     if (this.mode === 'pages') {
       const places = this.places();
-      let rows: Row[] | null = null;
+      const shown = this.pageRows();
+      let rows = this.own === shown ? this.own : null;
       for (const [key, row] of put) {
         const at = places.get(key);
         if (at === undefined) continue;
-        rows ??= [...this.pageRows()];
+        rows ??= [...shown];
         rows[at] = row;
       }
       if (rows) {
         this.placesKept = { rows, places };
-        this.pageRows.set(rows);
+        this.own = rows;
+        if (rows !== shown) this.pageRows.set(rows);
       }
     } else if (this.mode === 'append') {
       this.slots.update((slots) => slots.map((slot) => (slot && put.has(this.keyOf(slot.row)) ? { ...slot, row: now(slot.row) } : slot)));
@@ -1241,8 +1257,23 @@ export class NasTableSource<Row, K = string, F = unknown> {
       this.stateHeld.set('denied');
       return;
     }
-    const heard = answer.rows.map((row) => this.hear(this.keyOf(row), { row, at: asked.sent, put: false, save: 0 }));
-    const rows = heard.filter((row) => row !== null);
+    // A row's word is weighed against a request still on its way, whose answer may be older than this one, against a word newer
+    // than this request, and against a row that is gone. With none of those, each row is as this answer has it, and every word
+    // on hand is older than anything that can still land: the words are let go, and no word is written for each row only to be
+    // forgotten once the answer is in. A million rows are then taken in as one list.
+    let plain = this.out.size === 0 && this.gone.size === 0;
+    if (plain) {
+      for (const word of this.words.values()) {
+        if (word.at <= asked.sent && word.row !== null) continue;
+        plain = false;
+        break;
+      }
+    }
+    if (plain) this.words.clear();
+    const heard: readonly (Row | null)[] = plain
+      ? answer.rows
+      : answer.rows.map((row) => this.hear(this.keyOf(row), { row, at: asked.sent, put: false, save: 0 }));
+    const rows = plain ? answer.rows.slice() : heard.filter((row) => row !== null);
     // It counted the rows that have gone since it was asked for.
     const since = [...this.words].filter(([key, word]) => word.row === null && word.at > asked.sent && !this.childKeys.has(key)).length;
     const total = answer.total === null ? null : Math.max(0, answer.total - since);
@@ -1263,7 +1294,7 @@ export class NasTableSource<Row, K = string, F = unknown> {
     } else if (this.mode === 'blocks') this.placeBlocks(asked, heard);
     else this.place(asked, rows, answer.rows.length);
     this.stateHeld.set(this.rows().length > 0 ? 'ready' : 'empty');
-    this.forgive(asked, new Set(rows.map((row) => this.keyOf(row))));
+    if (this.failures().length > 0) this.forgive(asked, new Set(rows.map((row) => this.keyOf(row))));
     // The rows shown may stand where this answer brought none.
     if (this.mode === 'blocks') this.readBlocks();
     return this.readChildrenAgain(rows);
@@ -1403,6 +1434,7 @@ export class NasTableSource<Row, K = string, F = unknown> {
   /** Reads again the children asked for in an older version, of the rows that have just landed: a row that is gone has none to read. */
   private readChildrenAgain(rows: readonly Row[]): Promise<void> {
     const held = this.childrenHeld();
+    if (held.size === 0) return Promise.resolve();
     const out = new Set([...this.out].filter((asked) => asked.what === 'children').map((asked) => asked.key));
     const old = rows
       .map((row) => this.keyOf(row))
