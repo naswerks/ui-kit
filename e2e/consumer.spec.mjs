@@ -75,8 +75,12 @@ test("one of every part hydrates: the examples' page raises no error, and keeps 
   const errors = collectErrors(page);
   await page.addInitScript(() => {
     document.addEventListener('readystatechange', () => {
+      // A part in a row of virtual rows is left out. On this page a table is as tall as its whole list and stands far from the screen,
+      // so the browser lets go of the rows the server drew until the page is scrolled to them.
       if (document.readyState === 'interactive')
-        window.__drawnByServer = [...document.querySelectorAll('[data-example-host] *')].filter((e) => /^(nas|app)-/.test(e.localName));
+        window.__drawnByServer = [...document.querySelectorAll('[data-example-host] *')].filter(
+          (e) => /^(nas|app)-/.test(e.localName) && !e.closest('[data-part="virtual-rows"]'),
+        );
     });
   });
   await page.goto(`${EXAMPLES}/`);

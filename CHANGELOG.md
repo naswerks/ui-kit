@@ -3,6 +3,41 @@
 Every change a host can see is listed here, under the version that ships it. Under `0.x`, a removed or changed name is a minor
 release with a **Breaking** line, an addition is a minor release, and a fix is a patch.
 
+## Unreleased
+
+A faster table, measured: long lists, wide tables and many updates, each beside AG Grid in a script you can run. A list on a server can
+be scrolled anywhere, and a GraphQL field loads a table with one function.
+
+### Breaking
+
+- **`NasTableMode`:** it gains `blocks`. If you switch over the mode, add a case.
+
+### Added
+
+- **Table source:** `mode: 'blocks'` makes a table as long as the whole list from the first answer and loads rows as they come on
+  screen, so users can scroll anywhere. `loadDelay` and `maxBlocks` tune it. `question()` and `setQuestion()` read and set the sort,
+  the filter and the page size together, in one request. `setRows()` updates several rows. `placeCount()` and `rowAt()` read a place
+  in the list.
+- **GraphQL:** `offsetRows` and `cursorRows`, from `@naswerks/ui-kit/table/graphql`, return a `load` function for a GraphQL field
+  paged with `skip` and `take` or with a cursor. You run the query with your own client.
+- **Virtual columns:** `nasVirtualColumns`, from `@naswerks/ui-kit/table/virtual-columns`, draws only the columns on screen.
+- **Virtual rows:** they take what `groupRows` returns, so a long grouped list draws only its rows on screen. They draw a placeholder
+  row for a row that isn't loaded yet, and a list taller than a browser can draw.
+- **Filters:** `matchColumnFilters` filters an array by the header filters.
+- **Docs:** the Table speed guide has stress tests to run and the measured numbers. `bench/` in the repository holds the script.
+
+### Changed
+
+- **Virtual rows and virtual columns:** scrolling does less work. A scroll that stays within what is drawn draws nothing, and the next
+  rows or columns are drawn further ahead in the direction of the scroll.
+- **`localRows`:** sorting is faster, most of all with many rows. The order is the same.
+- **Table source:** a very long list loads faster, and many calls of `setRow` in a row cost little more than one.
+
+### Fixed
+
+- **Combobox:** the fix in 0.11.0 holds for every combobox whose options arrive after the typing, also one whose `options` you set
+  yourself. Its line said `suggest` alone.
+
 ## 0.11.0 — 2026-12-29
 
 Small additions to components you already use, and recipes for what an app builds from them: a dialog that must be answered, actions on

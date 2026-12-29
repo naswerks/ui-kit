@@ -30,6 +30,7 @@ api:
   - 'NasColumnFilter'
   - 'NasFilterChips'
   - 'setColumnFilter'
+  - 'matchColumnFilters'
   - 'NasColumnFilters'
   - 'NasColumnPin'
   - 'NasColumnResize'
@@ -71,7 +72,7 @@ testIds:
     desc: 'Filters: the Clear all button.'
 kind: 'part'
 since: '0.3.0'
-changed: '0.11.0'
+changed: '0.12.0'
 card:
   example: 'column-sort-names'
   scale: 0.65
@@ -103,6 +104,31 @@ function gets that list. Its chip shows the values joined.
 
 ```example
 filter-chips-columns
+```
+
+If your rows are in an array, `matchColumnFilters` filters them by the header filters. Text matches the rows that contain it, and a list
+matches the rows with one of its values:
+
+```ts
+import { matchColumnFilters, type NasColumnFilters } from '@naswerks/ui-kit/table/filters';
+import { localRows, tableSource } from '@naswerks/ui-kit/table/source';
+
+interface Book {
+  readonly id: string;
+  readonly title: string;
+  readonly shelf: string;
+}
+
+const BOOKS: readonly Book[] = [
+  { id: 'b1', title: 'Tides', shelf: 'North' },
+  { id: 'b2', title: 'Harbors', shelf: 'East' },
+];
+
+export const books = tableSource<Book, string, NasColumnFilters>({
+  key: (row) => row.id,
+  filter: {},
+  load: localRows(BOOKS, { filter: matchColumnFilters() }),
+});
 ```
 
 ## Column pin

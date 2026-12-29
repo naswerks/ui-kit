@@ -47,7 +47,8 @@ The website that draws the live examples and the tables of names is built elsewh
 - Use the words other component libraries use: component, user, click, returns, text, page layout. Not part, person, press, answers, words or
   frame.
 - Say what a component is in one line, then show it. Keep the limits and the inner workings for the few readers who need them.
-- Don't compare the kit with other libraries, and don't list what it doesn't do.
+- Don't compare the kit with other libraries, and don't list what it doesn't do. The one comparison is the Table speed guide: every
+  number on it is measured by the script in `bench/`, and the page says how to run it.
 - An example's caption says what to notice. Code is whole: a reader copies it and it builds.
 - Each slot, `data-part` and test id of a component has a line in its page's frontmatter that says what it is.
 - A component whose names may still change carries `status: 'experimental'`. No other page has a `status`

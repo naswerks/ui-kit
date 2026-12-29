@@ -1505,6 +1505,7 @@ interface NasColumn { readonly key: string; readonly label: string; readonly wid
 interface NasColumnsOptions { readonly skip?: readonly string[]; readonly label?: (key: string) => string; readonly min?: number; readonly max?: number; readonly charWidth?: number; }
 
 # @naswerks/ui-kit/table/filters
+function matchColumnFilters<Row>(): (row: Row, filter: NasColumnFilters) => boolean;
 class NasColumnFilter
   selector input[nasColumnFilter], select[nasColumnFilter]
   input nasColumnFilter: string, required
@@ -1518,6 +1519,16 @@ class NasFilterChips
   input source: NasTableSource<unknown, unknown, Readonly<Record<string, unknown>>>, required
   input testId: string | null
 function setColumnFilter(source: NasTableSource<unknown, unknown, NasColumnFilters>, key: string, value: unknown): Promise<void>;
+
+# @naswerks/ui-kit/table/graphql
+function cursorRows<Row, F = unknown>(options: NasCursorRowsOptions<Row, F>): (request: NasTableRequest<F, unknown>) => Promise<NasTableAnswer<Row>>;
+interface NasCursorPage<Row> { readonly nodes?: readonly Row[] | null; readonly edges?: readonly { readonly node: Row; readonly cursor?: string | null; }[] | null; readonly pageInfo?: { readonly endCursor?: string | null; readonly hasNextPage?: boolean | null; } | null; readonly totalCount?: number | null; }
+interface NasCursorRowsOptions<Row, F = unknown> { run(variables: NasCursorVariables, signal: AbortSignal, request: NasTableRequest<F, unknown>): Promise<NasCursorPage<Row> | { readonly denied: true; readonly reason?: string; } | null | undefined>; where?(filter: F): unknown; order?(sort: readonly NasTableSortKey[]): unknown; }
+interface NasCursorVariables { readonly first: number; readonly after: string | null; readonly where: unknown; readonly order: unknown; }
+interface NasOffsetPage<Row> { readonly items?: readonly Row[] | null; readonly totalCount?: number | null; }
+interface NasOffsetRowsOptions<Row, F = unknown> { run(variables: NasOffsetVariables, signal: AbortSignal, request: NasTableRequest<F, unknown>): Promise<NasOffsetPage<Row> | { readonly denied: true; readonly reason?: string; } | null | undefined>; where?(filter: F): unknown; order?(sort: readonly NasTableSortKey[]): unknown; }
+interface NasOffsetVariables { readonly skip: number; readonly take: number; readonly where: unknown; readonly order: unknown; }
+function offsetRows<Row, F = unknown>(options: NasOffsetRowsOptions<Row, F>): (request: NasTableRequest<F, unknown>) => Promise<NasTableAnswer<Row>>;
 
 # @naswerks/ui-kit/table/infinite-scroll
 class NasInfiniteScroll
@@ -1573,13 +1584,15 @@ class NasTable<Row = unknown, K = unknown, F = unknown>
   selector table[nasTable]
   exportAs nasTable
   input nasTable: NasTableSource<Row, K, F>, required
-  drawsWindow(): () => void
+  drawsWindow(list?: NasTableList<K>): () => void
   readonly headerRows: Signal<number>
   readonly windowed: Signal<boolean>
   rowIndexOf(key: K): number | null
 type NasTableAnswer<Row> = { readonly denied: true; readonly reason?: string; } | { readonly rows: readonly Row[]; readonly total: number | null; };
-type NasTableMode = 'append' | 'pages';
-interface NasTableOptions<Row, K = string, F = unknown> { key(row: Row): K; load(request: NasTableRequest<F, K>): Promise<NasTableAnswer<Row>>; loadRow?(key: K, signal: AbortSignal): Promise<Row | null>; readonly pageSize?: number; readonly maxCount?: number; readonly mode?: NasTableMode; readonly sort?: readonly NasTableSortKey[]; readonly filter?: F; locked?(row: Row): string | null; readonly near?: number; readonly keepRowsOnError?: boolean; }
+interface NasTableList<K = unknown> { count(): number | null; indexOf(key: K): number | null; }
+type NasTableMode = 'append' | 'blocks' | 'pages';
+interface NasTableOptions<Row, K = string, F = unknown> { key(row: Row): K; load(request: NasTableRequest<F, K>): Promise<NasTableAnswer<Row>>; loadRow?(key: K, signal: AbortSignal): Promise<Row | null>; readonly pageSize?: number; readonly maxCount?: number; readonly mode?: NasTableMode; readonly sort?: readonly NasTableSortKey[]; readonly filter?: F; locked?(row: Row): string | null; readonly near?: number; readonly loadDelay?: number; readonly maxBlocks?: number; readonly keepRowsOnError?: boolean; }
+interface NasTableQuestion<F = unknown> { readonly sort: readonly NasTableSortKey[]; readonly filter: F; readonly pageSize: number; }
 interface NasTableRequest<F = unknown, K = string> { readonly start: number; readonly count: number; readonly sort: readonly NasTableSortKey[]; readonly filter: F; readonly parentKey?: K; readonly signal: AbortSignal; }
 interface NasTableSelection<K> { readonly keys: ReadonlySet<K>; readonly matching: boolean; readonly except: ReadonlySet<K>; }
 interface NasTableSortKey { readonly key: string; readonly dir: 'asc' | 'desc'; }
@@ -1611,6 +1624,8 @@ class NasTableSource<Row, K = string, F = unknown>
   readonly pageSize: Signal<number>
   readonly pages: Signal<number | null>
   readonly paused: Signal<boolean>
+  readonly placeCount: Signal<number>
+  readonly question: Signal<NasTableQuestion<F>>
   readonly refreshing: Signal<boolean>
   readonly rows: Signal<readonly Row[]>
   readonly selectedCount: Signal<number | null>
@@ -1626,6 +1641,7 @@ class NasTableSource<Row, K = string, F = unknown>
   reset(): void
   resume(): void
   retry(): Promise<void>
+  rowAt(index: number): Row | undefined
   rowOf(key: K): Row | undefined
   saving<T>(work: (() => Promise<T>) | Promise<T>): Promise<T>
   select(key: K, on?: boolean): void
@@ -1634,7 +1650,9 @@ class NasTableSource<Row, K = string, F = unknown>
   setFilter(filter: F): Promise<void>
   setPage(page: number): Promise<void>
   setPageSize(size: number): Promise<void>
+  setQuestion(question: Partial<NasTableQuestion<F>>): Promise<void>
   setRow(row: Row): void
+  setRows(rows: readonly Row[]): void
   setSort(key: string, how?: { readonly add?: boolean; readonly dir?: 'asc' | 'desc' | null; }): Promise<void>
   setVisibleRange(start: number, count: number): void
   targetsOf(key: K): NasTableTargets<K>
@@ -1658,16 +1676,32 @@ interface NasTreeRow<Row> { readonly kind: 'group' | 'row'; readonly key: string
 interface NasTreeRows<Row> { readonly rows: Signal<readonly NasTreeRow<Row>[]>; isOpen(key: string): boolean; toggle(key: string): void; }
 function treeRows<Row, K>(source: NasTableSource<Row, K, unknown>, options: { readonly hasChildren: (row: Row) => boolean; }): NasSourceTreeRows<Row>;
 
+# @naswerks/ui-kit/table/virtual-columns
+class NasColumnGap
+  selector th[nasColumnGap], td[nasColumnGap]
+  input nasColumnGap: 'after' | 'before', required
+class NasVirtualColumn
+  selector th[nasVirtualColumn], td[nasVirtualColumn]
+  input nasVirtualColumn: { readonly key: string; readonly width: number; }, required
+class NasVirtualColumns<C extends { readonly key: string; readonly width: number; }>
+  selector table[nasVirtualColumns]
+  exportAs nasVirtualColumns
+  input nasVirtualColumns: readonly C[], required
+  input nasVirtualColumnsOverscan: number
+  readonly columns: Signal<readonly C[]>
+
 # @naswerks/ui-kit/table/virtual-rows
+interface NasVirtualList<Item> { readonly rows: Signal<readonly Item[]>; }
 class NasVirtualRows<Row = unknown, K = unknown, F = unknown>
   selector tbody[nasVirtualRows]
   exportAs nasVirtualRows
   input estimate: number
-  input nasVirtualRows: NasTableSource<Row, K, F>, required
+  input nasVirtualRows: NasTableSource<Row, K, F> | NasVirtualList<Row>, required
   input overscan: number
   slot *
-  readonly rows: Signal<Row[]>
-  readonly window: Signal<Window>
+  readonly rows: Signal<readonly Row[]>
+  readonly window: Signal<NasVirtualWindow>
+interface NasVirtualWindow { readonly start: number; readonly end: number; readonly first: number; readonly last: number; readonly before: number; readonly after: number; readonly guessed: boolean; readonly held: { readonly at: number; readonly shift: number; } | null; readonly squeeze: number; }
 
 # @naswerks/ui-kit/tabs
 interface NasTab { readonly id: string; readonly label: string; readonly count?: number | null; readonly tone?: 'error' | 'warning' | null; }

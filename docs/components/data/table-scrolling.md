@@ -1,6 +1,6 @@
 ---
 title: 'Table scrolling'
-description: 'A sticky header, infinite scroll and virtual scrolling for long tables.'
+description: 'A sticky header, infinite scroll, and virtual rows and columns for long and wide tables.'
 order: 4
 keywords:
   - 'sticky header'
@@ -16,11 +16,20 @@ keywords:
   - 'long list'
   - 'windowing'
   - 'scroll area'
+  - 'virtual columns'
+  - 'wide table'
+  - 'column virtualization'
+  - 'million rows'
 api:
   - 'NasTableScroll'
   - 'NasStickyHeader'
   - 'NasInfiniteScroll'
   - 'NasVirtualRows'
+  - 'NasVirtualList'
+  - 'NasVirtualWindow'
+  - 'NasVirtualColumns'
+  - 'NasVirtualColumn'
+  - 'NasColumnGap'
 slots:
   - name: '*'
     desc: 'Virtual rows: your `@for` over the visible rows.'
@@ -33,8 +42,13 @@ parts:
     desc: 'The rows.'
   - name: 'virtual-spacer'
     desc: "The space for rows that aren't drawn."
+  - name: 'virtual-placeholder'
+    desc: "A row that isn't loaded yet."
+  - name: 'column-gap'
+    desc: "The space for columns that aren't drawn."
 kind: 'part'
 since: '0.3.0'
+changed: '0.12.0'
 card:
   example: 'table-scroll-sticky'
   scale: 0.7
@@ -79,7 +93,37 @@ virtual-rows-thousands
 
 A row that has focus stays in the page, so users can scroll away while they edit and come back. When you print, every row is included.
 
-This works with [trees](table-rows.md#groups-and-trees), but not with grouped rows.
+It works with [trees](table-rows.md#groups-and-trees) and with [grouped rows](table-rows.md#groups). For groups, bind what `groupRows`
+returns: the headings scroll with the rows.
+
+```example
+virtual-rows-groups
+```
+
+With a source in [`blocks` mode](table.md#scroll-anywhere), a row that isn't loaded yet is drawn as a placeholder row.
+
+A list can be taller than a browser can draw, which is about 33 million pixels. Virtual rows then draw it at a height the browser can,
+so the scrollbar still goes from the first row to the last.
+
+## Virtual columns
+
+Only draws the columns on screen, so tables with dozens or thousands of columns stay fast.
+
+Add `[nasVirtualColumns]="columns"` to the table, and loop over `cols.columns()` (`#cols="nasVirtualColumns"`) in the header row and in
+every row. Put a `nasColumnGap` cell before the loop and one after it, and add `[nasVirtualColumn]` to each cell of the loop. Each column
+needs a `key` and a `width` in pixels, which [`columnsOf`](table-columns.md#columnsof) gives you.
+
+This table has 200 columns.
+
+```example
+virtual-columns-wide
+```
+
+Cells before the first gap and after the second are always drawn, such as a [pinned column](table-columns.md#column-pin) or a checkbox.
+Give each of their header cells a width, such as `w-40`. A column that has focus stays in the page, and when you print, every column is
+included. Use `nasVirtualColumnsOverscan` to draw columns further past the screen, in pixels.
+
+To see how fast long and wide tables are, and to try them, see [Table speed](../../guide/usage/table-speed.md).
 
 ## Keyboard
 
@@ -92,3 +136,5 @@ If nothing in the table can get focus, add `tabindex="0"` to the scroll area, so
 **Infinite scroll.** Screen readers hear the size of the whole list, not only the rows that are loaded.
 
 **Virtual rows.** Screen readers hear the size of the whole list and the position of each row.
+
+**Virtual columns.** Screen readers hear how many columns the table has and the position of each cell. The gap cells are hidden from them.

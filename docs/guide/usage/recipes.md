@@ -1,7 +1,7 @@
 ---
 title: 'Recipes'
 description: 'Examples for common tasks that combine a few components.'
-order: 3
+order: 4
 keywords:
   - 'recipes'
   - 'examples'

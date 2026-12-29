@@ -69,7 +69,6 @@ stat-title
 stat-value
 stats
 table
-table-fixed
 table-sm
 w-1/2
 w-1/3
