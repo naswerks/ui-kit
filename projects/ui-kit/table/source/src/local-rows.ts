@@ -11,24 +11,31 @@ function comparable(value: unknown): Comparable {
   return typeof plain === 'number' || typeof plain === 'bigint' || typeof plain === 'string' ? plain : String(plain);
 }
 
+// Each cell is read once into a list of its column's values, and the rows' places are sorted by those lists: a sort of a hundred
+// thousand rows compares two rows some two million times, and reads a row for none of them.
 /** The rows in the order of a sort: its first key decides, the next breaks a tie, and rows that tie on every key keep their order. */
 function sorted<Row>(rows: readonly Row[], sort: readonly NasTableSortKey[], collator: Intl.Collator): readonly Row[] {
   if (sort.length === 0) return rows;
-  const cell = (row: unknown, key: string): Comparable => comparable((row as Record<string, unknown> | null | undefined)?.[key]);
-  return [...rows].sort((a, b) => {
-    for (const { key, dir } of sort) {
-      const x = cell(a, key);
-      const y = cell(b, key);
+  const columns = sort.map(({ key, dir }) => ({
+    values: rows.map((row) => comparable((row as Record<string, unknown> | null | undefined)?.[key])),
+    way: dir === 'asc' ? 1 : -1,
+  }));
+  const places = rows.map((_, at) => at);
+  places.sort((a, b) => {
+    for (const { values, way } of columns) {
+      const x = values[a]!;
+      const y = values[b]!;
       // A row with no value comes after every row that has one, whichever way the column is sorted.
       if (x === null || y === null) {
         if (x !== y) return x === null ? 1 : -1;
         continue;
       }
       const order = typeof x === 'string' || typeof y === 'string' ? collator.compare(String(x), String(y)) : x < y ? -1 : x > y ? 1 : 0;
-      if (order !== 0) return dir === 'asc' ? order : -order;
+      if (order !== 0) return way * order;
     }
     return 0;
   });
+  return places.map((at) => rows[at]!);
 }
 
 // A loader over rows the page already holds, for `tableSource({ load: localRows(rows) })`. Each request reads the rows as they are

@@ -13,6 +13,14 @@ import {
 } from '@angular/core';
 import type { NasTableSource } from './table-source';
 
+/** A list of rows drawn in place of the source's own, such as grouped rows: how long it is, and where a row stands in it. */
+export interface NasTableList<K = unknown> {
+  /** How many rows the list has, or null to use the source's total. */
+  count(): number | null;
+  /** The place of a row in the list, counted from 0, -1 if it has none, or null to ask the source. */
+  indexOf(key: K): number | null;
+}
+
 /**
  * Connects your own HTML table to a table source.
  *
@@ -33,6 +41,7 @@ export class NasTable<Row = unknown, K = unknown, F = unknown> {
 
   private readonly host = inject<ElementRef<HTMLTableElement>>(ElementRef).nativeElement;
   private readonly windowedBy = signal(0);
+  private readonly listed = signal<NasTableList<K> | null>(null);
   private readonly headerRowsHeld = signal(1);
 
   /** The number of header rows. */
@@ -50,7 +59,7 @@ export class NasTable<Row = unknown, K = unknown, F = unknown> {
 
   protected readonly rowCount = computed(() => {
     if (!this.windowed()) return null;
-    const total = this.nasTable().total();
+    const total = this.listed()?.count() ?? this.nasTable().total();
     return total === null ? -1 : total + this.headerRows();
   });
 
@@ -78,18 +87,20 @@ export class NasTable<Row = unknown, K = unknown, F = unknown> {
   /** Returns the `aria-rowindex` of a row, or null. */
   rowIndexOf(key: K): number | null {
     if (!this.windowed()) return null;
-    const at = this.nasTable().indexOf(key);
+    const at = this.listed()?.indexOf(key) ?? this.nasTable().indexOf(key);
     return at < 0 ? null : at + this.headerRows() + 1;
   }
 
-  /** Tells the table that only some of its rows are on the page. */
-  drawsWindow(): () => void {
+  /** Tells the table that only some of its rows are on the page. Pass `list` when the rows drawn are not the source's own. */
+  drawsWindow(list?: NasTableList<K>): () => void {
     this.windowedBy.update((n) => n + 1);
+    if (list) this.listed.set(list);
     let done = false;
     return () => {
       if (done) return;
       done = true;
       this.windowedBy.update((n) => n - 1);
+      if (list && this.listed() === list) this.listed.set(null);
     };
   }
 }

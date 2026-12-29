@@ -11,6 +11,7 @@ export {
   type NasTableAnswer,
   type NasTableMode,
   type NasTableOptions,
+  type NasTableQuestion,
   type NasTableRequest,
   type NasTableSelection,
   type NasTableSortKey,
@@ -18,4 +19,4 @@ export {
   type NasTableTailArm,
   type NasTableTargets,
 } from './table-source';
-export { NasTable } from './table';
+export { NasTable, type NasTableList } from './table';

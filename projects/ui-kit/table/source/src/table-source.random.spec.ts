@@ -72,6 +72,7 @@ async function run(seed: number, mode: NasTableMode): Promise<string | null> {
     key: (row) => row.id,
     mode,
     pageSize: 3,
+    loadDelay: 0,
     load: ({ start, count, parentKey }): Promise<NasTableAnswer<Item>> => {
       const rows = parentKey === undefined ? list : parentKey === 'r0' ? under : [];
       return read({ rows: rows.slice(start, start + count), total: counts ? rows.length : null });
@@ -99,7 +100,12 @@ async function run(seed: number, mode: NasTableMode): Promise<string | null> {
   const shown = (): string[] => [...source.rows(), ...(source.childrenOf('r0') ?? [])].map((row) => row.id);
   const steps: readonly (() => void)[] = [
     () => void source.refresh(),
-    () => void (mode === 'pages' ? source.setPage(1 + below(4)) : source.loadMore()),
+    () => {
+      if (mode === 'pages') void source.setPage(1 + below(4));
+      else if (mode === 'append') void source.loadMore();
+      // In blocks mode a person scrolls to anywhere in the list, and a little past its end.
+      else source.setVisibleRange(below(list.length + 3), 1 + below(6));
+    },
     () => void source.loadChildren('r0'),
     () => {
       if (shown().length === 0) return;
@@ -186,15 +192,25 @@ async function run(seed: number, mode: NasTableMode): Promise<string | null> {
     if (found) return found;
   }
 
-  // Everything settles: all that is told, all that is on its way, a retry of what failed, and the pages still to come.
-  for (let i = 0; i < 200; i += 1) {
+  // Everything settles: all that is told, all that is on its way, a retry of what failed, and the pages still to come. In blocks mode
+  // the whole list is then shown from its top to its end, a page at a time, until a pass over it finds nothing left to read.
+  let shownTo = 0;
+  let answered = false;
+  for (let i = 0; i < 2000; i += 1) {
     if (told.length > 0) told.shift()!();
     else if (way.length > 0) {
       way[0]!.arrive?.();
       way.shift()!.answer(false);
+      answered = true;
     } else if (source.failed()) void source.retry();
     else if (mode === 'append' && source.tail() === 'idle' && source.state() === 'ready') void source.loadMore();
-    else break;
+    else if (mode === 'blocks' && shownTo < source.placeCount()) {
+      source.setVisibleRange(shownTo, source.pageSize());
+      shownTo += source.pageSize();
+    } else if (mode === 'blocks' && answered) {
+      shownTo = 0;
+      answered = false;
+    } else break;
     await turn();
     const found = wrong();
     if (found) return found;
@@ -216,7 +232,7 @@ describe('the table source, whatever order things happen in', () => {
   beforeEach(() => vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] }));
   afterEach(() => vi.useRealTimers());
 
-  for (const mode of ['pages', 'append'] as const)
+  for (const mode of ['pages', 'append', 'blocks'] as const)
     it(`${mode}: no old value covers a newer one, no removed row comes back, and it settles on what the server holds`, async () => {
       const wrong: string[] = [];
       for (let seed = 1; seed <= 400 && wrong.length < 5; seed += 1) {

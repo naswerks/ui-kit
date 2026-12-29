@@ -178,3 +178,68 @@ describe('local rows', () => {
     expect([source.state(), source.total()]).toEqual(['empty', 0]);
   });
 });
+
+/** A row of any kind of value, for the order two thousand of them are put in. */
+interface Mixed {
+  readonly id: number;
+  readonly a: unknown;
+  readonly b: unknown;
+}
+
+/** The order a comparison of the rows themselves gives: the measure the loader's sort is held to. */
+function comparedByRows(rows: readonly Mixed[], sort: readonly NasTableSortKey[]): readonly Mixed[] {
+  const collator = new Intl.Collator();
+  const plain = (value: unknown): number | bigint | string | null => {
+    const now = value instanceof Date ? value.getTime() : typeof value === 'boolean' ? Number(value) : value;
+    if (now === null || now === undefined || (typeof now === 'number' && Number.isNaN(now))) return null;
+    return typeof now === 'number' || typeof now === 'bigint' || typeof now === 'string' ? now : String(now);
+  };
+  return [...rows].sort((left, right) => {
+    for (const { key, dir } of sort) {
+      const x = plain((left as unknown as Record<string, unknown>)[key]);
+      const y = plain((right as unknown as Record<string, unknown>)[key]);
+      if (x === null || y === null) {
+        if (x !== y) return x === null ? 1 : -1;
+        continue;
+      }
+      const order = typeof x === 'string' || typeof y === 'string' ? collator.compare(String(x), String(y)) : x < y ? -1 : x > y ? 1 : 0;
+      if (order !== 0) return dir === 'asc' ? order : -order;
+    }
+    return 0;
+  });
+}
+
+describe('localRows, sorting many rows', () => {
+  it('puts two thousand rows of every kind of value in the order a comparison of the rows gives, ties in the order they came', async () => {
+    let state = 5;
+    const next = (): number => {
+      state = (state * 1103515245 + 12345) & 0x7fffffff;
+      return state / 0x7fffffff;
+    };
+    const any = (): unknown => {
+      const kind = Math.floor(next() * 8);
+      const n = Math.floor(next() * 40);
+      return [n, n / 7, `w${n}`, `W${n}`, new Date(2020, 0, 1 + n), n % 2 === 0, null, Number.NaN][kind];
+    };
+    const rows: Mixed[] = Array.from({ length: 2000 }, (_, id) => ({ id, a: any(), b: any() }));
+    const sorts: NasTableSortKey[][] = [
+      [{ key: 'a', dir: 'asc' }],
+      [{ key: 'a', dir: 'desc' }],
+      [
+        { key: 'b', dir: 'desc' },
+        { key: 'a', dir: 'asc' },
+      ],
+      [
+        { key: 'a', dir: 'asc' },
+        { key: 'b', dir: 'asc' },
+        { key: 'missing', dir: 'desc' },
+      ],
+    ];
+    const load = localRows(rows);
+    for (const sort of sorts) {
+      const got = page(await load(request({ sort, count: rows.length }))).rows.map((row) => row.id);
+      expect(got, JSON.stringify(sort)).toEqual(comparedByRows(rows, sort).map((row) => row.id));
+    }
+    expect(page(await load(request({ count: rows.length }))).rows, 'with no sort, the rows as they are').toEqual(rows);
+  });
+});
