@@ -58,6 +58,8 @@ import { NasExampleFieldOrder } from './components/field-order';
 import { NasExampleFieldBeside } from './components/field-beside';
 import { NasExampleFieldStates } from './components/field-states';
 import { NasExampleListFrameInvoices } from './components/list-frame-invoices';
+import { NasExampleListFramePaged } from './components/list-frame-paged';
+import { NasExampleListFrameBack } from './components/list-frame-back';
 import { NasExampleMenuChoices } from './components/menu-choices';
 import { NasExampleMenuContext } from './components/menu-context';
 import { NasExampleMultiSelectServer } from './components/multi-select-server';
@@ -65,6 +67,7 @@ import { NasExampleSelectServer } from './components/select-server';
 import { NasExampleSettingsFrameProfile } from './components/settings-frame-profile';
 import { NasExampleConfigFields } from './components/config-fields';
 import { NasExampleConfirmDelete } from './components/confirm-delete';
+import { NasExampleDialogAnswer } from './components/dialog-answer';
 import { NasExampleDialogRename } from './components/dialog-rename';
 import { NasExampleComboboxPeople } from './components/combobox-people';
 import { NasExampleTabsDocuments } from './components/tabs-documents';
@@ -78,6 +81,7 @@ import { NasExampleDateInputNative } from './components/date-input-native';
 import { NasExampleBulletListNotes } from './components/bullet-list-notes';
 import { NasExampleTreePermissions } from './components/tree-permissions';
 import { NasExampleTreeFolders } from './components/tree-folders';
+import { NasExampleTreeActions } from './components/tree-actions';
 import { NasExampleReorderListTabs } from './components/reorder-list-tabs';
 import { NasExampleReportFrameSales } from './components/report-frame-sales';
 import { NasExampleEditorFrameInvoice } from './components/editor-frame-invoice';
@@ -92,6 +96,7 @@ import { NasExampleSplitterPresets } from './components/splitter-presets';
 import { NasExampleAvatarSizes } from './components/avatar-sizes';
 import { NasExampleFileDropAttachments } from './components/file-drop-attachments';
 import { NasExampleSidePanelFilters } from './components/side-panel-filters';
+import { NasExampleSidePanelRecord } from './components/side-panel-record';
 import { NasExampleToastKinds } from './components/toast-kinds';
 import { NasExampleDetailsMenu } from './components/details-menu';
 import { NasExampleFollowLog } from './components/follow-log';
@@ -101,6 +106,7 @@ import { NasExampleNavTreeForms } from './components/nav-tree-forms';
 import { NasExampleNavTreeGroups } from './components/nav-tree-groups';
 import { NasExampleNavbarSeams } from './components/navbar-seams';
 import { NasExampleNumberBoxDecimals } from './components/number-box-decimals';
+import { NasExampleNumberBoxRefused } from './components/number-box-refused';
 import { NasExampleNumberBoxStepper } from './components/number-box-stepper';
 import { NasExamplePopoverCard } from './components/popover-card';
 import { NasExampleShellFrame } from './components/shell-frame';
@@ -180,6 +186,10 @@ import { NasExampleGuideRecipesCompact } from './components/guide-recipes-compac
 import { NasExampleGuideRecipesDisabled } from './components/guide-recipes-disabled';
 import { NasExampleGuideRecipesFormError } from './components/guide-recipes-form-error';
 import { NasExampleGuideRecipesPanel } from './components/guide-recipes-panel';
+import { NasExampleGuideRecipesLinks } from './components/guide-recipes-links';
+import { NasExampleGuideTablesColumnMenu } from './components/guide-tables-column-menu';
+import { NasExampleGuideTablesMoveRows } from './components/guide-tables-move-rows';
+import { NasExampleDateInputDatetime } from './components/date-input-datetime';
 import { SOURCES } from './sources.generated';
 
 const MARKUP = { kind: 'markup' } as const;
@@ -246,6 +256,14 @@ export const NAS_EXAMPLES: readonly NasExampleEntry[] = [
         poster: MARKUP,
         source: SOURCES['dialog-rename']!,
       },
+      {
+        id: 'dialog-answer',
+        name: 'answer',
+        caption: 'Escape and a click outside do nothing, and there is no close button. Only Save or Discard closes it.',
+        component: NasExampleDialogAnswer,
+        poster: MARKUP,
+        source: SOURCES['dialog-answer']!,
+      },
     ],
   },
   {
@@ -260,6 +278,15 @@ export const NAS_EXAMPLES: readonly NasExampleEntry[] = [
         component: NasExampleSidePanelFilters,
         poster: MARKUP,
         source: SOURCES['side-panel-filters']!,
+      },
+      {
+        id: 'side-panel-record',
+        name: 'record',
+        caption:
+          'The panel is 40% wide. Two buttons stand before the close button, and a line opens with a back button before its heading.',
+        component: NasExampleSidePanelRecord,
+        poster: MARKUP,
+        source: SOURCES['side-panel-record']!,
       },
     ],
   },
@@ -747,6 +774,25 @@ export const NAS_EXAMPLES: readonly NasExampleEntry[] = [
         source: SOURCES['combobox-patterns']!,
       },
       {
+        id: 'combobox-no-match',
+        name: 'no-match',
+        caption: 'Type a city that is not in the list, such as Paris. When you stop typing, the list says that no city matches.',
+        inputs: {
+          label: 'City',
+          placeholder: 'Type a city',
+          noMatchText: 'No city matches',
+          options: [
+            { value: 'Lisbon', label: 'Lisbon' },
+            { value: 'Porto', label: 'Porto' },
+            { value: 'Dublin', label: 'Dublin' },
+            { value: 'Cork', label: 'Cork' },
+          ],
+          value: '',
+        },
+        poster: MARKUP,
+        source: SOURCES['combobox-no-match']!,
+      },
+      {
         id: 'combobox-people',
         name: 'people',
         caption: 'Suggestions loaded from a server as you type. The text you typed is kept when nothing matches.',
@@ -807,6 +853,14 @@ export const NAS_EXAMPLES: readonly NasExampleEntry[] = [
         component: NasExampleDateInputNative,
         poster: MARKUP,
         source: SOURCES['date-input-native']!,
+      },
+      {
+        id: 'date-input-datetime',
+        name: 'datetime',
+        caption: 'One input takes the date and the time. The value has no time zone.',
+        component: NasExampleDateInputDatetime,
+        poster: MARKUP,
+        source: SOURCES['date-input-datetime']!,
       },
     ],
   },
@@ -877,6 +931,14 @@ export const NAS_EXAMPLES: readonly NasExampleEntry[] = [
         poster: MARKUP,
         source: SOURCES['number-box-stepper']!,
       },
+      {
+        id: 'number-box-refused',
+        name: 'refused',
+        caption: 'Type a letter, a minus sign or a fourth digit. The hint says why the input did not take it.',
+        component: NasExampleNumberBoxRefused,
+        poster: MARKUP,
+        source: SOURCES['number-box-refused']!,
+      },
     ],
   },
   {
@@ -921,7 +983,8 @@ export const NAS_EXAMPLES: readonly NasExampleEntry[] = [
   {
     id: 'tree',
     component: NasTree,
-    description: 'A tree of nodes that open and close, with checkboxes, a search and a window of rows for hundreds of nodes.',
+    description:
+      'A tree of nodes that open and close, with checkboxes, a search, a menu of actions on a node and a window of rows for hundreds of nodes.',
     examples: [
       {
         id: 'tree-permissions',
@@ -938,6 +1001,14 @@ export const NAS_EXAMPLES: readonly NasExampleEntry[] = [
         component: NasExampleTreeFolders,
         poster: { kind: 'frame', height: '23.5rem' },
         source: SOURCES['tree-folders']!,
+      },
+      {
+        id: 'tree-actions',
+        name: 'actions',
+        caption: 'Click the button at the end of a row to see its actions. A locked file cannot be deleted.',
+        component: NasExampleTreeActions,
+        poster: { kind: 'frame', height: '10rem' },
+        source: SOURCES['tree-actions']!,
       },
     ],
   },
@@ -1625,7 +1696,8 @@ export const NAS_EXAMPLES: readonly NasExampleEntry[] = [
   {
     id: 'list-frame',
     component: NasListFrame,
-    description: "A list page's frame: the header and its acts, a toolbar, a selection bar and a body that fills the rest.",
+    description:
+      "A list page's frame: the header and its acts, a toolbar, a selection bar, a body that fills the rest and a footer under it.",
     examples: [
       {
         id: 'list-frame-invoices',
@@ -1634,6 +1706,22 @@ export const NAS_EXAMPLES: readonly NasExampleEntry[] = [
         component: NasExampleListFrameInvoices,
         poster: { kind: 'frame', height: '24rem' },
         source: SOURCES['list-frame-invoices']!,
+      },
+      {
+        id: 'list-frame-paged',
+        name: 'paged',
+        caption: 'The count and the page buttons stay in view under the list as it scrolls.',
+        component: NasExampleListFramePaged,
+        poster: { kind: 'frame', height: '24rem' },
+        source: SOURCES['list-frame-paged']!,
+      },
+      {
+        id: 'list-frame-back',
+        name: 'back',
+        caption: 'The back button is a link to the page the breadcrumb names.',
+        component: NasExampleListFrameBack,
+        poster: { kind: 'frame', height: '18rem' },
+        source: SOURCES['list-frame-back']!,
       },
     ],
   },
@@ -1685,12 +1773,14 @@ export const NAS_EXAMPLES: readonly NasExampleEntry[] = [
   {
     id: 'editor-frame',
     component: NasEditorFrame,
-    description: "A record editor's frame: the save state, the sections to jump to, the acts and a side column.",
+    description:
+      "A record editor's frame: the save state, the sections to jump to with the one in view marked, the acts and a side column.",
     examples: [
       {
         id: 'editor-frame-invoice',
         name: 'invoice',
-        caption: 'Its save state under the title, its sections to jump to, a leave guard while a change is unsaved.',
+        caption:
+          'Its save state under the title, its sections to jump to, and a leave guard while a change is unsaved. The link of the section in view is marked.',
         component: NasExampleEditorFrameInvoice,
         poster: MARKUP,
         source: SOURCES['editor-frame-invoice']!,
@@ -2379,6 +2469,22 @@ export const NAS_EXAMPLES: readonly NasExampleEntry[] = [
         poster: MARKUP,
         source: SOURCES['guide-tables-csv']!,
       },
+      {
+        id: 'guide-tables-column-menu',
+        name: 'column-menu',
+        caption: 'Open the three dots in a header to sort or hide its column. Columns shows it again.',
+        component: NasExampleGuideTablesColumnMenu,
+        poster: MARKUP,
+        source: SOURCES['guide-tables-column-menu']!,
+      },
+      {
+        id: 'guide-tables-move-rows',
+        name: 'move-rows',
+        caption: 'Open the three dots on a row and pick where it goes. Focus stays with the row.',
+        component: NasExampleGuideTablesMoveRows,
+        poster: MARKUP,
+        source: SOURCES['guide-tables-move-rows']!,
+      },
     ],
   },
   {
@@ -2433,6 +2539,14 @@ export const NAS_EXAMPLES: readonly NasExampleEntry[] = [
         component: NasExampleGuideRecipesPanel,
         poster: { kind: 'frame', height: '18rem' },
         source: SOURCES['guide-recipes-panel']!,
+      },
+      {
+        id: 'guide-recipes-links',
+        name: 'links',
+        caption: 'A card for each page. The cards rearrange to fit the width.',
+        component: NasExampleGuideRecipesLinks,
+        poster: { kind: 'frame', height: '22rem' },
+        source: SOURCES['guide-recipes-links']!,
       },
     ],
   },

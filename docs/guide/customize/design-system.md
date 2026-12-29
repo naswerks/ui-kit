@@ -160,4 +160,9 @@ You can move an app to the kit one page at a time. Three things matter while old
   plain names.
 - **Layers.** If your old styles are in a layer after `utilities`, they win over Tailwind's classes on every page. Keep them off the pages
   you've moved.
-- **Stacking.** The kit puts its menus and popovers on `--nas-z-menu` and `--nas-z-popover`. Set them above or below your old overlays.
+- **Stacking.** The kit's menus, popovers and tooltips open in the browser's top layer, above every `z-index`. In a browser without
+  one they use `--nas-z-menu` and `--nas-z-popover`, which you can set above or below your old overlays.
+- **Dialogs.** A kit dialog or side panel is a modal `<dialog>`, and nothing outside it can be clicked while it's open. An old dropdown
+  that draws its list at the end of the page stops working inside one. Move a dialog and everything in it together.
+- **When the kit changes.** `contracts/hooks.txt` in the package lists every hook your stylesheet can use. A hook that is removed or
+  renamed is a **Breaking** line in the changelog.

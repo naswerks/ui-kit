@@ -45,9 +45,8 @@ testIds:
   - name: '{id}-moves'
     desc: 'Bullet list: the menu that a handle opens. The menu is `{id}-moves-panel` and a move is `{id}-moves-option-{move}`.'
 kind: 'part'
-status: 'experimental'
 since: '0.4.0'
-changed: '0.10.0'
+changed: '0.11.0'
 card:
   example: 'bullet-list-steps'
   scale: 0.9
@@ -55,8 +54,13 @@ card:
 
 ## Usage
 
-The value is an array of texts. To store it as HTML, use [`listToHtml` and `htmlToList`](#list-to-html). Set `maxLength` to limit the
-number of items. Pasting can still add more, so check it in your form too.
+The value is an array of texts. To store it as HTML, use [`listToHtml` and `htmlToList`](#list-to-html).
+
+Set `maxLength` to limit the number of items. A signal form's `maxLength` rule on the list sets it for you. Pasting can still add more
+items, so check it in your form too.
+
+Set `itemMaxLength` to limit the characters in one item. Typing stops at the limit, and a paste is cut to fit each item it fills. A value
+your code sets is never cut.
 
 ### Steps
 

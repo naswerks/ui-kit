@@ -24,6 +24,7 @@
         [attr.aria-label]="words.item(i + 1, items().length)"
         [attr.aria-invalid]="errorShown() || null"
         [attr.aria-required]="(required() && i === 0) || null"
+        [attr.maxlength]="itemMaxLength() ?? null"
         [nasTestId]="itemId(i)"
         data-part="bullet-text"
         (input)="onText(i, $event)"

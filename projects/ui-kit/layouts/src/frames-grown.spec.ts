@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { NasDashboardFrame } from './dashboard-frame';
-import { NasEditorFrame, type NasSaveState } from './editor-frame';
+import { NasEditorFrame, type NasFrameSection, type NasSaveState } from './editor-frame';
 import { NasReportFrame } from './report-frame';
 import { NasWizardFrame } from './wizard-frame';
 
@@ -163,6 +163,166 @@ describe('the report, editor, dashboard and wizard frames', () => {
     expect(next.textContent?.trim()).toBe('Finish');
     next.click();
     expect(host.finished).toBe(1);
+    done();
+  });
+});
+
+@Component({
+  imports: [NasEditorFrame],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  template: `
+    <nas-editor-frame heading="Invoice 1042" testId="doc" [sections]="sections()">
+      @for (id of drawn(); track id) {
+        <section [id]="id" tabindex="-1">{{ id }}</section>
+      }
+    </nas-editor-frame>
+    <section id="doc-elsewhere">Outside the frame</section>
+  `,
+})
+class EditorHost {
+  readonly sections = signal<readonly NasFrameSection[]>([
+    { id: 'doc-customer', label: 'Customer' },
+    { id: 'doc-lines', label: 'Lines' },
+    { id: 'doc-notes', label: 'Notes' },
+  ]);
+  readonly drawn = signal<readonly string[]>(['doc-customer', 'doc-lines', 'doc-notes']);
+}
+
+/** Stands in for the browser's watcher of what a scroll area shows: a test says what came into view and what left it. */
+class Watcher {
+  static all: Watcher[] = [];
+  readonly seen: Element[] = [];
+  gone = false;
+
+  constructor(
+    private readonly tell: (entries: readonly { target: Element; isIntersecting: boolean }[]) => void,
+    readonly options?: { readonly root?: Element | null },
+  ) {
+    Watcher.all.push(this);
+  }
+
+  observe(element: Element): void {
+    this.seen.push(element);
+  }
+
+  disconnect(): void {
+    this.gone = true;
+  }
+
+  /** Says which sections show now and which no longer do, by id. */
+  show(changes: Readonly<Record<string, boolean>>): void {
+    this.tell(Object.entries(changes).map(([id, isIntersecting]) => ({ target: document.getElementById(id)!, isIntersecting })));
+  }
+}
+
+describe('the editor frame marks the section in view', () => {
+  const render = async () => {
+    const fixture = TestBed.createComponent(EditorHost);
+    document.body.appendChild(fixture.nativeElement);
+    await settle(fixture);
+    const el = fixture.nativeElement as HTMLElement;
+    const link = (id: string) => el.querySelector<HTMLElement>(`[data-testid="doc-section-${id}"]`)!;
+    const current = () =>
+      [...el.querySelectorAll<HTMLElement>('[data-part="frame-sections"] button[aria-current="true"]')].map((b) => b.dataset['section']);
+    return { fixture, host: fixture.componentInstance, el, link, current, done: () => fixture.nativeElement.remove() };
+  };
+
+  beforeEach(() => {
+    Watcher.all = [];
+    vi.stubGlobal('IntersectionObserver', Watcher);
+  });
+
+  afterEach(() => vi.unstubAllGlobals());
+
+  it('watches its sections inside its own body; the first one the body shows is the current link, with the look of one', async () => {
+    const { fixture, el, link, current, done } = await render();
+    const watcher = Watcher.all.at(-1)!;
+    expect(watcher.options?.root).toBe(el.querySelector('[data-part="frame-body"]'));
+    expect(watcher.seen.map((section) => section.id)).toEqual(['doc-customer', 'doc-lines', 'doc-notes']);
+    expect(current(), 'nothing is said to show yet').toEqual([]);
+    watcher.show({ 'doc-customer': true, 'doc-lines': true });
+    await settle(fixture);
+    expect(current()).toEqual(['doc-customer']);
+    expect(link('doc-customer').classList.contains('bg-primary/10')).toBe(true);
+    watcher.show({ 'doc-customer': false, 'doc-notes': true });
+    await settle(fixture);
+    expect(current()).toEqual(['doc-lines']);
+    expect(link('doc-customer').classList.contains('bg-primary/10')).toBe(false);
+    watcher.show({ 'doc-lines': false, 'doc-notes': false });
+    await settle(fixture);
+    expect(current(), 'between two sections the last one stays').toEqual(['doc-lines']);
+    done();
+  });
+
+  it('a section a link jumped to is the current one while it stays in view, whatever shows above it', async () => {
+    const { fixture, link, current, done } = await render();
+    const watcher = Watcher.all.at(-1)!;
+    watcher.show({ 'doc-customer': true, 'doc-lines': true });
+    await settle(fixture);
+    link('doc-notes').click();
+    await settle(fixture);
+    expect(current()).toEqual(['doc-notes']);
+    expect(document.activeElement?.id).toBe('doc-notes');
+    watcher.show({ 'doc-notes': true });
+    await settle(fixture);
+    expect(current(), 'the two above it still show').toEqual(['doc-notes']);
+    watcher.show({ 'doc-notes': false });
+    await settle(fixture);
+    expect(current(), 'out of view, the first that shows').toEqual(['doc-customer']);
+    done();
+  });
+
+  it('the sections on the page are the ones watched: one drawn later, one no longer named, none outside the frame', async () => {
+    const { fixture, host, current, done } = await render();
+    const first = Watcher.all.at(-1)!;
+    first.show({ 'doc-lines': true });
+    await settle(fixture);
+    expect(current()).toEqual(['doc-lines']);
+    host.drawn.set(['doc-customer']);
+    await settle(fixture);
+    expect(current(), 'Lines is gone from the page').toEqual([]);
+    const second = Watcher.all.at(-1)!;
+    expect([first.gone, second === first, second.seen.map((section) => section.id)]).toEqual([true, false, ['doc-customer']]);
+    host.drawn.set(['doc-customer', 'doc-lines', 'doc-notes']);
+    await settle(fixture);
+    const third = Watcher.all.at(-1)!;
+    expect(
+      third.seen.map((section) => section.id),
+      'drawn later, watched then',
+    ).toEqual(['doc-customer', 'doc-lines', 'doc-notes']);
+    third.show({ 'doc-lines': true });
+    await settle(fixture);
+    host.sections.set([
+      { id: 'doc-customer', label: 'Customer' },
+      { id: 'doc-elsewhere', label: 'Elsewhere' },
+    ]);
+    await settle(fixture);
+    expect(current(), 'Lines is no longer a section').toEqual([]);
+    expect(
+      Watcher.all.at(-1)!.seen.map((section) => section.id),
+      'a section outside the frame is not its own',
+    ).toEqual(['doc-customer']);
+    const count = Watcher.all.length;
+    fixture.detectChanges();
+    await settle(fixture);
+    expect(Watcher.all.length, 'a render that changes no section starts no new watch').toBe(count);
+    done();
+  });
+
+  it('the watch ends with the frame', async () => {
+    const { fixture, done } = await render();
+    const watcher = Watcher.all.at(-1)!;
+    fixture.destroy();
+    expect(watcher.gone).toBe(true);
+    done();
+  });
+
+  it('where the browser cannot watch, no link is marked and a link still jumps', async () => {
+    vi.stubGlobal('IntersectionObserver', undefined);
+    const { fixture, link, current, done } = await render();
+    link('doc-lines').click();
+    await settle(fixture);
+    expect([Watcher.all.length, current(), document.activeElement?.id]).toEqual([0, [], 'doc-lines']);
     done();
   });
 });

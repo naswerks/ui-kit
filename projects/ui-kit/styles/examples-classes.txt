@@ -1,11 +1,11 @@
 **:data-[part=shell-frame]:h-96
 [--nas-field-label-width:8rem]
+[--nas-side-panel-width:40%]
 alert-dash
 alert-outline
 alert-soft
 aria-pressed:forced-color-adjust-none
 badge-dash
-badge-success
 bg-base-200
 bottom-2
 break-all
@@ -52,6 +52,7 @@ md:h-96
 md:w-48
 mt-2
 mt-3
+no-underline
 otp
 p-4
 radio-sm

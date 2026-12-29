@@ -228,6 +228,30 @@ test('axe finds nothing in a menu of links and choices, a list that could not be
   expect(await axe(page), 'a list from a server').toEqual([]);
 });
 
+test('a search that leaves a select or a multi-select no option says so in a line its search box is described by, and axe finds nothing', async ({
+  page,
+  browserName,
+}) => {
+  test.skip(browserName !== 'chromium', 'one browser is enough for what axe reads');
+  const errors = collectErrors(page);
+  for (const [at, trigger, box, list] of [
+    ['select', within('select-search', '[role="combobox"]'), part('select-search'), part('select-list')],
+    ['multi-select', said('invited'), said('invited-search'), said('invited-panel')],
+  ]) {
+    await openPart(page, at);
+    await trigger(page).click();
+    await expect(box(page)).toBeFocused();
+    await page.keyboard.type('no such option');
+    await expect(list(page).locator('[data-part="list-empty"]'), at).toHaveText('No options');
+    await expect(list(page).getByRole('option'), at).toHaveCount(0);
+    await expect(box(page), at).toHaveAccessibleDescription('No options');
+    expect(await axe(page), at).toEqual([]);
+    await page.keyboard.press('Escape');
+    await expect(list(page), at).toHaveCount(0);
+  }
+  expect(errors).toEqual([]);
+});
+
 /** Holds every frame for 25 ms, so keys come faster than the page draws, as they do on a slow machine. */
 async function drawLate(page) {
   await page.addInitScript(() => {
@@ -357,6 +381,52 @@ test('tabbed into, a number box with a format holds its digits selected, and wha
   await expect(box).toHaveValue('80');
   await page.keyboard.press('Tab');
   await expect(box).toHaveValue('80 kg');
+});
+
+test('a number box tells its host why it refused a key, and what the host says of it goes with the next key the box takes', async ({
+  page,
+}) => {
+  const errors = collectErrors(page);
+  await openPart(page, 'number-box');
+  const example = page.locator('[data-example="number-box-refused"]');
+  const box = example.getByRole('spinbutton');
+  const hint = example.locator('[data-part="field-hint"]');
+  await box.click();
+  await page.keyboard.press('End');
+  await page.keyboard.type('x');
+  await expect(hint).toHaveText('Type digits only.');
+  await expect(example.getByRole('status')).toHaveText('Type digits only.');
+  await expect(box).toHaveValue('72.5');
+  await page.keyboard.type('5');
+  await expect(hint).toHaveText('No more than 1 decimal place.');
+  await expect(box).toHaveValue('72.5');
+  await page.keyboard.press('Backspace');
+  await expect(box).toHaveValue('72.');
+  await expect(hint).toHaveText('Up to 999.9');
+  expect(errors).toEqual([]);
+});
+
+test('a combobox with a message for no match shows it once the typing pauses: no option, the description of its box, and nothing for axe', async ({
+  page,
+}) => {
+  const errors = collectErrors(page);
+  await openPart(page, 'combobox');
+  const box = page.locator('[data-example="combobox-no-match"] [data-part="combobox-field"]');
+  const list = page.locator('[data-part="combobox-list"]');
+  await box.click();
+  await expect(list.getByRole('option')).toHaveCount(4);
+  await box.pressSequentially('Paris');
+  await expect(list.locator('[data-part="list-empty"]')).toHaveText('No city matches');
+  await expect(list.getByRole('option')).toHaveCount(0);
+  await expect(box).toHaveAttribute('aria-expanded', 'true');
+  await expect(box).toHaveAccessibleDescription('No city matches');
+  expect(await axe(page), 'with the message showing').toEqual([]);
+  await box.fill('Por');
+  await expect(list.getByRole('option')).toHaveText(['Porto']);
+  await expect(list.locator('[data-part="list-empty"]')).toHaveCount(0);
+  await page.keyboard.press('Escape');
+  await expect(list).toHaveCount(0);
+  expect(errors).toEqual([]);
 });
 
 test('typed as fast as keys come, a date keeps every part', async ({ page, browserName }) => {

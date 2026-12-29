@@ -61,6 +61,7 @@ testIds:
     desc: 'Cell error: the button with the icon.'
 kind: 'part'
 since: '0.1.0'
+changed: '0.11.0'
 card:
   example: 'table-row-open'
   scale: 0.6
@@ -189,7 +190,8 @@ opened(id: string): void {
 
 An icon for a table cell with a problem. The message shows on hover.
 
-Add `<nas-cell-error [message]="problem" />` next to the value in the cell.
+Add `<nas-cell-error [message]="problem" />` next to the value in the cell. The cell is your own markup, so you can put a button beside
+the icon that loads the row again with the source's `refreshRow()`.
 
 ```example
 cell-error-readings

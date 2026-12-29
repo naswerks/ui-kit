@@ -69,6 +69,29 @@ describe('nas-multi-select — search, select all, the count', () => {
     done();
   });
 
+  it('a search that leaves no option says so in a line that is no child of the listbox: the search box and the trigger are described by it', async () => {
+    const { fixture, by, rows, done } = await render();
+    by('forced')!.click();
+    await settle(fixture);
+    const box = by('forced-search') as HTMLInputElement;
+    const line = () => by('forced-panel')!.querySelector<HTMLElement>('[data-part="list-empty"]');
+    expect(line(), 'options to choose: no line').toBeNull();
+    box.value = 'no such team';
+    box.dispatchEvent(new Event('input'));
+    await settle(fixture);
+    expect(line()?.textContent?.trim()).toBe('No options');
+    expect(line()!.getAttribute('aria-hidden'), 'the listbox holds options alone').toBe('true');
+    expect(rows('forced')).toHaveLength(0);
+    expect(box.getAttribute('aria-describedby')?.split(' ')).toContain(line()!.id);
+    expect(by('forced')!.getAttribute('aria-describedby')?.split(' ')).toContain(line()!.id);
+    box.value = 'team 2';
+    box.dispatchEvent(new Event('input'));
+    await settle(fixture);
+    expect(line()).toBeNull();
+    expect([box.hasAttribute('aria-describedby'), by('forced')!.hasAttribute('aria-describedby')]).toEqual([false, false]);
+    done();
+  });
+
   it('ten options or fewer, no box; `search` forces it', async () => {
     const { fixture, by, done } = await render();
     by('few')!.click();

@@ -17,6 +17,7 @@
     [attr.aria-required]="(checkable() && required()) || null"
     [attr.aria-disabled]="disabled() || null"
     [attr.aria-busy]="pending() || null"
+    [nasDescribedBy]="nodeActions() ? actionsHintId : null"
     [nasTestId]="testId()"
     data-part="tree"
     (keydown)="onKeydown($event)"
@@ -24,6 +25,8 @@
     (blur)="hasFocus.set(false)"
     (mousedown)="onPointerDown($event)"
     (click)="onPress($event)"
+    (contextmenu)="onContextMenu($event)"
+    (pointerdown)="onRowPointerDown($event)"
   >
     @if (window().before > 0) {
       <div role="none" [style.height.px]="window().before" data-part="tree-spacer"></div>
@@ -63,6 +66,13 @@
         @if (row.node.note; as note) {
           <span class="shrink-0 text-xs text-base-content/70" data-part="option-note">{{ note }}</span>
         }
+        @if (withActions().has(row.node.key)) {
+          <!-- The pointer's way to the row's menu: the keyboard opens it from the tree, so this is no tab stop and is named nowhere -->
+          <button type="button" class="btn btn-ghost btn-xs btn-square shrink-0" tabindex="-1" aria-hidden="true"
+                  [nasTestId]="moreTestId(row.node.key)" data-part="tree-actions">
+            <nas-glyph name="more" class="h-4 w-4" />
+          </button>
+        }
       </div>
     }
     @if (window().after > 0) {
@@ -73,3 +83,7 @@
     }
   </div>
 </div>
+@if (nodeActions()) {
+  <!-- The row's button is the pointer's alone, so the tree says which key opens an item's actions -->
+  <p class="sr-only" [id]="actionsHintId">{{ words.actionsHint }}</p>
+}

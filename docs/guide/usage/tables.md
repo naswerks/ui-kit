@@ -13,6 +13,8 @@ keywords:
   - 'hide columns'
   - 'cell editing'
   - 'drag rows'
+  - 'move rows'
+  - 'column menu'
   - 'grouped headers'
 ---
 
@@ -217,6 +219,18 @@ guide-tables-columns
 
 Always keep the first column visible, because screen readers use it to identify the row.
 
+### A menu in the column header
+
+To sort or hide a column from its header, put a [menu](../../components/actions/menu.md) with three dots in the `<th>`. The items are your
+own: the two sorts as radio buttons, then Hide. A second menu above the table shows a hidden column again.
+
+```example
+guide-tables-column-menu
+```
+
+Set `aria-sort` on the header yourself, so screen readers hear the direction. When a column hides, its header is gone, so move focus to the
+menu that shows it again.
+
 ## Export to CSV
 
 This example puts every value in quotes, so commas and line breaks don't break the file. It also escapes text that a spreadsheet would run
@@ -286,9 +300,21 @@ save(row: Person, team: string) {
 If the source lives in a service, call `resume()` when the page is destroyed too. Firefox and Safari don't send a blur event when a page
 goes away.
 
-## Drag and drop rows
+## Move rows
 
-Use the Angular CDK's drag and drop on the rows, save the new order, and refresh:
+A drag can't be the only way to move a row, because not every user can drag. Give each row a
+[menu](../../components/actions/menu.md) with the moves, save the new order, and refresh:
+
+```example
+guide-tables-move-rows
+```
+
+The menu's button is a normal button, so it works with a keyboard and a screen reader. After a move, put focus back on the row's button, and
+say where the row went in an element with `role="status"`.
+
+### Drag and drop
+
+To let users drag a row too, add the Angular CDK's drag and drop to the rows. Keep the menu:
 
 <!-- code
 import type { CdkDragDrop } from '@angular/cdk/drag-drop';

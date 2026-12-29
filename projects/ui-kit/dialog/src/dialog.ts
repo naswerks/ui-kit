@@ -8,7 +8,7 @@ import { DialogState } from './dialog-state';
 export type NasDialogSize = 'sm' | 'md' | 'view' | 'lg' | 'xl';
 
 /** The box's width by size: whole literals, so the stylesheet build sees every one. Below `md` every size is a sheet (`touch.css`). */
-const SIZE: Readonly<Record<NasDialogSize, string>> = {
+const SIZE_CLASS: Readonly<Record<NasDialogSize, string>> = {
   sm: 'w-full max-w-md',
   md: 'w-full max-w-lg',
   view: 'w-11/12 max-w-3xl',
@@ -20,12 +20,13 @@ const SIZE: Readonly<Record<NasDialogSize, string>> = {
  * A modal dialog with a heading, scrolling content and buttons.
  *
  * Its header is the modal band: the icon (`[dialog-icon]`), the heading the dialog is named by, what it
- * acts on (`context`), badges (`[dialog-badges]`) and the close mark. The body scrolls; the act's bar (`[dialog-actions]`) holds the
- * act first, then Cancel.
+ * acts on (`context`), badges (`[dialog-badges]`), its own buttons (`[dialog-header-actions]`) and the close mark. The body
+ * scrolls; the act's bar (`[dialog-actions]`) holds the act first, then Cancel.
  *
  * While `busy` (its act runs, and closing would leave it half done) it refuses all three doors: Escape, the backdrop and the close
- * mark, whose tooltip says why (`busyReason`). It sets nothing on the page's `body`. It carries its own live region, so words the
- * kit says while it is open are read aloud.
+ * mark, whose tooltip says why (`busyReason`). With `closable` off it refuses the same three for as long as it is open and draws
+ * no close mark: the buttons the page puts in it are the only way out. It sets nothing on the page's `body`. It carries its own
+ * live region, so words the kit says while it is open are read aloud.
  *
  * It opens one way: `open` (read-only), `show()` and `close()`, with the `opened` and `closed` outputs.
  */
@@ -52,6 +53,8 @@ export class NasDialog {
   readonly busy = input(false, { transform: booleanAttribute });
   /** Why the dialog can't be closed yet. Shown as a tooltip. @default null */
   readonly busyReason = input<string | null>(null);
+  /** Whether Escape, a click outside and the close button close the dialog. Turn it off for a dialog the user has to answer: it has no close button, and only your own buttons close it. @default true */
+  readonly closable = input(true, { transform: booleanAttribute });
   /** The test ID. The heading is `{id}-title` and the close button is `{id}-close`. @default null */
   readonly testId = input<string | null>(null);
   /** The dialog opened. */
@@ -59,14 +62,16 @@ export class NasDialog {
   /** The dialog closed. */
   readonly closed = output<void>();
 
-  private readonly state = new DialogState(this.opened, this.closed, () => this.busy());
+  private readonly state = new DialogState(this.opened, this.closed, () => this.held());
   /** Whether the dialog is open. */
   readonly open = this.state.open;
   private readonly dialog = viewChild.required<ElementRef<HTMLDialogElement>>('dialog');
 
   protected readonly words = injectWords('dialog', { close: 'Close', busy: "Please wait. This closes when it's done." });
-  protected readonly boxClass = computed(() => SIZE[this.size()]);
+  protected readonly boxClass = computed(() => SIZE_CLASS[this.size()]);
   protected readonly heldBecause = computed(() => (this.busy() ? (this.busyReason() ?? this.words.busy) : null));
+  /** Whether Escape, the backdrop and the close mark are refused now: while busy, and always when it is not closable. */
+  protected readonly held = computed(() => this.busy() || !this.closable());
 
   /** Opens the dialog. */
   show(): void {
@@ -78,19 +83,19 @@ export class NasDialog {
     this.dialog().nativeElement.close();
   }
 
-  /** The browser's close request (Escape, a phone's back gesture): refused while busy. */
+  /** The browser's close request (Escape, a phone's back gesture): refused while held. */
   protected onCancel(event: Event): void {
-    if (this.busy()) event.preventDefault();
+    if (this.held()) event.preventDefault();
   }
 
-  /** The backdrop's press: refused while busy. */
+  /** The backdrop's press: refused while held. */
   protected onBackdrop(event: Event): void {
-    if (this.busy()) event.preventDefault();
+    if (this.held()) event.preventDefault();
   }
 
-  /** The close mark: held while busy, by its own disabled state. */
+  /** The close mark: held while busy by its own disabled state, and not drawn when the dialog is not closable. */
   protected onDismiss(): void {
-    if (!this.busy()) this.close();
+    if (!this.held()) this.close();
   }
 
   /** The dialog's own close event ends it. */

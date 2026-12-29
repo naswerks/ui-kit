@@ -1,0 +1,5 @@
+<div class="max-w-md">
+  <nas-tree label="Shared files" testId="shared" [search]="false" [nodes]="nodes" [nodeActions]="actions" [(expanded)]="open"
+            (actionPicked)="picked($event)" />
+  <p class="mt-2 text-sm" role="status" data-testid="shared-picked">{{ last() }}</p>
+</div>

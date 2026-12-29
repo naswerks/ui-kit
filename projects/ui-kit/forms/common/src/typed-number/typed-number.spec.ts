@@ -1,4 +1,14 @@
-import { numberMarks, parseTyped, plainDigits, showTypedNow, takenText, takesTyped, typedText, ungroupedText } from './typed-number';
+import {
+  numberMarks,
+  parseTyped,
+  plainDigits,
+  refusalOf,
+  showTypedNow,
+  takenText,
+  takesTyped,
+  typedText,
+  ungroupedText,
+} from './typed-number';
 
 describe('a number as a person types it', () => {
   const en = numberMarks('en-US');
@@ -44,6 +54,22 @@ describe('a number as a person types it', () => {
     );
     expect(takesTyped('-1', '', { ...limits, min: undefined }, en), 'no least: a minus').toBe(true);
     expect(takesTyped('1,5', '', limits, de), "the locale's point").toBe(true);
+  });
+
+  it('a refused text has its reason: no number, a minus the box takes none of, digits past the most, places past the most', () => {
+    const limits = { digits: 3, decimals: 1, min: 0 };
+    const why = (text: string, now = '', over: Partial<typeof limits> = {}) => refusalOf(text, now, { ...limits, ...over }, en);
+    expect([why('12a'), why('1.2.3'), why('1,5')], "no number, also a point that is not the locale's").toEqual([
+      'not-a-number',
+      'not-a-number',
+      'not-a-number',
+    ]);
+    expect([why('-1'), why('1234'), why('1.55'), why('1.', '', { decimals: 0 })]).toEqual(['minus', 'digits', 'decimals', 'decimals']);
+    expect([why('123'), why('1.5'), why('')], 'a text the box takes has none').toEqual([null, null, null]);
+    expect([why('-12', '-1'), why('12345', '123456'), why('1.555', '1.5555')], 'no further past a limit than the text it replaces').toEqual(
+      [null, null, null],
+    );
+    expect(why('-1234'), 'the first reason, in the order minus, digits, places').toBe('minus');
   });
 
   it('a pasted number loses its grouping, its spaces and its currency sign; text that is no number stays as it came', () => {

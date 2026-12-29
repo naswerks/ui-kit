@@ -8,6 +8,7 @@ export { followScroll as ɵfollowScroll } from './list-panel/follow-scroll';
 export {
   badgeClass,
   cutLineId as ɵcutLineId,
+  emptyLineId as ɵemptyLineId,
   failedLineId as ɵfailedLineId,
   leadRowId,
   groupOptions,
@@ -29,9 +30,11 @@ export { NasListPanel, type NasListDismiss, type NasListPoint, type NasListWidth
 export type { NasMenuItem } from './list-panel/menu-item';
 export { NasOptionList, type NasListLead } from './list-panel/option-list';
 export { NasOptionRow } from './option-row/option-row';
+export type { NasNumberRefusal } from './typed-number/typed-number';
 export {
   numberMarks as ɵnumberMarks,
   parseTyped as ɵparseTyped,
+  refusalOf as ɵrefusalOf,
   showTypedNow as ɵshowTypedNow,
   takenText as ɵtakenText,
   takesTyped as ɵtakesTyped,

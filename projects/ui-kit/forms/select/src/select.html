@@ -25,7 +25,7 @@
 <ng-template ngComboboxPopup [combobox]="combobox">
   <nas-list-panel [at]="trigger" [open]="open()" [placement]="placement()" [width]="variant() === 'pill' ? '16rem' : 'trigger'"
                   [listId]="listId" [label]="label()" part="select-list" [testId]="testId()" [options]="shownOptions()" [key]="key()" [picked]="picked()"
-                  [skipDisabled]="true" mark="check" [row]="rowTemplate()?.template ?? null" [empty]="words.empty" [wrap]="wrap()" [search]="searching()"
+                  [skipDisabled]="true" mark="check" [row]="rowTemplate()?.template ?? null" [empty]="words.empty" [emptyHeard]="true" [wrap]="wrap()" [search]="searching()"
                   [busy]="waiting() ? listWords.loading : null" [failed]="loadFailed()" (retry)="askAgain()" (pick)="onPick($event)" (dismiss)="close($event !== 'outside')">
     @if (searching()) {
       <input panel-search type="text" size="1" class="input input-sm sticky top-0 z-[1] mb-1 w-full" autocomplete="off" spellcheck="false"

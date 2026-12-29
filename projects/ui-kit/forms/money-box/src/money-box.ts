@@ -9,6 +9,7 @@ import {
   input,
   linkedSignal,
   model,
+  output,
   signal,
   viewChild,
 } from '@angular/core';
@@ -18,11 +19,12 @@ import {
   NasControlState,
   ɵnumberMarks as numberMarks,
   ɵparseTyped as parseTyped,
+  ɵrefusalOf as refusalOf,
   ɵshowTypedNow as showTypedNow,
   ɵtakenText as takenText,
-  ɵtakesTyped as takesTyped,
   ɵtypedText as typedText,
   ɵungroupedText as ungroupedText,
+  type NasNumberRefusal,
 } from '@naswerks/ui-kit/forms/common';
 
 /**
@@ -32,7 +34,8 @@ import {
  * as typed; as they leave, it shows the number in the host's format: `format`, else `provideUiKit({ formats: { money } })`, which by
  * default groups the number by the locale with `decimals` places and names no currency, since the currency is the host's. Typing is
  * held to `digits` before the point and `decimals` after it: a keystroke past either, a second point or a letter changes nothing. A
- * minus is taken only when `min` allows a number under zero; `min` and `max` are the form's bounds, which its validators hold.
+ * minus is taken only when `min` allows a number under zero; `min` and `max` are the form's bounds, which its validators hold. A
+ * keystroke or a paste the box refuses is `refused`, with the reason; the box shows nothing itself.
  *
  * An amount that came past those limits (`3.14159` with two places) shows whole while it is edited, and can be shortened and changed:
  * an edit only never adds to what is past them. A paste may be grouped, by the locale or as `1,234.50`, and carry spaces and a
@@ -77,6 +80,8 @@ export class NasMoneyBox extends NasControlState implements FormValueControl<num
   readonly label = input<string | null>(null);
   /** The test ID. @default null */
   readonly testId = input<string | null>(null);
+  /** The input refused what the user typed or pasted. The value says why. */
+  readonly refused = output<NasNumberRefusal>();
 
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   private readonly kit = inject(NAS_UI_KIT);
@@ -109,9 +114,9 @@ export class NasMoneyBox extends NasControlState implements FormValueControl<num
     this.box().nativeElement.focus(options);
   }
 
-  /** Whether a person may make the text this: an amount within the limits, or no further past them than the text it replaces. */
-  private takes(text: string): boolean {
-    return takesTyped(text, this.typed(), { digits: this.digits(), decimals: this.decimals(), min: this.min() }, this.marks);
+  /** Why a person may not make the text this, or null: it is an amount within the limits, or no further past them than the text it replaces. */
+  private refusal(text: string): NasNumberRefusal | null {
+    return refusalOf(text, this.typed(), { digits: this.digits(), decimals: this.decimals(), min: this.min() }, this.marks);
   }
 
   protected onFocusIn(): void {
@@ -125,10 +130,17 @@ export class NasMoneyBox extends NasControlState implements FormValueControl<num
     this.noteEntered();
   }
 
-  /** A keystroke or a paste: kept when the text is still an amount being typed, put back when it is not. */
+  /** A keystroke or a paste: kept when the text is still an amount being typed; put back when it is not, and `refused` says why. */
   protected onInput(event: Event): void {
-    const text = takenText(event, this.typed(), this.marks, (next) => this.changeable() && this.takes(next));
+    const why: NasNumberRefusal[] = [];
+    const text = takenText(event, this.typed(), this.marks, (next) => {
+      if (!this.changeable()) return false;
+      const refusal = this.refusal(next);
+      if (refusal) why.push(refusal);
+      return refusal === null;
+    });
     if (text !== null) this.write(text, false);
+    else if (why[0]) this.refused.emit(why[0]);
   }
 
   /** Takes a text as the amount, as a person's change. */
@@ -163,7 +175,7 @@ export class NasMoneyBox extends NasControlState implements FormValueControl<num
   /** Sets the amount from a text. */
   writeValueText(text: string): boolean {
     const plain = ungroupedText(text, this.marks);
-    if (!this.changeable() || !this.takes(plain)) return false;
+    if (!this.changeable() || this.refusal(plain) !== null) return false;
     this.write(plain, true);
     this.before = undefined;
     this.noteTouched();

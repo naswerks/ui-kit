@@ -44,7 +44,7 @@
   <nas-list-panel [at]="trigger" [open]="open()" [placement]="placement()" [width]="variant() === 'pill' ? '16rem' : 'trigger'"
                   [listId]="listId" [label]="label()" part="multi-select-list" [testId]="testId()" [options]="shownOptions()" [key]="key()" [picked]="picked()"
                   [multi]="true" mark="checkbox" [row]="rowTemplate()?.template ?? null" [lead]="lead()" [search]="searching()"
-                  [empty]="searching() ? words.empty : null" [busy]="waiting() ? listWords.loading : null" [failed]="loadFailed()"
+                  [empty]="searching() ? words.empty : null" [emptyHeard]="true" [busy]="waiting() ? listWords.loading : null" [failed]="loadFailed()"
                   (retry)="askAgain()" (pick)="onPick($event)" (dismiss)="close($event !== 'outside')">
     @if (searching()) {
       <input panel-search type="text" size="1" class="input input-sm sticky top-0 z-[1] mb-1 w-full" autocomplete="off" spellcheck="false"

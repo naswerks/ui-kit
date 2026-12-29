@@ -33,6 +33,8 @@ parts:
     desc: 'The loading message.'
   - name: 'list-failed'
     desc: 'The error message.'
+  - name: 'list-empty'
+    desc: 'The message when there are no options.'
   - name: 'list-retry'
     desc: 'The Retry button.'
   - name: 'placeholder'
@@ -54,7 +56,7 @@ testIds:
     desc: 'The Retry button.'
 kind: 'part'
 since: '0.1.0'
-changed: '0.10.0'
+changed: '0.11.0'
 card:
   example: 'multi-select-roles'
 ---
@@ -76,7 +78,7 @@ multi-select-none
 ## Remove buttons
 
 Set `removable` to add a remove button to each selected option. A click removes that option, and the list stays as it is, open or closed.
-A locked option has no remove button.
+A locked option has no remove button. A selected value that is no longer an option has one too, so the user can remove it there.
 
 ```example
 multi-select-removable
@@ -119,4 +121,4 @@ The remove buttons are for a mouse or a finger. With the keyboard, open the list
 ## Accessibility
 
 Screen readers hear the label with everything that is selected. Locked options and options that are no longer available say so.
-Each remove button is named after its option, such as "Remove Admin".
+Each remove button is named after its option, such as "Remove Admin". Screen readers also hear when a search leaves no options.

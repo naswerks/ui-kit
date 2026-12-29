@@ -19,7 +19,7 @@
       <nas-option-list ngListbox #searchList="ngListbox" focusMode="activedescendant" selectionMode="explicit" tabindex="-1" [multi]="multi()"
                        [softDisabled]="!skipDisabled()" [id]="listId()" [attr.aria-label]="label()" [attr.data-part]="part()" [nasTestId]="panelId()"
                        [value]="value()" (valueChange)="onValueChange($event)" (keydown)="onListKeydown($event)" [options]="options()" [key]="key()"
-                       [mark]="mark()" [highlight]="highlight()" [row]="row()" [empty]="empty()" [more]="more()" [picked]="picked()" [lead]="lead()" [busy]="busy()" [failed]="failed()"
+                       [mark]="mark()" [highlight]="highlight()" [row]="row()" [empty]="empty()" [emptyHeard]="emptyHeard()" [more]="more()" [picked]="picked()" [lead]="lead()" [busy]="busy()" [failed]="failed()"
                        [wrap]="wrap()" [testId]="testId()" />
     </div>
   } @else if (inPopup) {
@@ -28,14 +28,14 @@
                      focusMode="activedescendant" selectionMode="explicit" tabindex="-1" [multi]="multi()" [softDisabled]="!skipDisabled()"
                      [id]="listId()" [attr.aria-label]="label()" [attr.data-part]="part()" [nasTestId]="panelId()" [value]="value()" (valueChange)="onValueChange($event)"
                      (keydown)="onListKeydown($event)" (mousedown)="$event.preventDefault()" [extraClass]="panelClass()"
-                     [options]="options()" [key]="key()" [mark]="mark()" [highlight]="highlight()" [row]="row()" [empty]="empty()" [more]="more()"
+                     [options]="options()" [key]="key()" [mark]="mark()" [highlight]="highlight()" [row]="row()" [empty]="empty()" [emptyHeard]="emptyHeard()" [more]="more()"
                      [picked]="picked()" [lead]="lead()" [busy]="busy()" [failed]="failed()" [wrap]="wrap()" [testId]="testId()" />
   } @else {
     <!-- At a point: the list takes focus and owns its keys. -->
     <nas-option-list ngListbox focusMode="activedescendant" selectionMode="explicit" tabindex="0" [multi]="multi()" [softDisabled]="!skipDisabled()"
                      [id]="listId()" [attr.aria-label]="label()" [attr.data-part]="part()" [nasTestId]="panelId()" [value]="value()" (valueChange)="onValueChange($event)"
                      (keydown)="onOwnKeydown($event); onListKeydown($event)" [extraClass]="panelClass()"
-                     [options]="options()" [key]="key()" [mark]="mark()" [highlight]="highlight()" [row]="row()" [empty]="empty()" [more]="more()"
+                     [options]="options()" [key]="key()" [mark]="mark()" [highlight]="highlight()" [row]="row()" [empty]="empty()" [emptyHeard]="emptyHeard()" [more]="more()"
                      [picked]="picked()" [lead]="lead()" [busy]="busy()" [failed]="failed()" [wrap]="wrap()" [testId]="testId()" />
   }
 </ng-template>

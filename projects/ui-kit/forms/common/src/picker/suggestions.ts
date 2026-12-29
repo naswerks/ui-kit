@@ -32,6 +32,7 @@ export class Suggestions<T> {
     readonly options: readonly NasOption<T>[];
   } | null>(null);
   private readonly isAsking = signal(false);
+  private readonly isPausing = signal(false);
   private readonly hasFailed = signal(false);
   private readonly remembered = signal<ReadonlyMap<string, NasOption<T>>>(new Map());
   private timer: ReturnType<typeof setTimeout> | undefined;
@@ -43,6 +44,17 @@ export class Suggestions<T> {
   readonly failed = this.hasFailed.asReadonly();
   /** Every option answered so far, by its key. */
   readonly seen = this.remembered.asReadonly();
+  /**
+   * The options in hand are the ones for the text in the box: no ask waits for the typing to pause and none is out, and under
+   * `suggest` its last answer is for this text.
+   */
+  readonly settled = computed(() => {
+    if (this.isPausing() || this.isAsking()) return false;
+    const suggest = this.picker.suggest();
+    if (!suggest) return true;
+    const last = this.last();
+    return last !== null && last.suggest === suggest && last.text === this.picker.text();
+  });
   /** The host's last answer; none under a function that has not answered yet. */
   readonly answers = computed((): readonly NasOption<T>[] => {
     const last = this.last();
@@ -71,6 +83,7 @@ export class Suggestions<T> {
   /** A person typed: ask for the text once the typing pauses, the earlier ask let go. */
   askSoon(text: string): void {
     this.stop();
+    this.isPausing.set(true);
     this.timer = setTimeout(() => void this.ask(text), this.delayMs);
   }
 
@@ -97,10 +110,12 @@ export class Suggestions<T> {
     this.asked?.abort();
     this.asked = null;
     this.isAsking.set(false);
+    this.isPausing.set(false);
   }
 
   private async ask(text: string): Promise<void> {
     this.timer = undefined;
+    this.isPausing.set(false);
     this.picker.asked(text);
     const suggest = this.picker.suggest();
     if (!suggest) return;

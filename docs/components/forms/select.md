@@ -37,6 +37,8 @@ parts:
     desc: 'The loading message.'
   - name: 'list-failed'
     desc: 'The error message.'
+  - name: 'list-empty'
+    desc: 'The message when there are no options.'
   - name: 'list-retry'
     desc: 'The Retry button.'
 testIds:
@@ -56,7 +58,7 @@ testIds:
     desc: 'The Retry button.'
 kind: 'part'
 since: '0.1.0'
-changed: '0.6.0'
+changed: '0.11.0'
 card:
   example: 'select-field'
 ---
@@ -142,4 +144,5 @@ stays on the button, so the keyboard doesn't cover the list.
 
 ## Accessibility
 
-It's a `combobox` named by its label and the selected option. Screen readers hear when options are loading or can't be loaded.
+It's a `combobox` named by its label and the selected option. Screen readers hear when options are loading or can't be loaded, and when
+the list has no options.

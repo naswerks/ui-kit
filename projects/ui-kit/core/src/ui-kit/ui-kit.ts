@@ -256,6 +256,10 @@ export interface NasWords {
     readonly search: string;
     /** The line when nothing matches the search. */
     readonly empty: string;
+    /** The name of the menu of an item's actions. */
+    readonly actions: (item: string) => string;
+    /** What a screen reader hears on a tree whose items have actions: the key that opens them. */
+    readonly actionsHint: string;
   };
   readonly reorder: {
     /** An item's drag handle. */

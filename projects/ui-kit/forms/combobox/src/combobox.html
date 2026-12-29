@@ -9,6 +9,6 @@
   <nas-list-panel [at]="field" [open]="showList()" [placement]="placement()" width="exact" [listId]="listId" [label]="label()"
                   part="combobox-list" [testId]="testId()" [options]="shownOptions()" [key]="key()" [picked]="pickedKeys()" mark="none" [highlight]="moved()"
                   [start]="start()" [more]="more()" [row]="rowTemplate()?.template ?? null" [lead]="typedRow()" [busy]="busy()"
-                  [failed]="loadFailed()" (retry)="askAgain()"
+                  [failed]="loadFailed()" [empty]="noMatch()" [emptyHeard]="true" (retry)="askAgain()"
                   (pick)="onPick($event)" (dismiss)="close()" />
 </ng-template>

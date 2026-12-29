@@ -24,7 +24,8 @@ export type NasHeadingLevel = 1 | 2 | 3 | 4 | 5 | 6;
  * The header of a dialog, with an icon, a title and a close button.
  *
  * The primary role's tint
- * at 10 % with its edge at 20 %, one line high. `[band-badges]` projects a kind or a version beside the title.
+ * at 10 % with its edge at 20 %, one line high. `[band-badges]` projects a kind or a version beside the title, and
+ * `[band-actions]` buttons at the end of the line, before the close button.
  *
  * The title is a heading at `level` (an `h3` unless the dialog around it says otherwise) with an id of its own (`headingId`). The
  * band names the dialog it heads by it, a `<dialog>` or an element with a dialog's role, unless that dialog has a name of its own
@@ -53,6 +54,8 @@ export class NasModalBand {
   readonly dismissDisabled = input(false, { transform: booleanAttribute });
   /** Why the close button is disabled. Shown as a tooltip. @default null */
   readonly dismissReason = input<string | null>(null);
+  /** Removes the close button, for a dialog that only its own buttons close. @default false */
+  readonly dismissHidden = input(false, { transform: booleanAttribute });
   /** The user clicked the close button. */
   readonly dismiss = output<void>();
 

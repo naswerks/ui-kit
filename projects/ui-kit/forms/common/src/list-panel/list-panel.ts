@@ -122,6 +122,8 @@ export class NasListPanel<T = unknown> {
   readonly start = input<'first' | 'last' | null>(null);
   /** The message when there are no options. @default null */
   readonly empty = input<string | null>(null);
+  /** Gives the message for no options an ID (`{list}-empty`) and hides it from the list, for a control that is described by it. @default false */
+  readonly emptyHeard = input<boolean>(false);
   /** How many more options there are. @default 0 */
   readonly more = input<number>(0);
   /** Lets long labels use more than one line. @default false */

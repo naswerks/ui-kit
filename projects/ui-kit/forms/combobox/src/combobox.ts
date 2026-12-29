@@ -30,6 +30,7 @@ import {
 } from '@naswerks/ui-kit/core';
 import {
   ɵcutLineId as cutLineId,
+  ɵemptyLineId as emptyLineId,
   ɵfailedLineId as failedLineId,
   NasControlState,
   NasListPanel,
@@ -76,7 +77,8 @@ const TYPED = '\u0000typed';
  * list shows the answers as given. While an ask is out the box is busy and the list's last line says so (never an option). When one
  * fails the list says that too, over a Retry row the arrows reach, and the text box is described by the line. `query` tells the host
  * each text asked for, for a host that loads the options itself and sets `loading`. `typed` adds a row, "Use …", while the text names
- * no option: taking it keeps the text as typed.
+ * no option: taking it keeps the text as typed. `noMatchText` is a line the list shows, once the typing has paused, while the text
+ * matches no suggestion: it is no option, and the text box is described by it.
  *
  * A form control: it binds through `[formField]`, a reactive `FormControl`, `[(ngModel)]` or `[(value)]`. Typing is `typing`; a
  * pick, or the text as a person leaves the box, is `committed`; a value the program set fires neither, and asks for nothing.
@@ -124,6 +126,8 @@ export class NasCombobox extends NasPickerInputs<string> implements FormValueCon
   readonly pattern = input<readonly RegExp[]>([]);
   /** Shows an option to use the text as typed. @default false */
   readonly typed = input(false, { transform: booleanAttribute });
+  /** A message the list shows when no suggestion matches the text. @default null */
+  readonly noMatchText = input<string | null>(null);
   /** The text the user typed, after they stop typing. */
   readonly query = output<string>();
   /** The user picked a suggestion. */
@@ -139,7 +143,10 @@ export class NasCombobox extends NasPickerInputs<string> implements FormValueCon
   protected readonly listId = inject(NasIds).next('nas-combobox');
   protected readonly rowTemplate = contentChild(NasRow);
   protected readonly fieldClass = computed(() => FIELD[this.variant()][this.size()]);
+  /** A person wants the list: they typed, pressed the box or Arrow Down, and have not closed it or left. It shows once it has something to show. */
   private readonly shown = signal(false);
+  /** The engine's open state is being written to follow what the list has to show: that write is no person's closing. */
+  private following = false;
   /** Whether the list is open. */
   readonly open = computed(() => this.showList());
   /** The arrows moved into the list since the text last changed: only now does the keyboard's place show, and Enter take it. */
@@ -182,19 +189,29 @@ export class NasCombobox extends NasPickerInputs<string> implements FormValueCon
     if (!this.typed() || !text.trim() || this.shownOptions().some((option) => option.value === text)) return null;
     return { key: TYPED, label: this.words.useTyped(text), picked: false, partly: false, mark: 'none' };
   });
+  /**
+   * The line for a text no suggestion matches: the host's words, once the typing has paused and the options in hand are the ones for
+   * the text. Never while they load or after they could not be loaded, and never for an empty box.
+   */
+  protected readonly noMatch = computed(() => {
+    const words = this.noMatchText();
+    if (!words || !this.text().trim() || this.shownOptions().length > 0 || this.waiting() || this.loadFailed()) return null;
+    return this.suggestions.settled() ? words : null;
+  });
   protected readonly showList = computed(
     () =>
       this.shown() &&
       this.changeable() &&
-      (this.shownOptions().length > 0 || this.busy() !== null || this.loadFailed() || this.typedRow() !== null),
+      (this.shownOptions().length > 0 || this.busy() !== null || this.loadFailed() || this.typedRow() !== null || this.noMatch() !== null),
   );
   /**
    * What the open list's last line says is heard, not only seen: the text box is described by the line that says the suggestions could
-   * not be loaded, or by the one that says how many more there are.
+   * not be loaded, by the one that says nothing matches, or by the one that says how many more there are.
    */
   protected readonly describedBy = computed(() => {
     if (!this.showList()) return null;
     if (this.loadFailed()) return failedLineId(this.listId);
+    if (this.noMatch() !== null) return emptyLineId(this.listId);
     return this.more() > 0 ? cutLineId(this.listId) : null;
   });
 
@@ -205,12 +222,17 @@ export class NasCombobox extends NasPickerInputs<string> implements FormValueCon
   constructor() {
     super();
     // The engine's open state follows whether the list shows: typing opens it, but with no option to show it stays shut (and says
-    // so). The one writer, so the two never part.
+    // so). The one writer, so the two never part. A list shut for having nothing to show is still wanted: it opens when the
+    // suggestions for the text arrive.
     let wasShown = false;
     effect(() => {
       const shown = this.showList();
       const engine = this.engine();
-      if (engine && engine.expanded() !== shown) engine.expanded.set(shown);
+      if (engine && engine.expanded() !== shown) {
+        this.following = true;
+        engine.expanded.set(shown);
+        this.following = false;
+      }
       if (shown !== wasShown) {
         wasShown = shown;
         if (shown) this.opened.emit();
@@ -270,6 +292,7 @@ export class NasCombobox extends NasPickerInputs<string> implements FormValueCon
 
   /** The engine opened or closed the list (typing, Escape, focus leaving). */
   protected onExpanded(expanded: boolean): void {
+    if (this.following) return;
     if (expanded) this.shown.set(true);
     else this.close();
   }
@@ -283,9 +306,12 @@ export class NasCombobox extends NasPickerInputs<string> implements FormValueCon
     this.suggestions.askNow();
   }
 
-  /** After the engine heard the key: Tab closes the list, and what any other of the list's keys did is drawn before the next one comes. */
+  /**
+   * After the engine heard the key: Tab and Escape close the list, also one that is wanted and has nothing to show yet, and what any
+   * other of the list's keys did is drawn before the next one comes.
+   */
   protected onKeydown(event: KeyboardEvent): void {
-    if (event.key === 'Tab') this.close();
+    if (event.key === 'Tab' || event.key === 'Escape') this.close();
     else if (this.showList() && (event.key === 'Enter' || NasPickerInputs.moves(event))) this.settle();
   }
 

@@ -67,6 +67,7 @@ If you need `inject()`, pass a function that returns the options.
 | `--nas-z-dock`, `--nas-z-menu`, `--nas-z-popover` | The stacking order of the dock, menus and popovers.                                                                    |
 | `--ink-{role}`                                    | The text version of a theme color. See [Colors](themes.md#colors).                                                     |
 | `--nas-field-label-width`                         | The width of a [field](../../components/forms/field.md#label-beside-the-control)'s label when it's beside the control. |
+| `--nas-side-panel-width`                          | The width of a [side panel](../../components/overlays/side-panel.md#your-own-width), such as `40%`.                    |
 | `--field-tone`                                    | With `refinements.css`: the color of an input's border and focus ring. It's your primary color unless you set it.      |
 
 ## Your own styles
