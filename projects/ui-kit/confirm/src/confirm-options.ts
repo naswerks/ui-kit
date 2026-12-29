@@ -18,6 +18,8 @@ export interface NasConfirmOptions<T = unknown> {
   readonly affected?: readonly string[];
   /** A text the user has to type before they can confirm. */
   readonly phrase?: string | null;
+  /** Accepts `phrase` in capital or small letters. Without it, the text has to match exactly. */
+  readonly phraseAnyCase?: boolean;
   /** Keeps the confirm button disabled until this signal is true or this promise settles, even if it fails. */
   readonly ready?: Signal<boolean> | Promise<unknown> | null;
   // The act itself. The confirmation stays open while it runs (busy, a second press refused, none of its doors closing it), shows

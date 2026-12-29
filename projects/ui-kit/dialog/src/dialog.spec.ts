@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, signal, viewChild } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { NasDialog } from './dialog';
-import { NasSidePanel } from '@naswerks/ui-kit/side-panel';
+import { NasSidePanel, type NasSidePanelWidth } from '@naswerks/ui-kit/side-panel';
 
 @Component({
   imports: [NasDialog, NasSidePanel],
@@ -12,14 +12,18 @@ import { NasSidePanel } from '@naswerks/ui-kit/side-panel';
       context="docs-main"
       testId="rename"
       [busy]="busy()"
+      [closable]="closable()"
       (opened)="events.push('opened')"
       (closed)="events.push('closed')"
     >
+      <button dialog-header-actions type="button" class="btn btn-ghost btn-sm" data-testid="rename-history">History</button>
       <p>Pick a new name.</p>
       <button dialog-actions type="button" class="btn btn-primary">Rename</button>
     </nas-dialog>
-    <nas-side-panel heading="Filters" testId="filters" [modal]="modal()" side="start"
-      ><p>Kinds</p>
+    <nas-side-panel heading="Filters" testId="filters" [modal]="modal()" side="start" [width]="width()"
+      ><button panel-icon type="button" class="btn btn-ghost btn-sm" data-testid="filters-back" (click)="events.push('back')">Back</button>
+      <button panel-header-actions type="button" class="btn btn-ghost btn-sm" data-testid="filters-reset">Reset</button>
+      <p>Kinds</p>
       <nas-dialog #inner heading="Save the filters" testId="inner"><button type="button" data-testid="inside">Save</button></nas-dialog>
     </nas-side-panel>
   `,
@@ -29,7 +33,9 @@ class Host {
   readonly panel = viewChild.required(NasSidePanel);
   readonly inner = viewChild.required<NasDialog>('inner');
   readonly busy = signal(false);
+  readonly closable = signal(true);
   readonly modal = signal(true);
+  readonly width = signal<NasSidePanelWidth>('md');
   readonly events: string[] = [];
 }
 
@@ -143,6 +149,60 @@ describe('nas-dialog', () => {
     expect(host.dialog().open()).toBe(false);
   });
 
+  it('not closable: it has no close mark and refuses Escape and the backdrop, a repeated Escape too; its own button closes it', async () => {
+    const { host, el, settle, dialog } = await render();
+    host.closable.set(false);
+    host.dialog().show();
+    await settle();
+    expect(el.querySelector('[data-testid="rename-close"]'), 'no close mark is drawn').toBeNull();
+    escape(dialog);
+    escape(dialog);
+    const request = new Event('cancel', { cancelable: true });
+    dialog.dispatchEvent(request);
+    expect(request.defaultPrevented).toBe(true);
+    const backdrop = dialog.querySelector<HTMLButtonElement>('[data-part="dialog-backdrop"] button')!;
+    expect(backdrop.disabled).toBe(true);
+    const press = new MouseEvent('click', { bubbles: true, cancelable: true });
+    backdrop.dispatchEvent(press);
+    await settle();
+    expect(host.dialog().open()).toBe(true);
+    expect(dialog.hasAttribute('aria-busy'), 'held, and not busy').toBe(false);
+    host.dialog().close();
+    await settle();
+    expect(host.dialog().open(), "the page's own close").toBe(false);
+    expect(host.events).toEqual(['opened', 'closed']);
+  });
+
+  it('closable again, its three doors open; busy still holds a dialog that is closable', async () => {
+    const { host, el, settle, dialog } = await render();
+    host.closable.set(false);
+    host.dialog().show();
+    await settle();
+    host.closable.set(true);
+    await settle();
+    expect(el.querySelector('[data-testid="rename-close"]')).not.toBeNull();
+    host.busy.set(true);
+    await settle();
+    escape(dialog);
+    expect(host.dialog().open()).toBe(true);
+    host.busy.set(false);
+    await settle();
+    escape(dialog);
+    await settle();
+    expect(host.dialog().open()).toBe(false);
+  });
+
+  it('its own buttons stand in the header before the close mark, by their part', async () => {
+    const { host, el, settle } = await render();
+    host.dialog().show();
+    await settle();
+    const actions = el.querySelector('[data-testid="rename"] [data-part="band-actions"]')!;
+    const history = actions.querySelector('[data-testid="rename-history"]')!;
+    const close = el.querySelector('[data-testid="rename-close"]')!;
+    expect(history.textContent).toBe('History');
+    expect(history.compareDocumentPosition(close) & Node.DOCUMENT_POSITION_FOLLOWING, 'the close mark comes last').toBeTruthy();
+  });
+
   it('sets nothing on the page body as it opens and closes', async () => {
     const { host, settle } = await render();
     const before = document.body.getAttributeNames().map((name) => `${name}=${document.body.getAttribute(name)}`);
@@ -195,6 +255,36 @@ describe('nas-side-panel', () => {
     expect(panel.classList.contains('modal-start')).toBe(true);
     expect(panel.getAttribute('aria-labelledby')).toBe(panel.querySelector('[data-testid="filters-title"]')!.id);
     expect(panel.querySelector('[data-part="side-panel-backdrop"]')).not.toBeNull();
+  });
+
+  it('its header takes a button before the heading and buttons before the close mark', async () => {
+    const fixture = TestBed.createComponent(Host);
+    fixture.detectChanges();
+    const panel = (fixture.nativeElement as HTMLElement).querySelector<HTMLDialogElement>('[data-testid="filters"]')!;
+    fixture.componentInstance.panel().show();
+    fixture.detectChanges();
+    const back = panel.querySelector<HTMLButtonElement>('[data-part="band-icon"] [data-testid="filters-back"]')!;
+    const title = panel.querySelector('[data-testid="filters-title"]')!;
+    const reset = panel.querySelector('[data-part="band-actions"] [data-testid="filters-reset"]')!;
+    const close = panel.querySelector('[data-testid="filters-close"]')!;
+    expect(back.compareDocumentPosition(title) & Node.DOCUMENT_POSITION_FOLLOWING, 'the back button leads the heading').toBeTruthy();
+    expect(title.compareDocumentPosition(reset) & Node.DOCUMENT_POSITION_FOLLOWING, 'its buttons follow the heading').toBeTruthy();
+    expect(reset.compareDocumentPosition(close) & Node.DOCUMENT_POSITION_FOLLOWING, 'the close mark comes last').toBeTruthy();
+    back.click();
+    expect(fixture.componentInstance.events).toContain('back');
+  });
+
+  it("each width is the host's --nas-side-panel-width where one is set, and its own otherwise", async () => {
+    const fixture = TestBed.createComponent(Host);
+    fixture.detectChanges();
+    const box = (fixture.nativeElement as HTMLElement).querySelector<HTMLElement>('[data-testid="filters"] [data-part="side-panel"]')!;
+    const widths: Record<NasSidePanelWidth, string> = { sm: '20rem', md: '24rem', lg: '32rem', xl: '40rem' };
+    for (const [width, own] of Object.entries(widths) as [NasSidePanelWidth, string][]) {
+      fixture.componentInstance.width.set(width);
+      fixture.detectChanges();
+      expect(box.classList.contains(`w-[var(--nas-side-panel-width,${own})]`), width).toBe(true);
+      expect(box.classList.contains('max-w-full'), 'never wider than the screen').toBe(true);
+    }
   });
 
   it('beside the page: no backdrop, the page stays usable, and Escape closes it', async () => {
