@@ -64,7 +64,7 @@ table-blocks
 ## Measured
 
 The kit's repository has a script that draws the same rows in the kit's table and in a leading enterprise data grid, in one Angular
-application, and measures both in Chrome. These are its results from December 29, 2026, with that grid's free edition, on an 8-core server. In every row,
+application, and measures both in Chrome. These are its results with that grid's free edition, on an 8-core server. In every row,
 less is better.
 
 | What was measured                                           | The kit           | The other grid     |
