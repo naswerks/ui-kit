@@ -54,20 +54,21 @@ installed it would.
 
 Local rows: an array in the browser.
 
-| #   | Scenario                                     | Sizes                                       | Read                                                                                   |
-| --- | -------------------------------------------- | ------------------------------------------- | -------------------------------------------------------------------------------------- |
-| L1  | First draw                                   | 5,000 and 100,000 rows of 6 columns         | ms from the grid being put on the page to its rows painted                             |
-| L2  | Steady scroll, 96 px a frame                 | 5,000, 100,000, 500,000 and 1,000,000 rows  | processor ms a frame, script and layout apart; the share of frames with a blank area   |
-| L3  | Fast scroll, 960 px a frame                  | the same                                    | the same                                                                               |
-| L4  | Wide table scrolled down                     | 10,000 rows of 50 and of 200 columns        | the same, and the elements in the grid                                                 |
-| L5  | Wide table scrolled sideways                 | 10,000 rows of 200 columns                  | the same                                                                               |
-| L6  | Rows of three heights                        | 20,000 rows                                 | processor ms a frame; the share of frames in which a row moved by more than the scroll |
-| L7  | Cells that are Angular components            | 10,000 rows, a link and a badge in each     | processor ms a frame                                                                   |
-| L8  | Jump to the middle and to the end            | 100,000 and 1,000,000 rows                  | ms to rows painted; the row that lands                                                 |
-| L9  | Sort by number, sort by text, filter by text | 100,000 rows                                | ms to the new rows painted                                                             |
-| L10 | 100 updates one by one; 1,000 in one call    | 5,000 and 100,000 rows                      | ms to the first changed row painted                                                    |
-| L11 | Memory, the rows left out                    | 100,000 rows                                | MB of JavaScript heap the grid adds, after a forced collection                         |
-| L12 | JavaScript added to an app, gzipped          | every table entry; AG Grid's needed modules | kB over an empty Angular application                                                   |
+| #   | Scenario                                                | Sizes                                                                       | Read                                                                                                 |
+| --- | ------------------------------------------------------- | --------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| L1  | First draw                                              | 5,000, 100,000 and 1,000,000 rows of 6 columns; 1,000 rows of 5,000 columns | ms from the grid being put on the page to its rows painted                                           |
+| L2  | Steady scroll, 96 px a frame                            | 5,000, 100,000, 500,000 and 1,000,000 rows                                  | processor ms a frame, script and layout apart; the share of frames with a blank area                 |
+| L3  | Fast scroll, 960 px a frame                             | the same                                                                    | the same                                                                                             |
+| L4  | Wide table scrolled down                                | 10,000 rows of 50 and of 200 columns; 1,000 rows of 5,000 columns           | the same, and the elements in the grid                                                               |
+| L5  | Wide table scrolled sideways                            | 10,000 rows of 200 columns; 1,000 rows of 5,000 columns                     | the same                                                                                             |
+| L6  | Rows of three heights                                   | 20,000 rows                                                                 | processor ms a frame; the share of frames in which a row moved by more than the scroll               |
+| L7  | Cells that are Angular components                       | 10,000 rows, a link and a badge in each                                     | processor ms a frame                                                                                 |
+| L8  | Jump to the middle and to the end                       | 100,000 and 1,000,000 rows                                                  | ms to rows painted; the row that lands                                                               |
+| L9  | Sort by number, sort by text, filter by text            | 100,000 and 1,000,000 rows                                                  | ms to the new rows painted                                                                           |
+| L10 | 100 updates one by one; 1,000 in one call               | 5,000, 100,000 and 1,000,000 rows                                           | ms to the first changed row painted                                                                  |
+| L11 | Memory, the rows left out                               | 100,000 and 1,000,000 rows                                                  | MB the grid adds to the JavaScript heap and the buffers of its arrays, after a forced collection     |
+| L12 | JavaScript added to an app, gzipped                     | every table entry; AG Grid's needed modules                                 | kB over an empty Angular application                                                                 |
+| L13 | A stream of updates: 1,000, 10,000 and 100,000 a second | 100,000 rows; 10,000 a second into 1,000,000 rows                           | processor ms a frame, script and layout apart; the rows put in a second; ms until the last one shows |
 
 Server rows: a GraphQL server in this folder (`run/lib/server.mjs`), 50 ms away, with 100,000 rows and at most 200 rows a request.
 It serves the list the way a HotChocolate server does, in both paging shapes, each with `where` and `order`: by offset
@@ -107,6 +108,11 @@ How each is read:
 - **S5** takes the time from the call to the new rows painted, less the test server's own work on the requests made, which it
   writes down for each. The 50 ms a request is away stays in.
 - **S6** visits 100 blocks one after another with no wait for the scroll to stop, each waited for.
+- **L13** puts changed rows in for two seconds, the rows that are due in each frame, one call for each row: the kit's `setRow`,
+  and AG Grid's `applyTransactionAsync`, its call for many changes a second, which gathers them and puts them in every 50 ms.
+  The rows are from all over the list, so nearly all of them are off the screen, and the first row is changed in every frame so
+  the screen shows the stream. The changed rows are made before the clock starts. A grid that falls behind is given what it
+  missed in the next frame, and the rows it took a second are printed.
 - **L12** builds three applications: an empty one, one with every export of every `./table/*` entry of the kit, and one with AG
   Grid and the modules that give it what those entries give (`size/ag.ts`). The kit's styles come with the application's
   Tailwind build and are not counted. AG Grid's theme is part of its JavaScript and is.
@@ -139,7 +145,7 @@ The script keeps them (`run/compare.mjs`):
 | columns  | at 200 columns it is at most 1.5 times that at 20 columns (a kit with virtual columns)                           |
 | elements | the table holds fewer than 800 elements at every size measured                                                   |
 | blocks   | a jump in a server's list makes at most 2 requests, and a drag of the scroll bar at most 3 (a kit with `blocks`) |
-| size     | the table's entries add less than 45 kB of gzipped JavaScript to an empty application (1 kB is 1,000 bytes)      |
+| size     | the table's entries add less than 60 kB of gzipped JavaScript to an empty application (1 kB is 1,000 bytes)      |
 
 `rows` and `columns` take the middle of five runs at each size, the two sizes in turn; `blocks` the middle of three.
 

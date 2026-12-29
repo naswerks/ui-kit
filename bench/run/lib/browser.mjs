@@ -55,7 +55,7 @@ async function launch() {
 
 /**
  * Opens the app on one case in a browser of its own and answers the page's handle: `call` runs one of the page's readings under a
- * cap, `metrics` reads Chromium's own counters, `heap` the JavaScript heap after a forced collection, in MB.
+ * cap, `metrics` reads Chromium's own counters, `heap` the JavaScript heap and the buffers of its arrays after a forced collection, in MB.
  *
  * Once a reading runs out of time the page is taken for hung: every later reading answers `null` at once, so one stuck page costs
  * one cap and no more.
@@ -92,9 +92,11 @@ export async function openPage(site, query) {
   await cdp.send('Performance.enable');
   const counters = async () =>
     Object.fromEntries((await cdp.send('Performance.getMetrics')).metrics.map(({ name, value }) => [name, value]));
+  // The heap alone leaves out what a typed array holds, which is kept beside it: both are counted.
   const collected = async () => {
     await cdp.send('HeapProfiler.collectGarbage');
-    return (await counters()).JSHeapUsedSize / 2 ** 20;
+    const { usedSize, backingStorageSize = 0 } = await cdp.send('Runtime.getHeapUsage');
+    return (usedSize + backingStorageSize) / 2 ** 20;
   };
 
   return {

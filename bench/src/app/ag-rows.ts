@@ -83,6 +83,8 @@ export class AgRows {
       filter: (key, text) => api.setFilterModel({ [key]: { filterType: 'text', type: 'contains', filter: text } }),
       update: (row) => void api.applyTransaction({ update: [row] }),
       updateAll: (rows) => void api.applyTransaction({ update: [...rows] }),
+      // Its call for many changes a second: the grid gathers them and puts them in every 50 ms.
+      stream: (row) => api.applyTransactionAsync({ update: [row] }),
       ids: () => {
         const ids: string[] = [];
         api.forEachNode((node) => {

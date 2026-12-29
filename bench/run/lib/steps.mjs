@@ -121,6 +121,28 @@ export async function runSteps(page, steps, api) {
         put(each.row, { ms: await page.call(DRAW_CAP + SLACK, 'updateAll', 1000, 8_000_001, DRAW_CAP) });
         break;
       }
+      case 'stream': {
+        await home();
+        await page.call(60_000, 'streamReady', each.rate, each.seconds ?? 2);
+        const before = await page.metrics();
+        const run = await page.call(120_000, 'stream');
+        const after = await page.metrics();
+        const late = run ? await page.call(ROWS_CAP + SLACK, 'seen', 1, 'amount', run.last, ROWS_CAP) : null;
+        if (!before || !run || !after) {
+          put(each.row, {});
+          break;
+        }
+        const frame = (name) => ((after[name] - before[name]) * 1000) / run.frames;
+        put(each.row, {
+          cpu: frame('TaskDuration'),
+          script: frame('ScriptDuration'),
+          layout: frame('LayoutDuration') + frame('RecalcStyleDuration'),
+          rate: run.sent / run.seconds,
+          late,
+          frames: run.frames,
+        });
+        break;
+      }
       case 'sort': {
         await home();
         put(each.row, { ms: await page.call(DRAW_CAP + SLACK, 'sort', each.column, 'desc', DRAW_CAP) });

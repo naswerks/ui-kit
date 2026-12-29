@@ -30,42 +30,69 @@ const M = {
   own: { key: 'ms', label: "less the server's own time", unit: ' ms', digits: 0, judged: true },
   kept: { key: 'kept', label: 'rows kept', unit: '', digits: 0, judged: true },
   twice: { key: 'twice', label: 'rows held twice', unit: '', digits: 0 },
+  rate: { key: 'rate', label: 'put in a second', unit: '', digits: 0 },
+  late: { key: 'late', label: 'the last one shows after', unit: ' ms', digits: 0 },
 };
 
 const SCROLL = [M.cpu, M.blank, M.script, M.layout];
 const ROWS_SIZES = [5000, 100_000, 500_000, 1_000_000];
+/** The wide tables: rows by columns. */
+const WIDE = { fifty: sized(10_000, 50), twoHundred: sized(10_000, 200), thousands: sized(1000, 5000) };
+/** The streams of updates: how many a second, into how many rows. */
+const STREAMS = [
+  { rate: 1000, rows: 100_000 },
+  { rate: 10_000, rows: 100_000 },
+  { rate: 100_000, rows: 100_000 },
+  { rate: 10_000, rows: 1_000_000 },
+];
+const streamName = (rate) => `A stream of updates, ${count(rate)} a second`;
 
 /**
  * The rows of the results. `needs` names a part of the kit without which the row reads "not in this kit"; `uses` names one the
  * kit's side is built with when it has it, and says so when it has not. `lands` is the row a jump must show, give or take `within`.
  */
 export const RESULTS = [
-  ...[5000, 100_000].map((n) => ({ id: 'L1', name: 'First draw', size: sized(n), measures: [M.ms] })),
+  ...[5000, 100_000, 1_000_000].map((n) => ({ id: 'L1', name: 'First draw', size: sized(n), measures: [M.ms] })),
+  { id: 'L1', name: 'First draw', size: WIDE.thousands, measures: [M.ms], uses: 'virtual-columns' },
   ...ROWS_SIZES.map((n) => ({ id: 'L2', name: 'Steady scroll, 96 px a frame', size: sized(n), measures: SCROLL })),
   ...ROWS_SIZES.map((n) => ({ id: 'L3', name: 'Fast scroll, 960 px a frame', size: sized(n), measures: SCROLL })),
-  ...[50, 200].map((columns) => ({
+  ...Object.values(WIDE).map((size) => ({
     id: 'L4',
     name: 'Wide table scrolled down',
-    size: sized(10_000, columns),
+    size,
     measures: [...SCROLL, M.elements],
     uses: 'virtual-columns',
   })),
-  { id: 'L5', name: 'Wide table scrolled sideways', size: sized(10_000, 200), measures: [...SCROLL, M.elements], uses: 'virtual-columns' },
+  ...[WIDE.twoHundred, WIDE.thousands].map((size) => ({
+    id: 'L5',
+    name: 'Wide table scrolled sideways',
+    size,
+    measures: [...SCROLL, M.elements],
+    uses: 'virtual-columns',
+  })),
   { id: 'L6', name: 'Rows of three heights', size: sized(20_000), measures: [M.cpu, M.jumps, M.farthest] },
   { id: 'L7', name: 'Cells that are Angular components', size: sized(10_000), measures: [M.cpu] },
   ...[100_000, 1_000_000].flatMap((n) => [
     { id: 'L8', name: 'Jump to the middle', size: sized(n), measures: [M.ms, M.lands], lands: { row: n / 2, within: n / 100 } },
     { id: 'L8', name: 'Jump to the end', size: sized(n), measures: [M.ms, M.lands], lands: { row: n, within: 0 } },
   ]),
-  { id: 'L9', name: 'Sort by number', size: sized(100_000), measures: [M.ms] },
-  { id: 'L9', name: 'Sort by text', size: sized(100_000), measures: [M.ms] },
-  { id: 'L9', name: 'Filter by text', size: sized(100_000), measures: [M.ms] },
-  ...[5000, 100_000].flatMap((n) => [
+  ...[100_000, 1_000_000].flatMap((n) => [
+    { id: 'L9', name: 'Sort by number', size: sized(n), measures: [M.ms] },
+    { id: 'L9', name: 'Sort by text', size: sized(n), measures: [M.ms] },
+    { id: 'L9', name: 'Filter by text', size: sized(n), measures: [M.ms] },
+  ]),
+  ...[5000, 100_000, 1_000_000].flatMap((n) => [
     { id: 'L10', name: '100 updates, one by one', size: sized(n), measures: [M.ms] },
     { id: 'L10', name: '1,000 updates in one call', size: sized(n), measures: [M.ms], needs: 'set-rows' },
   ]),
-  { id: 'L11', name: 'Memory, the rows left out', size: sized(100_000), measures: [M.mb] },
+  ...[100_000, 1_000_000].map((n) => ({ id: 'L11', name: 'Memory, the rows left out', size: sized(n), measures: [M.mb] })),
   { id: 'L12', name: 'JavaScript added to an app, gzipped', size: 'every table entry', measures: [M.kb] },
+  ...STREAMS.map(({ rate, rows }) => ({
+    id: 'L13',
+    name: streamName(rate),
+    size: sized(rows),
+    measures: [M.cpu, M.script, M.layout, M.rate, M.late],
+  })),
   { id: 'S1', name: 'First rows', size: count(SERVER_ROWS), measures: [M.ms], needs: 'blocks', uses: 'graphql' },
   {
     id: 'S2',
@@ -131,6 +158,13 @@ const updates = (n) => [
   { step: 'update', row: keyOf('L10', '100 updates', sized(n)) },
   { step: 'updateAll', row: keyOf('L10', '1,000 updates', sized(n)) },
 ];
+const sorts = (n) => [
+  { step: 'sort', row: keyOf('L9', 'Sort by number', sized(n)), column: 'amount' },
+  { step: 'sort', row: keyOf('L9', 'Sort by text', sized(n)), column: 'name' },
+  { step: 'filter', row: keyOf('L9', 'Filter by text', sized(n)), column: 'name', text: 'Park' },
+];
+const streams = (n) =>
+  STREAMS.filter(({ rows }) => rows === n).map(({ rate }) => ({ step: 'stream', row: keyOf('L13', streamName(rate), sized(n)), rate }));
 const server = (id, name) => keyOf(id, name, count(SERVER_ROWS));
 
 /**
@@ -152,24 +186,44 @@ export const PAGES = [
       ...scrolls(100_000),
       ...jumps(100_000),
       ...updates(100_000),
-      { step: 'sort', row: keyOf('L9', 'Sort by number', sized(100_000)), column: 'amount' },
-      { step: 'sort', row: keyOf('L9', 'Sort by text', sized(100_000)), column: 'name' },
-      { step: 'filter', row: keyOf('L9', 'Filter by text', sized(100_000)), column: 'name', text: 'Park' },
+      ...sorts(100_000),
     ],
   },
   { title: '500,000 rows', query: { rows: 500_000 }, steps: scrolls(500_000) },
-  { title: '1,000,000 rows', query: { rows: 1_000_000 }, steps: [...scrolls(1_000_000), ...jumps(1_000_000)] },
+  {
+    title: '1,000,000 rows',
+    query: { rows: 1_000_000 },
+    steps: [
+      { step: 'draw', row: keyOf('L1', 'First draw', sized(1_000_000)) },
+      { step: 'memory', row: keyOf('L11', 'Memory', sized(1_000_000)) },
+      ...scrolls(1_000_000),
+      ...jumps(1_000_000),
+      ...updates(1_000_000),
+      ...sorts(1_000_000),
+    ],
+  },
+  { title: '100,000 rows, updates streamed', query: { rows: 100_000 }, steps: streams(100_000) },
+  { title: '1,000,000 rows, updates streamed', query: { rows: 1_000_000 }, steps: streams(1_000_000) },
   {
     title: '50 columns',
     query: { rows: 10_000, columns: 50 },
-    steps: [{ step: 'scroll', row: keyOf('L4', 'Wide', sized(10_000, 50)), axis: 'y', px: 96 }],
+    steps: [{ step: 'scroll', row: keyOf('L4', 'Wide', WIDE.fifty), axis: 'y', px: 96 }],
   },
   {
     title: '200 columns',
     query: { rows: 10_000, columns: 200 },
     steps: [
-      { step: 'scroll', row: keyOf('L4', 'Wide', sized(10_000, 200)), axis: 'y', px: 96 },
-      { step: 'scroll', row: keyOf('L5', 'Wide', sized(10_000, 200)), axis: 'x', px: 96 },
+      { step: 'scroll', row: keyOf('L4', 'Wide', WIDE.twoHundred), axis: 'y', px: 96 },
+      { step: 'scroll', row: keyOf('L5', 'Wide', WIDE.twoHundred), axis: 'x', px: 96 },
+    ],
+  },
+  {
+    title: '5,000 columns',
+    query: { rows: 1000, columns: 5000 },
+    steps: [
+      { step: 'draw', row: keyOf('L1', 'First draw', WIDE.thousands) },
+      { step: 'scroll', row: keyOf('L4', 'Wide', WIDE.thousands), axis: 'y', px: 96 },
+      { step: 'scroll', row: keyOf('L5', 'Wide', WIDE.thousands), axis: 'x', px: 96 },
     ],
   },
   {

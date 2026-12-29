@@ -23,6 +23,7 @@ export function localList(): LocalList {
     filter: (_key, text) => void list.setFilter(text.toLowerCase()),
     update: (row) => list.setRow(row),
     updateAll: many ? (rows) => many(list, rows) : null,
+    stream: (row) => list.setRow(row),
     ids: () => list.rows().map((row) => row.id),
   });
   return list;

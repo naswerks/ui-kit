@@ -1,6 +1,6 @@
 import type { Type } from '@angular/core';
 import { CASE, shown } from '../app/case';
-import { ROW_HEIGHT, ROWS, columnsFor } from '../app/data';
+import { ROW_HEIGHT, ROWS, columnsFor, type Row } from '../app/data';
 import { handle } from '../app/handle';
 
 /**
@@ -179,6 +179,11 @@ function shows(n: number, key: string, value: number): boolean {
   const text = row ? (cellOf(row, key)?.textContent ?? '') : '';
   return text.replace(/\D/g, '') === String(value).replace(/\D/g, '');
 }
+
+/** The changed rows of a stream that is about to run, and how many a second it puts in. */
+let queued: { readonly rows: readonly Row[]; readonly perSecond: number } | null = null;
+/** The amount the first row is given in each frame of a stream, counted up from here. */
+const STREAM_MARK = 7_000_001;
 
 const probe = {
   /** Draws the grid and answers the milliseconds until its rows are painted. */
@@ -405,6 +410,51 @@ const probe = {
     const start = performance.now();
     for (let at = 0; at < count; at++) handle.update({ ...ROWS[at]!, amount: mark + at });
     return until(() => shows(1, 'amount', mark), capMs, start);
+  },
+
+  /**
+   * Makes the changed rows of a stream before it runs, so the stream's time is the grid's alone: `perSecond` rows a second for
+   * `seconds`, from all over the list, each with another amount. The same rows on every run.
+   */
+  streamReady(perSecond: number, seconds: number): number {
+    let seed = 11;
+    const next = (): number => (seed = (seed * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff;
+    const rows = Array.from({ length: Math.round(perSecond * seconds) }, (_, at) => ({
+      ...ROWS[Math.floor(next() * ROWS.length) % ROWS.length]!,
+      amount: at,
+    }));
+    queued = { rows, perSecond };
+    return rows.length;
+  },
+
+  /**
+   * Runs the stream made ready: in each frame the rows that are due by then are put in, one call each, and the first row with
+   * them, its amount counted up, so the screen shows the stream. A grid that falls behind is given what it missed in the next
+   * frame. Answers the frames run, the rows put in, the seconds it took and the amount the first row was given last.
+   */
+  async stream(): Promise<{ frames: number; sent: number; seconds: number; last: number } | null> {
+    const stream = queued;
+    queued = null;
+    if (!stream) return null;
+    const first = ROWS[0]!;
+    const start = performance.now();
+    let sent = 0;
+    let frames = 0;
+    let last = STREAM_MARK;
+    while (sent < stream.rows.length) {
+      const due = Math.min(stream.rows.length, Math.ceil(((performance.now() - start) / 1000) * stream.perSecond) + 1);
+      for (; sent < due; sent++) handle.stream(stream.rows[sent]!);
+      last = STREAM_MARK + frames;
+      handle.stream({ ...first, amount: last });
+      frames += 1;
+      await frame();
+    }
+    return { frames, sent, seconds: (performance.now() - start) / 1000, last };
+  },
+
+  /** The milliseconds until the row with a number shows a value in a column. */
+  seen(n: number, key: string, value: number, capMs: number): Promise<number | null> {
+    return until(() => shows(n, key, value), capMs);
   },
 
   /** The same change with one call for all the rows; `null` at once where the grid has no such call. */

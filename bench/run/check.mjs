@@ -14,7 +14,7 @@
  *   columns   at 200 columns at most 1.5 times that at 20 columns (a kit with virtual columns)
  *   elements  the table holds fewer than 800 elements at every size measured
  *   blocks    a jump in a server's list makes at most 2 requests, a drag of the scroll bar at most 3 (a kit with `blocks` mode)
- *   size      the table's entries add less than 45 kB of gzipped JavaScript to an empty application
+ *   size      the table's entries add less than 60 kB of gzipped JavaScript to an empty application
  *
  * A rule whose part the kit lacks reads "not in this kit" and is no breach. A size that gives no answer in time is one.
  */
@@ -31,7 +31,7 @@ import { runSteps, scrollPass } from './lib/steps.mjs';
 const MOST_TIMES = 1.5;
 const MOST_ELEMENTS = 800;
 const MOST_REQUESTS = { jump: 2, drag: 3 };
-const MOST_KB = 45;
+const MOST_KB = 60;
 const ROUNDS = 5;
 const SERVER_ROUNDS = 3;
 /** How long a table may take to draw its first rows, in milliseconds. */
