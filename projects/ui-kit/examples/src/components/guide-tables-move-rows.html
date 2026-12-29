@@ -12,7 +12,7 @@
         <td>{{ row.name }}</td>
         <td>{{ row.owner }}</td>
         <td class="text-end">
-          <nas-menu variant="icon" align="end" [label]="'Move ' + row.name" [items]="moves()[index] ?? []" [testId]="'move-' + row.id"
+          <nas-menu variant="icon" align="end" [label]="'Move ' + row.name" [items]="moves()[index]" [testId]="'move-' + row.id"
                     (picked)="move(index, $event)" />
         </td>
       </tr>
