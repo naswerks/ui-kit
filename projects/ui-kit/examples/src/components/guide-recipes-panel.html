@@ -1,0 +1,26 @@
+<div class="flex h-72 flex-col overflow-hidden rounded-box border border-base-300">
+  <div class="flex items-center justify-between border-b border-base-300 px-3 py-2">
+    <strong>Orders</strong>
+    <button type="button" class="btn btn-sm" [attr.aria-pressed]="wide() ? shown() : null" (click)="toggle(sheet)">Assistant</button>
+  </div>
+  <nas-splitter class="min-h-0 flex-1" storageKey="example.assistant-panel" [size]="35" [minStart]="180" [minEnd]="200"
+                label="Resize the assistant" [presets]="sizes" [collapsed]="wide() && shown() ? null : 'start'">
+    <aside split-start class="h-full bg-base-200 p-3" aria-label="Assistant">
+      @if (wide()) {
+        <ng-container [ngTemplateOutlet]="assistant" />
+      }
+    </aside>
+    <section split-end class="p-4">
+      <p class="m-0 text-sm">42 orders this week. The page stays as it is while the panel comes and goes.</p>
+    </section>
+  </nas-splitter>
+</div>
+<nas-side-panel #sheet heading="Assistant" side="start">
+  @if (!wide()) {
+    <ng-container [ngTemplateOutlet]="assistant" />
+  }
+</nas-side-panel>
+<ng-template #assistant>
+  <p class="m-0 text-sm">Ask about these orders.</p>
+  <input type="text" class="input mt-2 w-full" aria-label="Ask the assistant" placeholder="Ask anything" />
+</ng-template>

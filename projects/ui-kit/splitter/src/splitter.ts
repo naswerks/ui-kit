@@ -12,10 +12,29 @@ import {
   output,
   signal,
 } from '@angular/core';
-import { NasAriaIds, NasIds, NasTestId, ɵinjectWords as injectWords } from '@naswerks/ui-kit/core';
+import {
+  NasAriaIds,
+  NasIds,
+  NasTestId,
+  testIdOf,
+  ɵinjectMovesMenu as injectMovesMenu,
+  ɵinjectWords as injectWords,
+  type ɵMove as Move,
+} from '@naswerks/ui-kit/core';
 
 /** The separator's thickness between the two panes, in pixels: each pane gives half of it. */
 const SEPARATOR_PX = 8;
+
+/** How far a pointer may move between going down and coming up and still be a click, in pixels. */
+const CLICK_SLOP_PX = 3;
+
+/** A size the divider's menu offers by name. */
+export interface NasSplitterPreset {
+  /** The name in the menu, such as "Narrow". */
+  readonly label: string;
+  /** The start panel's size, in percent. */
+  readonly size: number;
+}
 
 /**
  * Two panels with a divider that users can drag.
@@ -26,7 +45,10 @@ const SEPARATOR_PX = 8;
  *
  * The separator is a focusable `separator` naming the start pane (`aria-controls`), with its place in `aria-valuenow` (percent):
  * the arrows move it by `step` (toward the line's start and end in the reading direction, or up and down), Home and End to the least
- * sizes. Its panes are the host's: `[split-start]` and `[split-end]`, each scrolling inside its own box.
+ * sizes. A click on it, with no drag, opens a menu: the host's `presets` by name, then one `step` each way, which stays open so
+ * several steps are several clicks. Its panes are the host's: `[split-start]` and `[split-end]`, each scrolling inside its own box.
+ * With `collapsed`, one pane and the separator are not drawn and the other pane has the whole box; what the hidden pane holds stays
+ * in the page.
  */
 @Component({
   selector: 'nas-splitter',
@@ -52,16 +74,28 @@ export class NasSplitter {
   readonly step = input<number>(5);
   /** Remembers the size in the browser under this key. @default null */
   readonly storageKey = input<string | null>(null);
+  /** Sizes with a name, such as Narrow and Wide. A click on the divider opens a menu of them. @default [] */
+  readonly presets = input<readonly NasSplitterPreset[]>([]);
+  /** Hides one panel and the divider, so the other panel fills the space. The size is kept for when it shows again. @default null */
+  readonly collapsed = input<'start' | 'end' | null>(null);
   /** A name for the divider, for screen readers. @default null */
   readonly label = input<string | null>(null);
-  /** The test ID of the divider. @default null */
+  /** The test ID of the divider. The menu a click opens is `{id}-moves-panel`, and an item is `{id}-moves-option-{item}`. @default null */
   readonly testId = input<string | null>(null);
   /** The user finished resizing. */
   readonly resized = output<number>();
 
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   private readonly view = inject(DOCUMENT).defaultView;
-  private readonly words = injectWords('splitter', { label: 'Resize the panes' });
+  private readonly words = injectWords('splitter', {
+    label: 'Resize the panes',
+    moveLeft: 'Move left',
+    moveRight: 'Move right',
+    moveUp: 'Move up',
+    moveDown: 'Move down',
+  });
+  /** The menu a click on the separator opens. */
+  private readonly moves = injectMovesMenu();
   protected readonly startId = `${inject(NasIds).next('nas-splitter')}-start`;
   protected readonly horizontal = computed(() => this.orientation() === 'horizontal');
   protected readonly name = computed(() => this.label() ?? this.words.label);
@@ -81,8 +115,13 @@ export class NasSplitter {
   protected readonly now = computed(() => Math.round(this.shown()));
   protected readonly least = computed(() => Math.round(this.floor()));
   protected readonly most = computed(() => Math.round(this.ceiling()));
-  protected readonly tracks = computed(() => `calc(${this.shown()}% - ${SEPARATOR_PX / 2}px) ${SEPARATOR_PX}px minmax(0, 1fr)`);
+  /** The box's tracks: both panes and the separator between them, or one track for the pane that is left. */
+  protected readonly tracks = computed(() =>
+    this.collapsed() ? 'minmax(0, 1fr)' : `calc(${this.shown()}% - ${SEPARATOR_PX / 2}px) ${SEPARATOR_PX}px minmax(0, 1fr)`,
+  );
   private drag: { pointer: number; from: number; at: number } | null = null;
+  /** The pointer that is down has moved the divider: the click that ends it opens no menu. */
+  private dragged = false;
 
   constructor() {
     const destroyRef = inject(DestroyRef);
@@ -157,6 +196,7 @@ export class NasSplitter {
     (event.currentTarget as HTMLElement).setPointerCapture?.(event.pointerId);
     (event.currentTarget as HTMLElement).focus();
     this.drag = { pointer: event.pointerId, from: this.horizontal() ? event.clientX : event.clientY, at: this.shown() };
+    this.dragged = false;
   }
 
   protected onPointerMove(event: PointerEvent): void {
@@ -164,6 +204,8 @@ export class NasSplitter {
     const length = this.length();
     if (!drag || drag.pointer !== event.pointerId || !length) return;
     const moved = (this.horizontal() ? event.clientX : event.clientY) - drag.from;
+    if (!this.dragged && Math.abs(moved) <= CLICK_SLOP_PX) return;
+    this.dragged = true;
     const toward = this.horizontal() && this.rtl() ? -moved : moved;
     this.size.set(this.clamp(drag.at + (toward / length) * 100));
   }
@@ -171,6 +213,56 @@ export class NasSplitter {
   protected onPointerUp(event: PointerEvent): void {
     if (!this.drag || this.drag.pointer !== event.pointerId) return;
     this.drag = null;
-    this.settle(this.shown());
+    if (this.dragged) this.settle(this.shown());
+  }
+
+  /** The items of the menu, as the divider stands: each preset, ticked when it is the size, then one step each way. */
+  private menuItems(): Move[] {
+    const presets = this.presets();
+    const back = this.horizontal() ? (this.rtl() ? this.words.moveRight : this.words.moveLeft) : this.words.moveUp;
+    const on = this.horizontal() ? (this.rtl() ? this.words.moveLeft : this.words.moveRight) : this.words.moveDown;
+    return [
+      ...presets.map((preset, index): Move => ({
+        id: `preset-${index}`,
+        label: preset.label,
+        checked: Math.abs(this.clamp(preset.size) - this.shown()) < 0.5,
+        separator: index === presets.length - 1,
+      })),
+      { id: 'back', label: back, disabled: this.shown() <= this.floor() },
+      { id: 'on', label: on, disabled: this.shown() >= this.ceiling() },
+    ];
+  }
+
+  /** A click on the separator, with no drag: the menu of sizes, at the pointer, or at the separator for a click with no pointer. */
+  protected onClick(event: MouseEvent): void {
+    if (this.dragged) {
+      this.dragged = false;
+      return;
+    }
+    const separator = event.currentTarget as HTMLElement;
+    const pick = (id: string): void => {
+      const preset = /^preset-(\d+)$/.exec(id);
+      if (preset) {
+        this.moves.close();
+        const chosen = this.presets()[Number(preset[1])];
+        if (chosen) this.settle(chosen.size);
+        separator.focus({ preventScroll: true });
+        return;
+      }
+      this.settle(this.shown() + (id === 'on' ? this.step() : -this.step()));
+      this.moves.moves(this.menuItems());
+    };
+    this.moves.show({
+      host: separator,
+      at: event.clientX === 0 && event.clientY === 0 ? undefined : { x: event.clientX, y: event.clientY },
+      moves: this.menuItems(),
+      label: this.name(),
+      part: 'split-moves',
+      testId: testIdOf(this.testId(), 'moves'),
+      pick,
+      closed: (refocus) => {
+        if (refocus) separator.focus({ preventScroll: true });
+      },
+    });
   }
 }

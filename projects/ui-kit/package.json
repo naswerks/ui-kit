@@ -1,6 +1,6 @@
 {
   "name": "@naswerks/ui-kit",
-  "version": "0.9.3",
+  "version": "0.10.0",
   "description": "Angular components and directives styled with Tailwind CSS and daisyUI: pickers, form controls, tables, dialogs and page layouts, accessible and server-rendered.",
   "author": "The naswerks authors",
   "license": "MIT",
@@ -110,6 +110,7 @@
     "./forms/date-range": "./forms/date-range/src/public-api.ts",
     "./forms/calendar": "./forms/calendar/src/public-api.ts",
     "./forms/money-box": "./forms/money-box/src/public-api.ts",
+    "./forms/number-box": "./forms/number-box/src/public-api.ts",
     "./forms/bullet-list": "./forms/bullet-list/src/public-api.ts",
     "./lists/tree": "./lists/tree/src/public-api.ts",
     "./lists/reorder": "./lists/reorder/src/public-api.ts",

@@ -263,6 +263,7 @@ const BOXES = [
   ['a combobox over a server', 'combobox', said('assignee'), inPlace(said('assignee')), 'elena sat'],
   ['a combobox', 'combobox', within('combobox-patterns', 'input'), inPlace(within('combobox-patterns', 'input')), 'status:op'],
   ['a money box', 'money-box', within('money-box-price', 'input'), inPlace(within('money-box-price', 'input')), '1234567'],
+  ['a number box', 'number-box', within('number-box-whole', 'input'), inPlace(within('number-box-whole', 'input')), '1234567'],
   ['a filter slot', 'table-working', said('working-search'), inPlace(said('working-search')), 'Order 001'],
   ["a tree's search", 'tree', part('tree-search'), inPlace(part('tree-search')), 'folder 3'],
 ];
@@ -306,6 +307,56 @@ test('tabbed into, a money box holds its amount selected, and what is typed take
     .toEqual([0, 6]);
   await page.keyboard.type('75');
   await expect(box).toHaveValue('75');
+});
+
+test("a click on a chip's remove button takes that option off, the list staying shut or open as it was, focus on the trigger", async ({
+  page,
+}) => {
+  const errors = collectErrors(page);
+  await openAsIs(page, 'multi-select');
+  const trigger = within('multi-select-removable', '[data-part="multi-select-trigger"]')(page);
+  const chips = trigger.locator('.badge');
+  await expect(chips).toHaveText(['Admin', 'Editor', 'Reader']);
+  await expect(trigger.locator('[data-part="multi-select-remove"]'), 'the locked option has none').toHaveCount(2);
+  // Shut: the click is the chip's alone, and the list stays shut.
+  await trigger.getByRole('button', { name: 'Remove Admin' }).click();
+  await expect(chips).toHaveText(['Editor', 'Reader']);
+  await expect(trigger).toHaveAttribute('aria-expanded', 'false');
+  await expect(page.locator('[data-part="multi-select-list"]')).toHaveCount(0);
+  await expect(trigger).toBeFocused();
+  // Open: it stays open, and the option's row is cleared.
+  await page.keyboard.press('ArrowDown');
+  const list = page.locator('[data-part="multi-select-list"]');
+  await expect(list).toBeVisible();
+  await trigger.getByRole('button', { name: 'Remove Editor' }).click();
+  await expect(chips).toHaveText(['Reader']);
+  await expect(trigger).toHaveAttribute('aria-expanded', 'true');
+  await expect(list.getByRole('option', { name: 'Editor' })).toHaveAttribute('aria-selected', 'false');
+  await expect(trigger).toBeFocused();
+  expect(errors).toEqual([]);
+});
+
+test('tabbed into, a number box with a format holds its digits selected, and what is typed takes their place', async ({ page }) => {
+  await openAsIs(page, 'number-box');
+  const box = within('number-box-decimals', 'input[data-part="number-box"]')(page);
+  await expect(box).toHaveValue('72.5 kg');
+  // A box just before it, to tab from: a browser selects the text of a box a person tabs into.
+  await box.evaluate((element) => {
+    const before = document.createElement('input');
+    before.setAttribute('aria-label', 'Before the weight');
+    element.closest('nas-number-box').before(before);
+  });
+  await page.getByLabel('Before the weight').focus();
+  await page.keyboard.press('Tab');
+  await expect(box).toBeFocused();
+  await expect(box).toHaveValue('72.5');
+  await expect
+    .poll(() => box.evaluate((element) => [element.selectionStart, element.selectionEnd]), { message: 'the whole number is selected' })
+    .toEqual([0, 4]);
+  await page.keyboard.type('80');
+  await expect(box).toHaveValue('80');
+  await page.keyboard.press('Tab');
+  await expect(box).toHaveValue('80 kg');
 });
 
 test('typed as fast as keys come, a date keeps every part', async ({ page, browserName }) => {

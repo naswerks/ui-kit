@@ -1,7 +1,14 @@
 import { createDragRef, type DragRef } from '@angular/cdk/drag-drop';
 import { DOCUMENT } from '@angular/common';
 import { DestroyRef, Directive, ElementRef, Injector, afterNextRender, afterRenderEffect, inject, output, untracked } from '@angular/core';
-import { NasIds, addAriaIds, ɵinjectWords as injectWords } from '@naswerks/ui-kit/core';
+import {
+  NasIds,
+  addAriaIds,
+  testIdOf,
+  ɵinjectMovesMenu as injectMovesMenu,
+  ɵinjectWords as injectWords,
+  type ɵMove as Move,
+} from '@naswerks/ui-kit/core';
 import { NasTabs } from '@naswerks/ui-kit/tabs';
 
 /** A moved tab, with its old and new position. */
@@ -17,6 +24,12 @@ export interface NasTabMoved {
  */
 const TOUCH_DELAY_MS = 250;
 
+/** How long a finger rests on a tab, without moving, before the menu of moves opens, in milliseconds. */
+const TOUCH_MENU_MS = 500;
+
+/** How far a resting finger may wander and still be resting, in pixels. */
+const TOUCH_SLOP_PX = 10;
+
 /** The status the directive speaks through, and the instructions that describe each tab: visually hidden. */
 const SAID_CLASS = 'sr-only';
 
@@ -25,11 +38,19 @@ const SAID_CLASS = 'sr-only';
  *
  * The row's tabs
  * are the host's: `moved` says which tab went where, and the host writes its new order (and saves it, if it keeps one). It drags each
- * tab by its hook, `data-part="tab"`.
+ * tab by its hook, `data-part="tab"`. A right-click on a tab, Shift+F10, or a finger that rests on it opens a menu that moves the tab
+ * left, right, to the start or to the end, so a tab moves without a drag too.
  */
 @Directive({
   selector: 'nas-tabs[nasReorderTabs]',
-  host: { '(keydown)': 'onKeydown($event)' },
+  host: {
+    '(keydown)': 'onKeydown($event)',
+    '(contextmenu)': 'onContextMenu($event)',
+    '(pointerdown)': 'onPointerDown($event)',
+    '(pointermove)': 'onPointerMove($event)',
+    '(pointerup)': 'endRest()',
+    '(pointercancel)': 'endRest()',
+  },
 })
 export class NasReorderTabs {
   /** The user moved a tab. */
@@ -40,11 +61,20 @@ export class NasReorderTabs {
   private readonly injector = inject(Injector);
   private readonly doc = inject(DOCUMENT);
   private readonly words = injectWords('reorder', {
+    handle: (item) => `Move ${item}`,
     moved: (item, place, count) => `${item} moved to ${place} of ${count}`,
     tabInstructions: 'Alt+Shift+Left or Right moves the tab.',
+    moveLeft: 'Move left',
+    moveRight: 'Move right',
+    moveToStart: 'Move to start',
+    moveToEnd: 'Move to end',
   });
   /** The instructions' id, from the kit's generator, so a server render and its client agree on it. */
   private readonly hintId = `${inject(NasIds).next('nas-reorder-tabs')}-hint`;
+  /** The menu of moves a tab opens. */
+  private readonly menu = injectMovesMenu();
+  /** A finger resting on a tab: where it went down, and the timer that opens the menu. */
+  private rest: { readonly x: number; readonly y: number; readonly timer: ReturnType<typeof setTimeout> } | null = null;
   private drags: DragRef[] = [];
   private said: HTMLElement | null = null;
   private hint: HTMLElement | null = null;
@@ -56,6 +86,7 @@ export class NasReorderTabs {
       untracked(() => this.attach());
     });
     inject(DestroyRef).onDestroy(() => {
+      this.endRest();
       this.detach();
       this.said?.remove();
       this.hint?.remove();
@@ -80,6 +111,10 @@ export class NasReorderTabs {
       const drag = createDragRef(this.injector, button);
       drag.lockAxis = 'x';
       drag.dragStartDelay = { touch: TOUCH_DELAY_MS, mouse: 0 };
+      drag.started.subscribe(() => {
+        this.endRest();
+        this.menu.close();
+      });
       drag.ended.subscribe(({ dropPoint }) => {
         const from = this.buttons().indexOf(button);
         drag.reset();
@@ -107,8 +142,95 @@ export class NasReorderTabs {
       }).length;
   }
 
-  /** Alt with Shift and the arrow toward the line's start or end moves the focused tab one place. */
+  private tabAt(target: EventTarget | null): HTMLElement | null {
+    return (target as Element | null)?.closest?.<HTMLElement>('[data-part="tab"]') ?? null;
+  }
+
+  /** A right-click on a tab opens its menu of moves at the pointer; the keyboard's context menu key, at the tab's corner. */
+  protected onContextMenu(event: MouseEvent): void {
+    const button = this.tabAt(event.target);
+    if (event.defaultPrevented || !button) return;
+    event.preventDefault();
+    const fromKeyboard = event.button !== 2 && event.clientX === 0 && event.clientY === 0;
+    this.showMoves(button, fromKeyboard ? undefined : { x: event.clientX, y: event.clientY });
+  }
+
+  /** A finger that goes down on a tab and rests there opens the menu of moves, as a right-click does. */
+  protected onPointerDown(event: PointerEvent): void {
+    this.endRest();
+    const button = this.tabAt(event.target);
+    if (event.pointerType !== 'touch' || !button) return;
+    const at = { x: event.clientX, y: event.clientY };
+    const timer = setTimeout(() => {
+      this.rest = null;
+      this.showMoves(button, at);
+    }, TOUCH_MENU_MS);
+    this.rest = { ...at, timer };
+  }
+
+  protected onPointerMove(event: PointerEvent): void {
+    const rest = this.rest;
+    if (rest && Math.hypot(event.clientX - rest.x, event.clientY - rest.y) > TOUCH_SLOP_PX) this.endRest();
+  }
+
+  protected endRest(): void {
+    if (this.rest) clearTimeout(this.rest.timer);
+    this.rest = null;
+  }
+
+  /** The moves a tab can make, in a menu at a point or at the tab's corner. While it is open, no drag begins. */
+  private showMoves(button: HTMLElement, at?: { readonly x: number; readonly y: number }): void {
+    const buttons = this.buttons();
+    const from = buttons.indexOf(button);
+    const tab = this.tabs.tabs()[from];
+    if (from < 0 || !tab || this.menu.open) return;
+    const last = buttons.length - 1;
+    const toward = this.rtl() ? -1 : 1;
+    const to: Readonly<Record<string, number>> = { left: from - toward, right: from + toward, start: 0, end: last };
+    const can = (place: number): boolean => place >= 0 && place <= last && place !== from;
+    const moves: Move[] = [
+      { id: 'left', label: this.words.moveLeft, disabled: !can(to['left']!) },
+      { id: 'right', label: this.words.moveRight, disabled: !can(to['right']!), separator: true },
+      { id: 'start', label: this.words.moveToStart, disabled: !can(0) },
+      { id: 'end', label: this.words.moveToEnd, disabled: !can(last) },
+    ];
+    // A finger still down on the tab must not drag it from under the menu: the delay holds every drag off until the menu is gone.
+    for (const drag of this.drags) drag.dragStartDelay = { touch: Number.MAX_SAFE_INTEGER, mouse: Number.MAX_SAFE_INTEGER };
+    const closed = (refocus: boolean): void => {
+      for (const drag of this.drags) drag.dragStartDelay = { touch: TOUCH_DELAY_MS, mouse: 0 };
+      if (refocus) button.focus({ preventScroll: true });
+    };
+    this.menu.show({
+      host: button,
+      at,
+      moves,
+      label: this.words.handle(tab.label),
+      part: 'tab-moves',
+      testId: testIdOf(this.tabs.testId(), 'moves'),
+      pick: (id) => {
+        this.menu.close();
+        closed(false);
+        const place = to[id];
+        if (place !== undefined && can(place)) this.move(from, place, true);
+        else button.focus({ preventScroll: true });
+      },
+      closed,
+    });
+  }
+
+  /**
+   * Alt with Shift and the arrow toward the line's start or end moves the focused tab one place. Shift+F10 opens the menu of moves,
+   * where the platform sends no context-menu event for it.
+   */
   protected onKeydown(event: KeyboardEvent): void {
+    if (event.key === 'F10' && event.shiftKey) {
+      const tab = this.tabAt(event.target);
+      if (!tab) return;
+      event.preventDefault();
+      event.stopPropagation();
+      this.showMoves(tab);
+      return;
+    }
     if (!event.altKey || !event.shiftKey || (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight')) return;
     const button = (event.target as Element | null)?.closest<HTMLElement>('[data-part="tab"]');
     const from = button ? this.buttons().indexOf(button) : -1;

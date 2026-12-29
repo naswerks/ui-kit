@@ -39,6 +39,27 @@ An option's key is its value, with `_` in place of spaces. To use an attribute o
 
 Every piece inside a component has a `data-part`, such as `select-trigger` or `option-note`. Each component's page lists them.
 
+## Wait for data
+
+A [table](../../components/data/table.md) and a [page state](../../components/feedback/page-state.md) say when their data has arrived, so a
+test waits for that and not for a fixed time:
+
+| Element                | What it has                                                                            |
+| ---------------------- | -------------------------------------------------------------------------------------- |
+| `table[nasTable]`      | `aria-busy="true"` while it loads or refreshes.                                        |
+| `tbody[nasTableState]` | `data-state`: `loading`, `empty`, `error` or `denied`. It has none once the rows show. |
+| `nas-page-state`       | `data-state`: `loading`, `content`, `empty`, `error` or `denied`.                      |
+
+With Playwright, for a table with the test ID `orders`:
+
+```ts
+import { expect, type Page } from '@playwright/test';
+
+export async function ordersLoaded(page: Page): Promise<void> {
+  await expect(page.getByTestId('orders')).not.toHaveAttribute('aria-busy', 'true');
+}
+```
+
 ## Unit tests
 
 jsdom doesn't support dialogs, popovers or layout. Call `installJsdomStandIns()` once in your test setup to fill them in. The

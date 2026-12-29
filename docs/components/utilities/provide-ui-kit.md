@@ -19,6 +19,7 @@ api:
   - 'NasLooks'
   - 'NasBehavior'
   - 'NasTooltipMode'
+  - 'NasToastPosition'
   - 'NasWords'
   - 'NasGivenWords'
   - 'NasFormats'

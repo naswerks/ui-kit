@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import type { NasOption } from '@naswerks/ui-kit/forms/common';
 import { NasMultiSelect } from '@naswerks/ui-kit/forms/multi-select';
-import { multiSelectChips, multiSelectRows, openMultiSelect, toggleInMultiSelect } from './multi-select';
+import { multiSelectChips, multiSelectRows, openMultiSelect, removeFromMultiSelect, toggleInMultiSelect } from './multi-select';
 
 const COUNTRIES: NasOption<string>[] = [
   { value: 'at', label: 'Austria' },
@@ -19,6 +19,16 @@ const COUNTRIES: NasOption<string>[] = [
 class Host {
   readonly countries = COUNTRIES;
   readonly picked = signal<readonly string[]>(['at', 'be']);
+}
+
+@Component({
+  imports: [NasMultiSelect],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `<nas-multi-select label="Countries" [options]="countries" [(value)]="picked" removable />`,
+})
+class RemovableHost {
+  readonly countries = COUNTRIES;
+  readonly picked = signal<readonly string[]>(['at', 'be', 'dk']);
 }
 
 async function settle(fixture: ComponentFixture<unknown>) {
@@ -46,5 +56,17 @@ describe('the multi-select drivers', () => {
     await settle(fixture);
     expect(fixture.componentInstance.picked()).toEqual(['at', 'be', 'ca']);
     expect(multiSelectChips(scope), 'past two picks the trigger shows a count, no chips').toEqual([]);
+  });
+
+  it("a chip's remove button takes its pick off; a chip's label never holds the button's name, and a locked option has no button", async () => {
+    const fixture = TestBed.createComponent(RemovableHost);
+    await settle(fixture);
+    const scope = fixture.nativeElement as HTMLElement;
+    expect(multiSelectChips(scope)).toEqual(['Austria', 'Belgium', 'Denmark']);
+    removeFromMultiSelect(scope, 'Denmark');
+    await settle(fixture);
+    expect(fixture.componentInstance.picked()).toEqual(['at', 'be']);
+    expect(multiSelectChips(scope)).toEqual(['Austria', 'Belgium']);
+    expect(() => removeFromMultiSelect(scope, 'Belgium')).toThrow(/no remove button for "Belgium"/);
   });
 });

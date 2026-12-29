@@ -1,4 +1,4 @@
-import { contrastOfLinear, mixInOklab, oklchToOklab, renderedLab, type NasRendering } from './color';
+import { contrastOfLinear, linearToOklab, mixInOklab, oklchToOklab, renderedLab, type NasRendering } from './color';
 import { NAS_GATE_FLOORS, type NasOklch } from './schemes';
 
 // The share of a role's own color in its ink, in percent, where no theme engine defines the ink: each ink is
@@ -36,12 +36,25 @@ function parseOklch(value: string): NasOklch | null {
   return [Number(m[1]) / (m[2] ? 100 : 1), Number(m[3]), Number(m[4])];
 }
 
-/** Reads the colors from the CSS of a daisyUI theme. */
+/** A hex color as a design system writes it (`#1f5fbf`, `#fff`), as OKLCH, or null for any other form. Its opacity, if it has one, is left out. */
+function parseHex(value: string): NasOklch | null {
+  const m = /^#([0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})$/i.exec(value.trim());
+  if (!m) return null;
+  const digits = m[1]!.length <= 4 ? [...m[1]!].map((digit) => digit + digit).join('') : m[1]!;
+  const linear = [0, 2, 4].map((at) => {
+    const channel = Number.parseInt(digits.slice(at, at + 2), 16) / 255;
+    return channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
+  });
+  const [L, a, b] = linearToOklab([linear[0]!, linear[1]!, linear[2]!]);
+  return [L, Math.hypot(a, b), ((Math.atan2(b, a) * 180) / Math.PI + 360) % 360];
+}
+
+/** Reads the colors from the CSS of a daisyUI theme, each written in `oklch()` or as a hex color. */
 export function plainThemeColors(block: string): NasPlainThemeColors {
   const colors: Record<string, NasOklch> = {};
   for (const m of block.replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/--color-([\w-]+)\s*:\s*([^;}]+)/g)) {
-    const color = parseOklch(m[2]!);
-    if (!color) throw new Error(`--color-${m[1]} is not an oklch() color: the runner reads a theme written in oklch(), as daisyUI's are`);
+    const color = parseOklch(m[2]!) ?? parseHex(m[2]!);
+    if (!color) throw new Error(`--color-${m[1]} is not an oklch() or a hex color: the runner reads a theme written in either`);
     colors[m[1]!] = color;
   }
   return colors;

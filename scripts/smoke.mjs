@@ -179,6 +179,7 @@ const missing = [
   'nas-calendar',
   'nas-calendar-range',
   'nas-money-box',
+  'nas-number-box',
   'nas-bullet-list',
   'nas-tree',
   'nas-reorder-list',

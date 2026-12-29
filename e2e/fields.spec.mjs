@@ -39,6 +39,23 @@ test('a date left half typed says so on its own box; finished, it does not', asy
   await expect(from).not.toHaveAttribute('aria-invalid', 'true');
 });
 
+test("a press on a number box's button changes the number and leaves focus where it is", async ({ page }) => {
+  await openPart(page, 'number-box');
+  const guests = example(page, 'number-box-stepper');
+  const box = guests.getByRole('spinbutton', { name: 'Guests' });
+  const fewer = guests.getByRole('button', { name: 'Decrease' });
+  await expect(box).toHaveValue('2');
+  await guests.getByRole('button', { name: 'Increase' }).click();
+  await expect(box).toHaveValue('3');
+  await expect(box, 'the press took no focus').not.toBeFocused();
+  await box.focus();
+  await fewer.click();
+  await fewer.click();
+  await expect(box).toHaveValue('1');
+  await expect(box, 'focus stays in the box').toBeFocused();
+  await expect(fewer, 'at the least').toBeDisabled();
+});
+
 test('a grouped amount pastes into the money box, and a paste that is none changes nothing', async ({ page }) => {
   await openPart(page, 'money-box');
   const box = example(page, 'money-box-price').getByRole('textbox', { name: 'Price' });

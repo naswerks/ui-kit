@@ -37,6 +37,7 @@ import { NasField } from '@naswerks/ui-kit/forms/field';
 import { NasDateRange } from '@naswerks/ui-kit/forms/date-range';
 import { NasCalendar } from '@naswerks/ui-kit/forms/calendar';
 import { NasMoneyBox } from '@naswerks/ui-kit/forms/money-box';
+import { NasNumberBox } from '@naswerks/ui-kit/forms/number-box';
 import { NasBulletList } from '@naswerks/ui-kit/forms/bullet-list';
 import {
   NasDashboardFrame,
@@ -54,6 +55,7 @@ import { NasFooter, NasMobileMenu, NasNavTree, NasNavbar, NasShell, NasSidebar }
 import { NasThemeMenu, NasThemeRegion } from '@naswerks/ui-kit/theme';
 import { NasExampleAlertDetails } from './components/alert-details';
 import { NasExampleFieldOrder } from './components/field-order';
+import { NasExampleFieldBeside } from './components/field-beside';
 import { NasExampleFieldStates } from './components/field-states';
 import { NasExampleListFrameInvoices } from './components/list-frame-invoices';
 import { NasExampleMenuChoices } from './components/menu-choices';
@@ -86,6 +88,7 @@ import { NasExampleGrowNotes } from './components/grow-notes';
 import { NasExampleIdentityBandOrder } from './components/identity-band-order';
 import { NasExampleRecordViewCustomer } from './components/record-view-customer';
 import { NasExampleSplitterPanes } from './components/splitter-panes';
+import { NasExampleSplitterPresets } from './components/splitter-presets';
 import { NasExampleAvatarSizes } from './components/avatar-sizes';
 import { NasExampleFileDropAttachments } from './components/file-drop-attachments';
 import { NasExampleSidePanelFilters } from './components/side-panel-filters';
@@ -97,6 +100,8 @@ import { NasExampleMobileMenuSheet } from './components/mobile-menu-sheet';
 import { NasExampleNavTreeForms } from './components/nav-tree-forms';
 import { NasExampleNavTreeGroups } from './components/nav-tree-groups';
 import { NasExampleNavbarSeams } from './components/navbar-seams';
+import { NasExampleNumberBoxDecimals } from './components/number-box-decimals';
+import { NasExampleNumberBoxStepper } from './components/number-box-stepper';
 import { NasExamplePopoverCard } from './components/popover-card';
 import { NasExampleShellFrame } from './components/shell-frame';
 import { NasExampleSidebarFrame } from './components/sidebar-frame';
@@ -155,7 +160,6 @@ import { NasExampleClassButtonLoading } from './components/class-button-loading'
 import { NasExampleClassButtonToggle } from './components/class-button-toggle';
 import { NasExampleClassFileInput } from './components/class-file-input';
 import { NasExampleClassInputCode } from './components/class-input-code';
-import { NasExampleClassInputNumber } from './components/class-input-number';
 import { NasExampleClassInputPassword } from './components/class-input-password';
 import { NasExampleClassInputSlider } from './components/class-input-slider';
 import { NasExampleClassRadioSegmented } from './components/class-radio-segmented';
@@ -175,6 +179,7 @@ import { NasExampleGuideRecipesConfirm } from './components/guide-recipes-confir
 import { NasExampleGuideRecipesCompact } from './components/guide-recipes-compact';
 import { NasExampleGuideRecipesDisabled } from './components/guide-recipes-disabled';
 import { NasExampleGuideRecipesFormError } from './components/guide-recipes-form-error';
+import { NasExampleGuideRecipesPanel } from './components/guide-recipes-panel';
 import { SOURCES } from './sources.generated';
 
 const MARKUP = { kind: 'markup' } as const;
@@ -524,6 +529,23 @@ export const NAS_EXAMPLES: readonly NasExampleEntry[] = [
         source: SOURCES['multi-select-none']!,
       },
       {
+        id: 'multi-select-removable',
+        name: 'removable',
+        caption: 'Each chip has a remove button, except the locked role.',
+        inputs: {
+          label: 'Roles',
+          options: [
+            { value: 'Admin', label: 'Admin' },
+            { value: 'Editor', label: 'Editor' },
+            { value: 'Reader', label: 'Reader', disabled: true, disabledReason: 'from the team' },
+          ],
+          value: ['Admin', 'Editor', 'Reader'],
+          removable: true,
+        },
+        poster: MARKUP,
+        source: SOURCES['multi-select-removable']!,
+      },
+      {
         id: 'multi-select-teams',
         name: 'teams',
         caption:
@@ -823,6 +845,37 @@ export const NAS_EXAMPLES: readonly NasExampleEntry[] = [
         inputs: { label: 'Price', value: 1234.5, min: 0 },
         poster: MARKUP,
         source: SOURCES['money-box-price']!,
+      },
+    ],
+  },
+  {
+    id: 'number-box',
+    component: NasNumberBox,
+    description: 'A number typed as digits: held to its places as it is typed, stepped by the arrow keys or by two buttons.',
+    examples: [
+      {
+        id: 'number-box-whole',
+        name: 'whole',
+        caption: 'Only digits can be typed. The arrow keys change the number by one.',
+        inputs: { label: 'Seats', value: 24, min: 0 },
+        poster: MARKUP,
+        source: SOURCES['number-box-whole']!,
+      },
+      {
+        id: 'number-box-decimals',
+        name: 'decimals',
+        caption: 'One decimal place, in steps of 0.5. Leave the input to see the unit.',
+        component: NasExampleNumberBoxDecimals,
+        poster: MARKUP,
+        source: SOURCES['number-box-decimals']!,
+      },
+      {
+        id: 'number-box-stepper',
+        name: 'stepper',
+        caption: 'The buttons change the number by one, between 1 and 12.',
+        component: NasExampleNumberBoxStepper,
+        poster: MARKUP,
+        source: SOURCES['number-box-stepper']!,
       },
     ],
   },
@@ -1272,6 +1325,14 @@ export const NAS_EXAMPLES: readonly NasExampleEntry[] = [
         poster: { kind: 'frame', height: '16rem' },
         source: SOURCES['splitter-panes']!,
       },
+      {
+        id: 'splitter-presets',
+        name: 'presets',
+        caption: 'Click the divider, without dragging: its menu has three sizes by name, and one step each way.',
+        component: NasExampleSplitterPresets,
+        poster: { kind: 'frame', height: '16rem' },
+        source: SOURCES['splitter-presets']!,
+      },
     ],
   },
   {
@@ -1550,6 +1611,14 @@ export const NAS_EXAMPLES: readonly NasExampleEntry[] = [
         component: NasExampleFieldOrder,
         poster: MARKUP,
         source: SOURCES['field-order']!,
+      },
+      {
+        id: 'field-beside',
+        name: 'beside',
+        caption: 'The label stands beside each one-line field, and above the summary. On a phone, every label is above.',
+        component: NasExampleFieldBeside,
+        poster: MARKUP,
+        source: SOURCES['field-beside']!,
       },
     ],
   },
@@ -2073,14 +2142,6 @@ export const NAS_EXAMPLES: readonly NasExampleEntry[] = [
         source: SOURCES['class-input-family']!,
       },
       {
-        id: 'class-input-number',
-        name: 'number',
-        caption: 'The minus and plus buttons change the value by one, between 1 and 12.',
-        component: NasExampleClassInputNumber,
-        poster: MARKUP,
-        source: SOURCES['class-input-number']!,
-      },
-      {
         id: 'class-input-password',
         name: 'password',
         caption: 'Type a password, then click Show to read it.',
@@ -2364,6 +2425,14 @@ export const NAS_EXAMPLES: readonly NasExampleEntry[] = [
         component: NasExampleGuideRecipesFormError,
         poster: MARKUP,
         source: SOURCES['guide-recipes-form-error']!,
+      },
+      {
+        id: 'guide-recipes-panel',
+        name: 'panel',
+        caption: 'Click Assistant to hide the panel and show it again. Drag the divider, or click it for its sizes.',
+        component: NasExampleGuideRecipesPanel,
+        poster: { kind: 'frame', height: '18rem' },
+        source: SOURCES['guide-recipes-panel']!,
       },
     ],
   },

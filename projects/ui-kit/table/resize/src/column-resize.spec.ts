@@ -79,4 +79,57 @@ describe('column resize', () => {
     await fixture.whenStable();
     expect([names(), handles[0]!.getAttribute('aria-valuemin')]).toEqual([['Resize Owner', 'Resize Owner'], '80']);
   });
+
+  it('a click on the handle, with no drag, opens a menu named for the column; a step changes the width, tells it, and the menu stays open', async () => {
+    const fixture = TestBed.createComponent(Host);
+    document.body.appendChild(fixture.nativeElement);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    const cell = (fixture.nativeElement as HTMLElement).querySelector('th') as HTMLTableCellElement;
+    const handle = cell.querySelector('[data-part="column-resize-handle"]') as HTMLElement;
+    const settle = async () => {
+      for (let i = 0; i < 3; i++) {
+        fixture.detectChanges();
+        await fixture.whenStable();
+        await new Promise((done) => setTimeout(done, 0));
+      }
+    };
+    const menu = () => document.querySelector<HTMLElement>('[data-part="column-resize-moves"]');
+    const item = (label: string) =>
+      [...(menu()?.querySelectorAll<HTMLElement>('[role="menuitem"]') ?? [])].find((i) => i.textContent?.trim() === label);
+    handle.dispatchEvent(new MouseEvent('click', { bubbles: true, clientX: 90, clientY: 12 }));
+    await settle();
+    expect([menu()?.getAttribute('role'), menu()?.getAttribute('aria-label')]).toEqual(['menu', 'Resize Name']);
+    // jsdom lays nothing out: the cell reads 0 px wide, so it stands at its least width and can only grow.
+    expect(item('Narrower')?.getAttribute('aria-disabled')).toBe('true');
+    item('Wider')!.click();
+    await settle();
+    expect([cell.style.width, fixture.componentInstance.widths]).toEqual(['40px', [40]]);
+    expect(menu(), 'still open').not.toBeNull();
+    menu()!.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
+    await settle();
+    expect(menu()).toBeNull();
+    expect(document.activeElement).toBe(handle);
+    fixture.nativeElement.remove();
+  });
+
+  it('the click that ends a drag opens no menu', async () => {
+    const fixture = TestBed.createComponent(Host);
+    document.body.appendChild(fixture.nativeElement);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    const handle = (fixture.nativeElement as HTMLElement).querySelector('[data-part="column-resize-handle"]') as HTMLElement;
+    const pointer = (type: string, x: number) =>
+      handle.dispatchEvent(
+        Object.assign(new MouseEvent(type, { bubbles: true, cancelable: true, clientX: x, button: 0 }), { pointerId: 1 }),
+      );
+    pointer('pointerdown', 100);
+    pointer('pointermove', 140);
+    pointer('pointerup', 140);
+    handle.dispatchEvent(new MouseEvent('click', { bubbles: true, clientX: 140, clientY: 12 }));
+    await new Promise((done) => setTimeout(done, 0));
+    expect(document.querySelector('[data-part="column-resize-moves"]')).toBeNull();
+    expect(fixture.componentInstance.widths.length, 'the drag told its width once').toBe(1);
+    fixture.nativeElement.remove();
+  });
 });

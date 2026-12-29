@@ -113,7 +113,7 @@ describe('NasToast and nas-toast-host', () => {
   it('a toast with focus stays while the pointer comes and goes; its time runs on only once neither is on it', () => {
     const { el, toasts, words, settle, service } = render();
     document.body.append(el);
-    service.success('Saved', { action: { label: 'Undo', run: () => undefined }, testId: 'saved' });
+    service.success('Saved', { action: { label: 'Undo', run: () => undefined }, closeAfterMs: 5000, testId: 'saved' });
     settle();
     const undo = el.querySelector<HTMLButtonElement>('[data-testid="saved-action"]')!;
     undo.focus();
@@ -260,6 +260,50 @@ describe('NasToast and nas-toast-host', () => {
     vi.advanceTimersByTime(600_000);
     settle();
     expect(words()).toEqual(['The rebuild failed']);
+  });
+
+  it('a toast that holds something to press stays until it is closed: an action, a link, or its own text', () => {
+    const { words, settle, service } = render();
+    service.success('Saved', { action: { label: 'Undo', run: () => undefined } });
+    service.info('Report ready', { link: { label: 'Open', href: '/reports/7' } });
+    service.info('Two new messages', { press: () => undefined });
+    service.info('Indexing queued');
+    settle();
+    vi.advanceTimersByTime(60_000);
+    settle();
+    expect(words()).toEqual(['Saved', 'Report ready', 'Two new messages']);
+  });
+
+  it('given a time of its own, a toast with an action closes after it', () => {
+    const { words, settle, service } = render();
+    service.success('Saved', { action: { label: 'Undo', run: () => undefined }, closeAfterMs: 8000 });
+    settle();
+    vi.advanceTimersByTime(7999);
+    settle();
+    expect(words()).toEqual(['Saved']);
+    vi.advanceTimersByTime(1);
+    settle();
+    expect(words()).toEqual([]);
+  });
+
+  it('the stack stands at the bottom end of the screen, and a toast comes up into it', () => {
+    const { el, settle, service } = render();
+    service.info('Moved');
+    settle();
+    const stack = el.querySelector('[data-part="toast-stack"]')!;
+    expect(['toast-bottom', 'toast-end'].every((name) => stack.classList.contains(name))).toBe(true);
+    expect(el.querySelector('[data-part="toast"]')!.classList.contains('starting:translate-y-2')).toBe(true);
+  });
+
+  it("the kit's setting moves the stack: at the top end a toast comes down into it, and no dock lifts it", () => {
+    TestBed.configureTestingModule({ providers: [provideUiKit({ behavior: { toastPosition: 'top-end' } })] });
+    const { el, settle, service } = render();
+    service.info('Moved');
+    settle();
+    const stack = el.querySelector('[data-part="toast-stack"]')!;
+    expect(['toast-top', 'toast-end'].every((name) => stack.classList.contains(name))).toBe(true);
+    expect([...stack.classList].some((name) => name.includes('dock'))).toBe(false);
+    expect(el.querySelector('[data-part="toast"]')!.classList.contains('starting:-translate-y-2')).toBe(true);
   });
 
   it('an action runs its callback, a link goes to its address, and a pressable toast is one button', () => {

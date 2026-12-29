@@ -14,6 +14,7 @@ api:
   - 'NasFieldInput'
   - 'NasFieldState'
   - 'NasFieldSize'
+  - 'NasFieldOrientation'
 slots:
   - name: '*'
     desc: 'One form control.'
@@ -51,6 +52,7 @@ testIds:
     desc: 'The error message.'
 kind: 'part'
 since: '0.2.0'
+changed: '0.10.0'
 card:
   example: 'field-order'
   scale: 0.5
@@ -78,6 +80,31 @@ field-order
 ```
 
 [Forms](../../guide/usage/forms.md) has the code for radio buttons, checkboxes and suffixes, and explains when errors show.
+
+## Label beside the control
+
+Set `orientation` to `horizontal` to put the label beside the control. The labels of a form line up: each takes the width of
+`--nas-field-label-width`, which is `10rem` unless you set it. On a phone the label goes back above the control.
+
+```example
+field-beside
+```
+
+## Style a state
+
+The field tells your stylesheet what state it's in. Its `data-part="field"` element has `data-required` when the control is required,
+`data-empty` when it has no value and `data-invalid` while the error shows. It also has `data-state` and `data-orientation`, with the values
+you set.
+
+This rule tints a required field that is still empty:
+
+```css
+[data-part='field'][data-required][data-empty] :is(.input, .select, .textarea) {
+  background-color: color-mix(in oklab, var(--color-warning) 15%, var(--color-base-100));
+}
+```
+
+[Your design system](../../guide/customize/design-system.md#where-your-styles-go) says where to put a rule like this.
 
 ## Keyboard
 

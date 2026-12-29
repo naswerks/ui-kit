@@ -22,7 +22,7 @@ class, and a kit component when those run out.
 
 ## What's included
 
-- **Forms:** a select, multi-select, combobox, date range and money input, and a field that handles labels, hints and errors.
+- **Forms:** a select, multi-select, combobox, date range, number input and money input, and a field that handles labels, hints and errors.
 - **Tables:** sorting, filters, row selection, paging, infinite scroll and virtual scrolling, all added to your own `<table>`.
 - **Overlays:** dialogs, confirmations, side panels, menus, popovers, tooltips and toasts.
 - **Page components:** page headers, tabs, steps, alerts, empty states, file uploads, trees and sortable lists.
@@ -34,6 +34,8 @@ class, and a kit component when those run out.
 - **Accessible.** Components work with the keyboard and are labeled for screen readers. WCAG 2.2 AA rules are checked on every change.
 - **Works with Angular forms.** Use signal forms, reactive forms, `ngModel` or a plain signal.
 - **Easy to theme.** Components are styled with daisyUI classes. Change your theme and they all follow.
+- **Hooks, not looks.** The kit doesn't decide how your app looks. Colors, shapes, sizes, wording and behavior each have a place to set
+  them, so the components follow [your design system](../customize/design-system.md).
 - **Ready for server rendering.** Components support SSR and hydration, with or without zone.js.
 - **Small bundles.** Each page only loads the components it uses.
 - **Easy to test.** Use roles, labels or test IDs to find any component in your tests.
@@ -43,3 +45,4 @@ class, and a kit component when those run out.
 - [Installation](install.md): add the kit to your project.
 - [Customization](../customize/customize.md): change text, formats, icons and styles.
 - [Themes](../customize/themes.md): create your own theme.
+- [Your design system](../customize/design-system.md): match the colors, shapes and rules your team already has.

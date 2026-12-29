@@ -6,7 +6,7 @@ import { NasReorderTabs, type NasTabMoved } from './reorder-tabs';
 @Component({
   imports: [NasTabs, NasReorderTabs],
   changeDetection: ChangeDetectionStrategy.Eager,
-  template: `<nas-tabs nasReorderTabs label="Open documents" [tabs]="tabs()" [(active)]="open" (moved)="onMoved($event)" />`,
+  template: `<nas-tabs nasReorderTabs label="Open documents" testId="docs" [tabs]="tabs()" [(active)]="open" (moved)="onMoved($event)" />`,
 })
 class Host {
   readonly tabs = signal<readonly NasTab[]>([
@@ -36,6 +36,13 @@ async function settle(fixture: ComponentFixture<unknown>) {
 
 const move = (target: EventTarget, name: string) =>
   target.dispatchEvent(new KeyboardEvent('keydown', { key: name, altKey: true, shiftKey: true, bubbles: true, cancelable: true }));
+const by = (id: string) => document.querySelector<HTMLElement>(`[data-testid="${id}"]`);
+const off = (id: string) => by(`docs-moves-option-${id}`)?.getAttribute('aria-disabled') === 'true';
+/** A finger on a tab, as a pointer event says it. */
+const finger = (target: HTMLElement, type: string, clientX: number) =>
+  target.dispatchEvent(
+    Object.assign(new MouseEvent(type, { bubbles: true, clientX, clientY: 10 }), { pointerType: 'touch', pointerId: 1 }),
+  );
 
 describe('nas-tabs[nasReorderTabs]', () => {
   const render = async () => {
@@ -120,6 +127,80 @@ describe('nas-tabs[nasReorderTabs]', () => {
       vi.useRealTimers();
       done();
     }
+  });
+
+  it('a right-click on a tab opens a menu of its moves; a pick moves the tab as the keys do, and focus stays on it', async () => {
+    const { fixture, host, tab, said, done } = await render();
+    tab('budget').dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true, button: 2, clientX: 30, clientY: 20 }));
+    await settle(fixture);
+    const menu = by('docs-moves-panel')!;
+    expect([menu.getAttribute('role'), menu.getAttribute('aria-label')]).toEqual(['menu', 'Move Budget']);
+    expect(['left', 'right', 'start', 'end'].map(off), 'the first tab goes neither left nor to the start').toEqual([
+      true,
+      false,
+      true,
+      false,
+    ]);
+    by('docs-moves-option-end')!.click();
+    await settle(fixture);
+    expect(host.moved).toEqual([{ id: 'budget', from: 0, to: 2 }]);
+    expect(said()?.textContent).toBe('Budget moved to 3 of 3');
+    expect(by('docs-moves-panel'), 'the menu closed').toBeNull();
+    expect(document.activeElement).toBe(tab('budget'));
+    done();
+  });
+
+  it('Shift+F10 opens the menu from the keyboard; right to left, Move left goes toward the line end', async () => {
+    const { fixture, host, el, tab, done } = await render();
+    el.querySelector<HTMLElement>('nas-tabs')!.style.direction = 'rtl';
+    tab('budget').focus();
+    tab('budget').dispatchEvent(new KeyboardEvent('keydown', { key: 'F10', shiftKey: true, bubbles: true, cancelable: true }));
+    await settle(fixture);
+    expect(['left', 'right', 'start', 'end'].map(off)).toEqual([false, true, true, false]);
+    by('docs-moves-option-left')!.click();
+    await settle(fixture);
+    expect(host.moved).toEqual([{ id: 'budget', from: 0, to: 1 }]);
+    done();
+  });
+
+  it('a finger that rests on a tab opens the menu; one that moves away first opens none', async () => {
+    const { fixture, tab, done } = await render();
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    try {
+      finger(tab('budget'), 'pointerdown', 10);
+      finger(tab('budget'), 'pointermove', 40);
+      vi.advanceTimersByTime(600);
+    } finally {
+      vi.useRealTimers();
+    }
+    await settle(fixture);
+    expect(by('docs-moves-panel'), 'a swipe').toBeNull();
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    try {
+      finger(tab('budget'), 'pointerdown', 10);
+      vi.advanceTimersByTime(600);
+    } finally {
+      vi.useRealTimers();
+    }
+    await settle(fixture);
+    expect(by('docs-moves-panel'), 'a rest').not.toBeNull();
+    done();
+  });
+
+  it('a mouse that stays down on a tab opens no menu', async () => {
+    const { fixture, tab, done } = await render();
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    try {
+      tab('budget').dispatchEvent(
+        Object.assign(new MouseEvent('pointerdown', { bubbles: true, clientX: 10 }), { pointerType: 'mouse', pointerId: 1 }),
+      );
+      vi.advanceTimersByTime(600);
+    } finally {
+      vi.useRealTimers();
+    }
+    await settle(fixture);
+    expect(by('docs-moves-panel')).toBeNull();
+    done();
   });
 
   it('the arrows alone still move focus along the tabs, as the tab pattern does', async () => {

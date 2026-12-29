@@ -13,6 +13,13 @@ api:
 slots:
   - name: '*'
     desc: 'Your own rows, after the ones in `items`.'
+parts:
+  - name: 'detail-list'
+    desc: 'The list.'
+  - name: 'detail-label'
+    desc: 'A label.'
+  - name: 'detail-value'
+    desc: 'A value.'
 testIds:
   - name: '{id}'
     desc: 'The list.'

@@ -26,6 +26,7 @@ api:
   - 'multiSelectChips'
   - 'multiSelectRows'
   - 'openMultiSelect'
+  - 'removeFromMultiSelect'
   - 'toggleInMultiSelect'
   - 'NasMultiSelectRow'
   - 'fakeScreen'
@@ -35,7 +36,7 @@ api:
   - 'NAS_DESKTOP'
   - 'NAS_LANDSCAPE'
 since: '0.1.0'
-changed: '0.6.0'
+changed: '0.10.0'
 ---
 
 > [!NOTE]
@@ -71,4 +72,4 @@ it('picks a plan as a person does', async () => {
 ```
 
 `selectRows` and `multiSelectRows` return the options in an open list. `multiSelectChips` returns the selected ones shown on the button, or
-an empty list if the button shows a count.
+an empty list if the button shows a count. `removeFromMultiSelect` clicks the remove button of a selected option.

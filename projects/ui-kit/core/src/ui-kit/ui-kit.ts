@@ -23,16 +23,21 @@ export interface NasBehavior {
   readonly tooltipDelayMs: number;
   /** How long a copy button says "Copied", in milliseconds. */
   readonly copiedMs: number;
-  /** How long a toast stays open, in milliseconds. Errors stay until they're closed. */
+  /** How long a toast stays open, in milliseconds. An error, and a toast with an action, a link or clickable text, stay until they're closed. */
   readonly toastCloseAfterMs: number;
   /** The shortest time a `waiting` toast stays open, in milliseconds. */
   readonly toastMinimumMs: number;
   /** How long a search waits after the last key, in milliseconds. */
   readonly suggestDelayMs: number;
+  /** The corner or edge of the screen the toasts show at. */
+  readonly toastPosition: NasToastPosition;
 }
 
 /** The types of tooltip. */
 export type NasTooltipMode = 'bubble' | 'title';
+
+/** Where the toasts show: the top or the bottom of the screen, at its start, its center or its end. */
+export type NasToastPosition = 'top-start' | 'top-center' | 'top-end' | 'bottom-start' | 'bottom-center' | 'bottom-end';
 
 /** Every text the components show. Text with a number or name in it is a function. */
 export interface NasWords {
@@ -58,6 +63,8 @@ export interface NasWords {
     readonly selectAll: string;
     /** The trigger's words past `summaryAfter` picks. */
     readonly selected: (count: number) => string;
+    /** The name of a chip's remove control. */
+    readonly remove: (label: string) => string;
   };
   readonly combobox: {
     /** The list's line while suggestions are asked for. */
@@ -163,6 +170,10 @@ export interface NasWords {
     readonly clearFilters: string;
     /** Names a column's resize handle. */
     readonly resize: (column: string) => string;
+    /** In the menu a click on a column's resize handle opens: one step narrower. */
+    readonly narrower: string;
+    /** In the menu a click on a column's resize handle opens: one step wider. */
+    readonly wider: string;
     /** Names a cell's error mark when its message is not given. */
     readonly cellError: string;
   };
@@ -183,6 +194,14 @@ export interface NasWords {
   readonly splitter: {
     /** The separator's name when its use gives none. */
     readonly label: string;
+    /** In the menu a click on the divider opens: one step toward the left. */
+    readonly moveLeft: string;
+    /** In the menu a click on the divider opens: one step toward the right. */
+    readonly moveRight: string;
+    /** In the menu a click on a divider between stacked panels opens: one step up. */
+    readonly moveUp: string;
+    /** In the menu a click on a divider between stacked panels opens: one step down. */
+    readonly moveDown: string;
   };
   readonly fileDrop: {
     /** The area's words above its button. */
@@ -216,6 +235,12 @@ export interface NasWords {
     /** The name of a range's last day, from the day's own name. */
     readonly end: (day: string) => string;
   };
+  readonly numberBox: {
+    /** The name of the button that takes one step off the number. */
+    readonly decrease: string;
+    /** The name of the button that adds one step to it. */
+    readonly increase: string;
+  };
   readonly bulletList: {
     /** An item's box: its place in the list. */
     readonly item: (place: number, count: number) => string;
@@ -223,6 +248,8 @@ export interface NasWords {
     readonly add: string;
     /** Said aloud when an item moves: its new place. */
     readonly moved: (place: number, count: number) => string;
+    /** An item's handle, and the name of the menu of moves it opens. */
+    readonly handle: (place: number) => string;
   };
   readonly tree: {
     /** The search box's accessible name. */
@@ -247,6 +274,22 @@ export interface NasWords {
     readonly moved: (item: string, place: number, count: number) => string;
     /** How to move a tab from the keyboard, which describes every tab. */
     readonly tabInstructions: string;
+    /** In the menu a handle opens: moves the item one place up. */
+    readonly moveUp: string;
+    /** In the menu a handle opens: moves the item one place down. */
+    readonly moveDown: string;
+    /** In the menu a handle opens: moves the item to the top of the list. */
+    readonly moveToTop: string;
+    /** In the menu a handle opens: moves the item to the bottom of the list. */
+    readonly moveToBottom: string;
+    /** In the menu a tab opens: moves the tab one place to the left. */
+    readonly moveLeft: string;
+    /** In the menu a tab opens: moves the tab one place to the right. */
+    readonly moveRight: string;
+    /** In the menu a tab opens: moves the tab to the start of the row. */
+    readonly moveToStart: string;
+    /** In the menu a tab opens: moves the tab to the end of the row. */
+    readonly moveToEnd: string;
   };
   readonly editorFrame: {
     readonly saved: string;
@@ -379,6 +422,7 @@ export function uiKitDefaults(locale: string, timezone?: string): NasUiKit {
       toastCloseAfterMs: 5000,
       toastMinimumMs: 3000,
       suggestDelayMs: 250,
+      toastPosition: 'bottom-end',
     },
     words: {},
     formats: {

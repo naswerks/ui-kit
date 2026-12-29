@@ -20,7 +20,10 @@ export interface NasToastOptions {
   readonly link?: { readonly label: string; readonly href: string } | null;
   /** Makes the text clickable. */
   readonly press?: (() => void) | null;
-  /** How long it stays open, in milliseconds, or null to keep it open. An `error` or `waiting` toast always stays open. */
+  /**
+   * How long it stays open, in milliseconds, or null to keep it open. An `error` or `waiting` toast always stays open. A toast with
+   * an action, a link or clickable text stays open too, unless you give it a time here.
+   */
   readonly closeAfterMs?: number | null;
   /** How long a `waiting` toast waits before it says it's still working, in milliseconds. */
   readonly stillRunningAfterMs?: number | null;
@@ -57,7 +60,8 @@ interface Timing {
 
 // The toasts: short messages at the foot of the screen that never take focus and never touch one another. `show()` answers the
 // toast's id, which `update()`, `replace()` and `close()` take. A note, a success and a warning close by themselves after the
-// kit's time (`behavior.toastCloseAfterMs`), waiting while the pointer or focus is on them; an error stays until it is closed.
+// kit's time (`behavior.toastCloseAfterMs`), waiting while the pointer or focus is on them; an error stays until it is closed, and
+// so does a toast that holds something to press (an action, a link, its own text) unless it is given a time of its own.
 //
 // The waiting kind is work still running: it shows a moving bar, its words change in place through `update()`, and its outcome is
 // an `update()` to a success (which then closes by itself, never sooner than `behavior.toastMinimumMs` after it was shown) or to an
@@ -66,7 +70,7 @@ interface Timing {
 // Every toast is read aloud, those shown together included. One host draws them, `nas-toast-host`, placed once in the page from
 // the application's start: the kit's shell draws it, and an application without the shell places it in its root component. With no
 // host on the page after the first render, a toast throws in development.
-/** Shows short messages at the bottom of the screen. Needs one `<nas-toast-host />` on the page. The app shell already has it. */
+/** Shows short messages at a corner of the screen. Needs one `<nas-toast-host />` on the page. The app shell already has it. */
 @Injectable({ providedIn: 'root' })
 export class NasToast {
   private readonly kit = inject(NAS_UI_KIT);
@@ -187,6 +191,8 @@ export class NasToast {
   private stay(toast: NasShownToast, timing: Timing): number | null {
     if (toast.kind === 'error' || toast.kind === 'waiting') return null;
     if (toast.closeAfterMs === null) return null;
+    // Something to press is never taken away by a timer the page did not ask for.
+    if (toast.closeAfterMs === undefined && (toast.action || toast.link || toast.press)) return null;
     const after = toast.closeAfterMs ?? this.kit.behavior.toastCloseAfterMs;
     if (!timing.waited) return after;
     return Math.max(after, this.kit.behavior.toastMinimumMs - (this.now() - timing.shownAt));

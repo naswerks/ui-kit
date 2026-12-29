@@ -51,6 +51,19 @@ export function multiSelectRows(scope: ParentNode): NasMultiSelectRow[] {
   });
 }
 
+/**
+ * Clicks the remove button of the selected option with this label, on the multi-select inside `scope`. The multi-select needs
+ * `removable`. Wait for the page to update before you read the result.
+ */
+export function removeFromMultiSelect(scope: ParentNode, label: string): void {
+  const chip = [...trigger(scope).querySelectorAll('.badge:not([data-part="multi-select-summary"])')].find(
+    (badge) => badge.textContent?.trim() === label,
+  );
+  const remove = chip?.querySelector<HTMLElement>('[data-part="multi-select-remove"]');
+  if (!remove) throw new Error(`no remove button for "${label}" on this multi-select: it needs removable, and a locked option has none`);
+  remove.click();
+}
+
 /** Opens the multi-select inside `scope` and selects or clears the option with this label. Wait for the page to update before you read the result. */
 export async function toggleInMultiSelect(scope: ParentNode, label: string, settle: () => Promise<unknown>): Promise<void> {
   openMultiSelect(scope);

@@ -61,7 +61,9 @@ parts:
   - name: 'filter-chips-clear'
     desc: 'The Clear all button.'
   - name: 'column-resize-handle'
-    desc: 'The drag handle.'
+    desc: 'The handle, to drag or to click.'
+  - name: 'column-resize-moves'
+    desc: 'The menu that the handle opens.'
 testIds:
   - name: '{id}-remove-{key}'
     desc: 'Filters: the button that removes a filter.'
@@ -69,6 +71,7 @@ testIds:
     desc: 'Filters: the Clear all button.'
 kind: 'part'
 since: '0.3.0'
+changed: '0.10.0'
 card:
   example: 'column-sort-names'
   scale: 0.65
@@ -117,7 +120,7 @@ Lets users drag a column to change its width.
 
 Add `nasColumnResize` to a header cell. Use `nasColumnResizeMin` and `nasColumnResizeMax` to limit the width, and `resized` to save it.
 
-Drag the edge of the Title column.
+Drag the edge of the Title column. Or click the edge, without dragging: a menu makes the column narrower or wider one step at a time.
 
 ```example
 column-resize-widths
@@ -152,4 +155,5 @@ columns-readings
 
 **Column pin.** Pinning only changes how the table looks. Screen readers read the columns in the same order.
 
-**Column resize.** The handle is named after its column, and screen readers hear the width.
+**Column resize.** The handle is named after its column, and screen readers hear the width. Users can resize a column by dragging, by
+clicking the handle and with the keyboard.

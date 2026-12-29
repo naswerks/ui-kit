@@ -30,6 +30,13 @@ import { NasWizardFrame } from './wizard-frame';
     >
       <p data-step-body>{{ step() }}</p>
     </nas-wizard-frame>
+    <nas-wizard-frame #own heading="Import" testId="own" [steps]="steps" [(step)]="ownStep" (finished)="ownFinished = ownFinished + 1">
+      <p>{{ ownStep() }}</p>
+      <div frame-moves class="flex justify-center" data-own-moves>
+        <button type="button" class="btn btn-primary" data-testid="own-continue" (click)="own.next()">Continue</button>
+        <button type="button" class="btn btn-ghost" data-testid="own-undo" (click)="own.back()">Undo</button>
+      </div>
+    </nas-wizard-frame>
   `,
 })
 class Host {
@@ -42,6 +49,8 @@ class Host {
   readonly step = signal(0);
   readonly canNext = signal(true);
   finished = 0;
+  readonly ownStep = signal(0);
+  ownFinished = 0;
 }
 
 async function settle(fixture: ComponentFixture<unknown>) {
@@ -101,7 +110,8 @@ describe('the report, editor, dashboard and wizard frames', () => {
 
   it('the wizard frame: steps done up to the current one; Next and Back move; focus goes to the body, named by its step', async () => {
     const { fixture, host, el, by, done } = await render();
-    const states = () => [...el.querySelectorAll('nas-wizard-frame [data-part="step"]')].map((s) => s.getAttribute('data-state'));
+    const states = () =>
+      [...el.querySelector('nas-wizard-frame')!.querySelectorAll('[data-part="step"]')].map((s) => s.getAttribute('data-state'));
     expect(states()).toEqual(['current', 'upcoming', 'upcoming']);
     expect((by('wizard-back') as HTMLButtonElement).disabled).toBe(true);
     by('wizard-next')!.click();
@@ -113,6 +123,28 @@ describe('the report, editor, dashboard and wizard frames', () => {
     by('wizard-back')!.click();
     await settle(fixture);
     expect(host.step()).toBe(0);
+    done();
+  });
+
+  it("a page's own footer takes the place of Back and Next, and moves the steps through next() and back()", async () => {
+    const { fixture, host, el, by, done } = await render();
+    const own = el.querySelectorAll('nas-wizard-frame')[1]!;
+    expect([!!own.querySelector('[data-own-moves]'), !!own.querySelector('[data-part="frame-moves"]'), !!by('own-next')]).toEqual([
+      true,
+      false,
+      false,
+    ]);
+    by('own-continue')!.click();
+    await settle(fixture);
+    expect(host.ownStep()).toBe(1);
+    expect(document.activeElement, "focus goes to the body, as with the frame's own Next").toBe(by('own-body'));
+    by('own-undo')!.click();
+    await settle(fixture);
+    expect(host.ownStep()).toBe(0);
+    host.ownStep.set(2);
+    await settle(fixture);
+    by('own-continue')!.click();
+    expect(host.ownFinished).toBe(1);
     done();
   });
 

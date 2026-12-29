@@ -28,6 +28,7 @@ import {
   NasTestId,
   testIdOf,
   type NasValueControl,
+  ɵinjectMovesMenu as injectMovesMenu,
   ɵinjectWords as injectWords,
 } from '@naswerks/ui-kit/core';
 import { NasControlState } from '@naswerks/ui-kit/forms/common';
@@ -58,8 +59,8 @@ interface Row {
  *
  * Enter
  * splits the item at the caret into a new one below; Backspace in an empty item removes it and goes to the end of the one before;
- * Arrow Up at an item's start and Arrow Down at its end go to the item before or after. An item moves by its handle (a drag) or by
- * Alt with Arrow Up or Down, its new place said aloud. A paste of HTML with list items becomes those items' text, and any other
+ * Arrow Up at an item's start and Arrow Down at its end go to the item before or after. An item moves by its handle (a drag, or a
+ * click that opens a menu of moves) or by Alt with Arrow Up or Down, its new place said aloud. A paste of HTML with list items becomes those items' text, and any other
  * paste of several lines becomes an item a line, the first into the caret's place. An empty list shows one empty box, and the value
  * of one empty box is no items. The slot `nasBulletSlot` draws beside the item a person is in.
  *
@@ -91,13 +92,13 @@ export class NasBulletList extends NasControlState implements FormValueControl<r
   readonly label = input<string | null>(null);
   /** Shows a bullet before each item. @default false */
   readonly bullets = input(false, { transform: booleanAttribute });
-  /** Shows a drag handle before each item. Without one, Alt with the arrow keys still moves an item. @default true */
+  /** Shows a handle before each item, to drag or to click for a menu of moves. Without one, Alt with the arrow keys still moves an item. @default true */
   readonly handles = input(true, { transform: booleanAttribute });
   /** The most rows a text box grows to before it scrolls. @default 4 */
   readonly rows = input<number>(4);
   /** The most items allowed. @default undefined */
   readonly maxLength = input<number | undefined>(undefined);
-  /** The test ID. Each item is `{id}-item-{n}` and the Add button is `{id}-add`. @default null */
+  /** The test ID. Each item is `{id}-item-{n}`, the Add button is `{id}-add`, and the menu of moves is `{id}-moves-panel`. @default null */
   readonly testId = input<string | null>(null);
 
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
@@ -106,7 +107,18 @@ export class NasBulletList extends NasControlState implements FormValueControl<r
     item: (place, count) => `Item ${place} of ${count}`,
     add: 'Add an item',
     moved: (place, count) => `Moved to ${place} of ${count}`,
+    handle: (place) => `Move item ${place}`,
   });
+  private readonly moveWords = injectWords('reorder', {
+    moveUp: 'Move up',
+    moveDown: 'Move down',
+    moveToTop: 'Move to top',
+    moveToBottom: 'Move to bottom',
+  });
+  /** The menu a click on a handle opens. */
+  private readonly moves = injectMovesMenu();
+  /** A drag began on the handle that is down: the click that ends it opens no menu. */
+  private dragged = false;
   protected readonly listId = inject(NasIds).next('nas-bullet-list');
   protected readonly slot = contentChild(NasBulletSlot);
   private readonly list = viewChild.required<ElementRef<HTMLElement>>('list');
@@ -274,6 +286,48 @@ export class NasBulletList extends NasControlState implements FormValueControl<r
     next.splice(index, 1, ...pasted);
     this.change(next, true);
     this.focusItem(index + lines.length - 1, lines[lines.length - 1]!.length + (lines.length === 1 ? before.length : 0));
+  }
+
+  protected onHandleDown(): void {
+    this.dragged = false;
+  }
+
+  protected onDragStarted(): void {
+    this.dragged = true;
+    this.moves.close();
+  }
+
+  /** A click on a handle, with no drag: a menu of the moves the item can make. The moved item's box takes focus. */
+  protected onHandleClick(index: number, event: MouseEvent): void {
+    if (this.dragged || !this.changeable()) {
+      this.dragged = false;
+      return;
+    }
+    const handle = event.currentTarget as HTMLElement;
+    const last = this.items().length - 1;
+    const to: Readonly<Record<string, number>> = { up: index - 1, down: index + 1, top: 0, bottom: last };
+    this.moves.show({
+      host: handle,
+      moves: [
+        { id: 'up', label: this.moveWords.moveUp, disabled: index === 0 },
+        { id: 'down', label: this.moveWords.moveDown, disabled: index === last, separator: true },
+        { id: 'top', label: this.moveWords.moveToTop, disabled: index === 0 },
+        { id: 'bottom', label: this.moveWords.moveToBottom, disabled: index === last },
+      ],
+      label: this.words.handle(index + 1),
+      part: 'bullet-moves',
+      testId: testIdOf(this.testId(), 'moves'),
+      pick: (id) => {
+        this.moves.close();
+        const place = to[id];
+        if (place === undefined || place === index || !this.changeable()) return;
+        this.move(index, place);
+        this.focusItem(place, null);
+      },
+      closed: (refocus) => {
+        if (refocus) handle.focus({ preventScroll: true });
+      },
+    });
   }
 
   /** A drag let go over the list: the item goes where it was dropped. */

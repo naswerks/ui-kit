@@ -49,6 +49,9 @@ date-range-from
 date-range-order
 date-range-presets
 date-range-to
+detail-label
+detail-list
+detail-value
 dialog-actions
 dialog-backdrop
 dialog-body
@@ -122,15 +125,21 @@ mobile-menu
 modal-band
 money-box
 multi-select-list
+multi-select-remove
 multi-select-search
 multi-select-stale
 multi-select-summary
 multi-select-trigger
+nav-group-heading
 nav-group-icon
 nav-group-toggle
 nav-tag
 navbar-center
 navbar-end
+number-box
+number-box-decrease
+number-box-group
+number-box-increase
 option-check
 option-label
 option-note
@@ -244,6 +253,8 @@ data-app-frame="menu"
 data-bleed
 data-day
 data-dock-item
+data-empty
+data-empty=""
 data-field
 data-glyph
 data-glyph="back"
@@ -276,6 +287,8 @@ data-grow=""
 data-highlighted
 data-infinite-scroll
 data-infinite-scroll=""
+data-invalid
+data-invalid=""
 data-key
 data-kind
 data-kind="bytes"
@@ -289,6 +302,7 @@ data-kind="ms"
 data-kind="percent"
 data-kind="text"
 data-look
+data-orientation
 data-over
 data-page
 data-pinned
@@ -296,6 +310,8 @@ data-pinned=""
 data-popover-open
 data-popover-open=""
 data-reason
+data-required
+data-required=""
 data-resizable
 data-resizable=""
 data-scheme
@@ -386,6 +402,7 @@ data-wrap=""
 --nas-e-success-on
 --nas-e-voice-on
 --nas-e-warning-on
+--nas-field-label-width
 --nas-ink-share-accent
 --nas-ink-share-error
 --nas-ink-share-info
@@ -504,6 +521,7 @@ clear
 close
 content
 day-{key}
+decrease
 denied
 dock
 empty
@@ -513,6 +531,7 @@ fix
 footer
 from
 handle-{key}
+increase
 input
 item-{key}
 kept
@@ -522,6 +541,7 @@ loading
 menu
 mobile-menu
 more
+moves
 next
 node-{key}
 option-{key}

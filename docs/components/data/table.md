@@ -325,6 +325,10 @@ Shows loading, empty, error and no-access messages inside a table.
 Add `<tbody nasTableState></tbody>` after the body with your rows. Set `empty` to change the text for an empty table, or put your own content
 in `state-empty`.
 
+A test can wait on what the table writes. While it loads or refreshes, the `<table>` has `aria-busy="true"`. The state's `<tbody>` has
+`data-state`: `loading`, `empty`, `error` or `denied`, and none once the rows show. [Testing](../../guide/usage/testing.md#wait-for-data)
+has an example.
+
 Choose what the next request returns. If you choose `rows` and then `failed`, the rows stay on screen with an error below them.
 
 ```example

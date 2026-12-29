@@ -241,7 +241,7 @@ for (const f of findings)
   console.log(`${f.role}: ${f.measured.toFixed(2)}:1 on ${f.ground}; set --nas-ink-share-${f.role}: ${f.clearsAt}%`);
 ```
 
-Pass the CSS of one theme at a time, and write your colors in `oklch()`, as daisyUI does.
+Pass the CSS of one theme at a time, with its colors in `oklch()`, as daisyUI writes them, or as hex colors.
 
 ### Adjust daisyUI's themes
 

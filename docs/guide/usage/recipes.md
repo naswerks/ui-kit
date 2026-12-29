@@ -160,6 +160,35 @@ daisyUI stops the page from scrolling while a dialog is open. To turn that off, 
 }
 ```
 
+## A panel beside the page
+
+An assistant, a chat or a list of filters can stay next to every page. Put a [splitter](../../components/layout/splitter.md) in the
+[app shell](../../components/layout/app-shell.md) with the panel on one side and your pages on the other:
+
+- `storageKey` remembers the width the user chose, and `presets` adds sizes with a name to the divider's menu.
+- `collapsed` hides the panel. The page keeps everything it has, because it's never removed.
+- On a phone there's no room for both. Hide the panel there and open the same content in a
+  [side panel](../../components/overlays/side-panel.md), which covers the page.
+
+```example
+guide-recipes-panel
+```
+
+In the app shell, the splitter fills the page area and each side scrolls by itself:
+
+<!-- code
+  readonly shown = () => true;
+-->
+
+```html
+<nas-shell>
+  <nas-splitter class="h-full" storageKey="app.assistant" [size]="30" [collapsed]="shown() ? null : 'start'">
+    <aside split-start aria-label="Assistant">The panel</aside>
+    <div split-end><router-outlet /></div>
+  </nas-splitter>
+</nas-shell>
+```
+
 ## Workspace tabs
 
 Some apps let users keep several pages open at once. You can build that with the [tabs](../../components/navigation/tabs.md), a

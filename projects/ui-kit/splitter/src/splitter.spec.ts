@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { NasSplitter } from './splitter';
+import { NasSplitter, type NasSplitterPreset } from './splitter';
 
 @Component({
   imports: [NasSplitter],
@@ -13,6 +13,8 @@ import { NasSplitter } from './splitter';
       [minStart]="100"
       [minEnd]="200"
       [step]="5"
+      [presets]="presets()"
+      [collapsed]="collapsed()"
       [(size)]="size"
       (resized)="told.push($event)"
     >
@@ -25,6 +27,8 @@ class Host {
   readonly size = signal(50);
   readonly dir = signal<'ltr' | 'rtl'>('ltr');
   readonly told: number[] = [];
+  readonly presets = signal<readonly NasSplitterPreset[]>([]);
+  readonly collapsed = signal<'start' | 'end' | null>(null);
 }
 
 async function settle(fixture: ComponentFixture<unknown>) {
@@ -37,6 +41,8 @@ async function settle(fixture: ComponentFixture<unknown>) {
 
 const key = (target: EventTarget, name: string) =>
   target.dispatchEvent(new KeyboardEvent('keydown', { key: name, bubbles: true, cancelable: true }));
+const by = (id: string) => document.querySelector<HTMLElement>(`[data-testid="${id}"]`);
+const labels = () => [...(by('panes-moves-panel')?.querySelectorAll('[role^="menuitem"]') ?? [])].map((item) => item.textContent?.trim());
 
 /**
  * The box is 1,000 px wide inside its border, and each pane gives half the 8 px separator: the start pane's least 100 px is 10.4 %,
@@ -123,5 +129,95 @@ describe('nas-splitter', () => {
     pointer('pointerup', 1000);
     await settle(fixture);
     expect(host.told).toEqual([79.6]);
+  });
+
+  it('a click on the separator, with no drag, opens a menu of one step each way; a step settles, and the menu stays open for the next', async () => {
+    const { fixture, host, separator } = await render();
+    separator.dispatchEvent(new MouseEvent('click', { bubbles: true, clientX: 500, clientY: 40 }));
+    await settle(fixture);
+    const menu = by('panes-moves-panel')!;
+    expect([menu.getAttribute('role'), menu.getAttribute('aria-label')]).toEqual(['menu', 'Resize the panes']);
+    expect(labels()).toEqual(['Move left', 'Move right']);
+    by('panes-moves-option-on')!.click();
+    await settle(fixture);
+    by('panes-moves-option-on')!.click();
+    await settle(fixture);
+    expect([separator.getAttribute('aria-valuenow'), host.told]).toEqual(['60', [55, 60]]);
+    expect(by('panes-moves-panel'), 'still open').not.toBeNull();
+    key(document.activeElement!, 'Escape');
+    await settle(fixture);
+    expect(by('panes-moves-panel')).toBeNull();
+    expect(document.activeElement).toBe(separator);
+  });
+
+  it("the host's presets come first by name, the one that is the size ticked; a pick settles on it and closes the menu", async () => {
+    const { fixture, host, separator } = await render();
+    host.presets.set([
+      { label: 'Narrow', size: 25 },
+      { label: 'Standard', size: 50 },
+      { label: 'Wide', size: 70 },
+    ]);
+    await settle(fixture);
+    separator.dispatchEvent(new MouseEvent('click', { bubbles: true, clientX: 500, clientY: 40 }));
+    await settle(fixture);
+    expect(labels()).toEqual(['Narrow', 'Standard', 'Wide', 'Move left', 'Move right']);
+    expect([0, 1, 2].map((index) => by(`panes-moves-option-preset-${index}`)?.getAttribute('aria-checked'))).toEqual([
+      'false',
+      'true',
+      'false',
+    ]);
+    by('panes-moves-option-preset-2')!.click();
+    await settle(fixture);
+    expect([separator.getAttribute('aria-valuenow'), host.told]).toEqual(['70', [70]]);
+    expect(by('panes-moves-panel')).toBeNull();
+    expect(document.activeElement).toBe(separator);
+  });
+
+  it('at a least size the step past it is off; right to left the two steps trade their words', async () => {
+    const { fixture, host, separator } = await render();
+    host.dir.set('rtl');
+    key(separator, 'Home');
+    await settle(fixture);
+    separator.dispatchEvent(new MouseEvent('click', { bubbles: true, clientX: 500, clientY: 40 }));
+    await settle(fixture);
+    expect(labels()).toEqual(['Move right', 'Move left']);
+    expect(['back', 'on'].map((id) => by(`panes-moves-option-${id}`)?.getAttribute('aria-disabled') === 'true')).toEqual([true, false]);
+  });
+
+  it('the click that ends a drag opens no menu, and a press let go where it went down settles nothing', async () => {
+    const { fixture, host, separator } = await render();
+    const pointer = (type: string, x: number) =>
+      separator.dispatchEvent(Object.assign(new MouseEvent(type, { bubbles: true, clientX: x, button: 0 }), { pointerId: 1 }));
+    pointer('pointerdown', 500);
+    pointer('pointermove', 600);
+    pointer('pointerup', 600);
+    separator.dispatchEvent(new MouseEvent('click', { bubbles: true, clientX: 600, clientY: 40 }));
+    await settle(fixture);
+    expect(by('panes-moves-panel'), 'after a drag').toBeNull();
+    host.told.length = 0;
+    pointer('pointerdown', 600);
+    pointer('pointermove', 601);
+    pointer('pointerup', 601);
+    await settle(fixture);
+    expect(host.told, 'a press with no drag').toEqual([]);
+  });
+
+  it('collapsed, one pane and the separator are not drawn and the other has the whole box; shown again, the size is as it was', async () => {
+    const { fixture, host, separator } = await render();
+    const box = (fixture.nativeElement as HTMLElement).querySelector<HTMLElement>('nas-splitter')!;
+    const hidden = (part: string) => box.querySelector(`[data-part="${part}"]`)!.classList.contains('hidden');
+    host.size.set(30);
+    host.collapsed.set('end');
+    await settle(fixture);
+    expect([hidden('split-start'), hidden('splitter'), hidden('split-end')]).toEqual([false, true, true]);
+    expect(box.style.gridTemplateColumns, 'one track').toMatch(/^minmax\(0(px)?, 1fr\)$/);
+    expect(box.querySelector('[split-end]'), 'what the hidden pane holds stays in the page').not.toBeNull();
+    host.collapsed.set('start');
+    await settle(fixture);
+    expect([hidden('split-start'), hidden('splitter'), hidden('split-end')]).toEqual([true, true, false]);
+    host.collapsed.set(null);
+    await settle(fixture);
+    expect([hidden('split-start'), hidden('splitter'), hidden('split-end')]).toEqual([false, false, false]);
+    expect(separator.getAttribute('aria-valuenow')).toBe('30');
   });
 });

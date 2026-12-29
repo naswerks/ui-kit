@@ -3,10 +3,57 @@
 Every change a host can see is listed here, under the version that ships it. Under `0.x`, a removed or changed name is a minor
 release with a **Breaking** line, an addition is a minor release, and a fix is a patch.
 
-## Unreleased
+## 0.10.0 — 2026-12-28
+
+A number input, remove buttons on a multi-select's chips, and a click way for everything you can drag. A field's label can stand
+beside its control, toasts can show in another corner, and a new guide shows how to match a design system.
+
+### Breaking
+
+- **`NasWords`:** it gains the `numberBox` group. The `reorder` group gains `moveUp`, `moveDown`, `moveToTop`, `moveToBottom`,
+  `moveLeft`, `moveRight`, `moveToStart` and `moveToEnd`; `bulletList` gains `handle`; `multiSelect` gains `remove`; `splitter` gains
+  `moveLeft`, `moveRight`, `moveUp` and `moveDown`; `table` gains `narrower` and `wider`. If you write the whole `NasWords` object, add
+  them.
+- **`NasBehavior`:** it gains `toastPosition`. If you write the whole object, add it.
+
+### Added
+
+- **Number input:** `nas-number-box`, from `@naswerks/ui-kit/forms/number-box`. It takes digits alone, held to `digits` and `decimals`
+  as they are typed. The arrow keys change the number by `step`, Page Up and Page Down by ten steps, and Home and End go to `min` and
+  `max`. `stepper` adds a button on each side, and `format` shows a unit or separators once the user leaves the input. It binds like
+  the other form controls and works inside a field.
+- **Multi-select:** `removable` adds a remove button to each selected option on the trigger. A click removes that option, and the
+  list stays as it is, open or closed. A locked option has none.
+- **Testing helpers:** `removeFromMultiSelect` clicks the remove button of a selected option.
+- **Reorder list and bullet list:** a click on a handle opens a menu that moves the item up, down, to the top or to the bottom.
+- **Reorder tabs:** a right-click on a tab, Shift+F10, or a finger held on it opens a menu that moves the tab left, right, to the start
+  or to the end.
+- **Splitter:** a click on the divider opens a menu that moves it a step at a time. `presets` adds sizes with a name to that menu,
+  and `collapsed` hides one panel so the other fills the space.
+- **Column resize:** a click on the handle opens a menu that makes the column narrower or wider.
+- **Toast:** `provideUiKit({ behavior: { toastPosition } })` shows the toasts at the top or the bottom of the screen, at its start, its
+  center or its end.
+- **Field:** `orientation="horizontal"` puts the label beside the control, at the width of `--nas-field-label-width`. The field's box
+  has `data-required`, `data-empty` and `data-invalid`, for your stylesheet.
+- **Wizard frame:** the `[frame-moves]` slot takes your own footer in place of Back and Next, with `back()` and `next()` to move the steps.
+- **Detail list and sidebar:** the list, its labels and values, and a sidebar group's name each have a `data-part`.
+- **Theme checks:** `checkPlainTheme` reads a theme written with hex colors too. It read `oklch()` alone.
+- **Guides:** "Your design system" shows where colors, shapes, sizes and your own rules go. Testing says what a test waits for while a
+  table or a page loads, and Recipes shows a panel beside every page.
+
+### Changed
+
+- **Toast:** a toast with an `action`, a `link` or `press` stays until it's closed, as an error does. It closed after 5 seconds. Set
+  `closeAfterMs` to close it after a time of your own.
+- **Bullet list:** an item's handle is a button named "Move item 2". It was an element a screen reader skipped.
+- **Splitter and column resize:** a click with no drag reports no new size. It reported the size that was already there.
+- **Page layouts and leave guard:** they're no longer marked experimental.
+- **Input:** the page's number input example is gone, and its section points to the Number input page. The `class-input-number`
+  example leaves `@naswerks/ui-kit/examples`.
 
 ### Fixed
 
+- **Field:** the loading placeholder is as tall as the control. It was 4 pixels tall.
 - **A press beside an open list, menu or popover:** it closes that one alone, also right after another was closed the same way. A
   press about a second after the last could close the dialog around it too.
 

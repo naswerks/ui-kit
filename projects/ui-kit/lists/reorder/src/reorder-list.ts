@@ -17,7 +17,17 @@ import {
   output,
   signal,
 } from '@angular/core';
-import { NasAriaIds, NasGlyph, NasIds, NasTestId, testIdKey, testIdOf, ɵinjectWords as injectWords } from '@naswerks/ui-kit/core';
+import {
+  NasAriaIds,
+  NasGlyph,
+  NasIds,
+  NasTestId,
+  testIdKey,
+  testIdOf,
+  ɵinjectMovesMenu as injectMovesMenu,
+  ɵinjectWords as injectWords,
+  type ɵMove as Move,
+} from '@naswerks/ui-kit/core';
 import { ɵtextKey as textKey } from '@naswerks/ui-kit/forms/common';
 
 /** What the item template can use: the item and its position. */
@@ -43,10 +53,11 @@ export class NasReorderItem {
 /**
  * A list that users can put in order.
  *
- * Each item has a handle: a drag on it moves the item (the CDK's drag and drop), and from the keyboard
- * Space or Enter on it picks the item up, the arrows move it, Space or Enter drops it and Escape puts it back where it was. Every step
- * is said aloud: picked up, its place as it moves ("Position 3 of 5"), dropped or put back. `items` is two-way and takes the new
- * order as the item moves; `moved` says what moved once it is dropped. An item draws as its `itemLabel`, or the host's
+ * Each item has a handle: a drag on it moves the item (the CDK's drag and drop), a click on it opens a menu that moves the item up,
+ * down, to the top or to the bottom, and from the keyboard Space or Enter on it picks the item up, the arrows move it, Space or
+ * Enter drops it and Escape puts it back where it was. Every step is said aloud: picked up, its place as it moves ("Position 3 of
+ * 5"), dropped or put back. `items` is two-way and takes the new order as the item moves; `moved` says what moved once it is
+ * dropped. An item draws as its `itemLabel`, or the host's
  * `ng-template[nasReorderItem]`.
  */
 @Component({
@@ -67,7 +78,7 @@ export class NasReorderList<T = unknown> {
   readonly itemLabel = input<(item: T) => string>(textKey);
   /** Turns off reordering. @default false */
   readonly disabled = input(false, { transform: booleanAttribute });
-  /** The test ID. Each handle is `{id}-handle-{key}`. @default null */
+  /** The test ID. Each handle is `{id}-handle-{key}`, and the menu of moves is `{id}-moves-panel`. @default null */
   readonly testId = input<string | null>(null);
   /** The user moved an item. */
   readonly moved = output<NasReordered<T>>();
@@ -81,10 +92,18 @@ export class NasReorderList<T = unknown> {
     position: (place, count) => `Position ${place} of ${count}`,
     dropped: (item, place, count) => `${item} dropped, position ${place} of ${count}`,
     cancelled: (item, place, count) => `${item} put back, position ${place} of ${count}`,
+    moveUp: 'Move up',
+    moveDown: 'Move down',
+    moveToTop: 'Move to top',
+    moveToBottom: 'Move to bottom',
   });
   /** The list's id, from the kit's generator, so a server render and its client agree on it. */
   protected readonly listId = inject(NasIds).next('nas-reorder');
   protected readonly hintId = `${this.listId}-hint`;
+  /** The menu a click on a handle opens. */
+  private readonly moves = injectMovesMenu();
+  /** A drag began on the handle that is down: the click that ends it opens no menu. */
+  private dragged = false;
   protected readonly itemTemplate = contentChild(NasReorderItem);
   /** The item picked up by the keyboard, and where it started. */
   protected readonly lifted = signal<{ key: string; from: number } | null>(null);
@@ -106,6 +125,57 @@ export class NasReorderList<T = unknown> {
 
   protected isLifted(item: T): boolean {
     return this.lifted()?.key === this.keyOf(item);
+  }
+
+  protected onHandleDown(): void {
+    this.dragged = false;
+  }
+
+  protected onDragStarted(): void {
+    this.dragged = true;
+    this.moves.close();
+  }
+
+  /** Space is the keyboard's: it picks up and drops, and clicks nothing as it is let go. */
+  protected onHandleKeyup(event: KeyboardEvent): void {
+    if (event.key === ' ') event.preventDefault();
+  }
+
+  /** A click on a handle, with no drag: a menu of the moves the item can make. */
+  protected onHandleClick(index: number, event: MouseEvent): void {
+    const item = this.items()[index];
+    if (this.dragged || this.disabled() || this.lifted() || !item) {
+      this.dragged = false;
+      return;
+    }
+    const count = this.count();
+    const last = count - 1;
+    const moves: Move[] = [
+      { id: 'up', label: this.words.moveUp, disabled: index === 0 },
+      { id: 'down', label: this.words.moveDown, disabled: index === last, separator: true },
+      { id: 'top', label: this.words.moveToTop, disabled: index === 0 },
+      { id: 'bottom', label: this.words.moveToBottom, disabled: index === last },
+    ];
+    const to: Readonly<Record<string, number>> = { up: index - 1, down: index + 1, top: 0, bottom: last };
+    this.moves.show({
+      host: event.currentTarget as HTMLElement,
+      moves,
+      label: this.words.handle(this.labelOf(item)),
+      part: 'reorder-moves',
+      testId: testIdOf(this.testId(), 'moves'),
+      pick: (id) => {
+        this.moves.close();
+        const place = to[id];
+        if (place === undefined || place === index) return;
+        this.place(index, place);
+        this.said.set(this.words.dropped(this.labelOf(item), place + 1, count));
+        this.moved.emit({ item, from: index, to: place });
+        this.refocus(item);
+      },
+      closed: (refocus) => {
+        if (refocus) this.refocus(item);
+      },
+    });
   }
 
   /** A drag let go over the list. */

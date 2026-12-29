@@ -116,6 +116,17 @@ test('a finger on a handle moves an item down the reorder list; a finger on its 
   expect(await names(), 'a finger on the words moves no item').toEqual(after);
 });
 
+test("a tap on a chip's remove button takes that option off, and the list stays shut", async ({ page }) => {
+  const errors = collectErrors(page);
+  await openPart(page, 'multi-select');
+  const trigger = example(page, 'multi-select-removable').locator('[data-part="multi-select-trigger"]');
+  await trigger.getByRole('button', { name: 'Remove Admin' }).tap();
+  await expect(trigger.locator('.badge')).toHaveText(['Editor', 'Reader']);
+  await expect(trigger).toHaveAttribute('aria-expanded', 'false');
+  await expect(page.locator('[data-part="multi-select-list"]')).toHaveCount(0);
+  expect(errors).toEqual([]);
+});
+
 test('a row of tabs wider than a phone scrolls under a swipe, and a tap opens a tab', async ({ page }) => {
   await openPart(page, 'tabs');
   const docs = example(page, 'tabs-documents');

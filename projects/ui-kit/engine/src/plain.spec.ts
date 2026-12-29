@@ -77,8 +77,18 @@ describe("the plain-theme inks over daisyUI's stock themes", () => {
     expect(checkPlainTheme(dark, { share: 100 }).map((f) => f.role)).toContain('primary');
   });
 
+  it('reads a theme written in hex colors as it reads one written in oklch()', () => {
+    const colors = plainThemeColors(
+      '[data-theme="x"] { --color-base-100: #fff; --color-base-content: #000000; --color-primary: #ff0000; }',
+    );
+    const rounded = (name: string) => colors[name]!.map((part, at) => Number(part.toFixed(at === 2 ? 0 : 2)));
+    expect(rounded('base-100').slice(0, 2), 'white').toEqual([1, 0]);
+    expect(rounded('base-content').slice(0, 2), 'black').toEqual([0, 0]);
+    expect(rounded('primary'), 'red is oklch(62.8% 0.258 29.2)').toEqual([0.63, 0.26, 29]);
+  });
+
   it('refuses a color it cannot read', () => {
-    expect(() => checkPlainTheme('[data-theme="x"] { --color-primary: #ff0000; }')).toThrow(/oklch/);
+    expect(() => checkPlainTheme('[data-theme="x"] { --color-primary: rgb(255 0 0); }')).toThrow(/oklch\(\) or a hex color/);
     expect(() => checkPlainTheme('[data-theme="x"] { --color-primary: oklch(50% 0.1 20); }')).toThrow(/no --color-base-100/);
   });
 });

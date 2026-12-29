@@ -192,6 +192,7 @@ export const words: NasWords = {
     item: (place, count) => `Item ${place} of ${count}`,
     add: 'Add an item',
     moved: (place, count) => `Moved to ${place} of ${count}`,
+    handle: (place) => `Move item ${place}`,
   },
   calendar: {
     previous: 'Previous month',
@@ -275,6 +276,11 @@ export const words: NasWords = {
     search: 'Search',
     selectAll: 'Select all',
     selected: (count) => `${count} selected`,
+    remove: (label) => `Remove ${label}`,
+  },
+  numberBox: {
+    decrease: 'Decrease',
+    increase: 'Increase',
   },
   pageHeader: {
     breadcrumbs: 'Breadcrumb',
@@ -296,6 +302,10 @@ export const words: NasWords = {
     page: (page, pages) => `${page} of ${pages}`,
   },
   reorder: {
+    moveUp: 'Move up',
+    moveDown: 'Move down',
+    moveToTop: 'Move to top',
+    moveToBottom: 'Move to bottom',
     handle: (item) => `Move ${item}`,
     instructions: 'Space or Enter picks the item up; the arrows move it; Space or Enter drops it; Escape puts it back.',
     lifted: (item, place, count) => `${item} picked up, position ${place} of ${count}`,
@@ -304,6 +314,10 @@ export const words: NasWords = {
     cancelled: (item, place, count) => `${item} put back, position ${place} of ${count}`,
     moved: (item, place, count) => `${item} moved to ${place} of ${count}`,
     tabInstructions: 'Alt+Shift+Left or Right moves the tab.',
+    moveLeft: 'Move left',
+    moveRight: 'Move right',
+    moveToStart: 'Move to start',
+    moveToEnd: 'Move to end',
   },
   select: {
     stale: 'No longer available',
@@ -326,6 +340,10 @@ export const words: NasWords = {
   },
   splitter: {
     label: 'Resize the panes',
+    moveLeft: 'Move left',
+    moveRight: 'Move right',
+    moveUp: 'Move up',
+    moveDown: 'Move down',
   },
   steps: {
     done: 'done',
@@ -340,6 +358,8 @@ export const words: NasWords = {
     removeFilter: (chip) => `Remove ${chip}`,
     clearFilters: 'Clear all',
     resize: (column) => `Resize ${column}`,
+    narrower: 'Narrower',
+    wider: 'Wider',
     selectAll: 'Select every row shown',
     sorted: (dir, place, of) => {
       const way = dir === 'asc' ? 'ascending' : 'descending';

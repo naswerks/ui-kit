@@ -1,7 +1,7 @@
 ---
 title: 'Money input'
 description: 'An input for an amount of money.'
-order: 10
+order: 11
 keywords:
   - 'money'
   - 'currency'

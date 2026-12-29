@@ -6,7 +6,7 @@ import { NasReorderItem, NasReorderList, type NasReordered } from './reorder-lis
   imports: [NasReorderList, NasReorderItem],
   changeDetection: ChangeDetectionStrategy.Eager,
   template: `
-    <nas-reorder-list label="Columns" testId="columns" [(items)]="columns" (moved)="moved.push($event)">
+    <nas-reorder-list label="Columns" testId="columns" [disabled]="off()" [(items)]="columns" (moved)="moved.push($event)">
       <ng-template nasReorderItem let-column let-index="index"
         ><span data-row>{{ index + 1 }}. {{ column }}</span></ng-template
       >
@@ -16,6 +16,7 @@ import { NasReorderItem, NasReorderList, type NasReordered } from './reorder-lis
 class Host {
   readonly columns = signal<readonly string[]>(['Name', 'Team', 'Start', 'Pay', 'Notes']);
   readonly moved: NasReordered<string>[] = [];
+  readonly off = signal(false);
 }
 
 async function settle(fixture: ComponentFixture<unknown>) {
@@ -28,6 +29,7 @@ async function settle(fixture: ComponentFixture<unknown>) {
 
 const key = (target: EventTarget, name: string) =>
   target.dispatchEvent(new KeyboardEvent('keydown', { key: name, bubbles: true, cancelable: true }));
+const by = (id: string) => document.querySelector<HTMLElement>(`[data-testid="${id}"]`);
 
 describe('nas-reorder-list', () => {
   const render = async () => {
@@ -68,6 +70,70 @@ describe('nas-reorder-list', () => {
     await settle(fixture);
     expect(said()).toBe('Team dropped, position 4 of 5');
     expect(host.moved).toEqual([{ item: 'Team', from: 1, to: 3 }]);
+    done();
+  });
+
+  it('a click on a handle opens a menu of the moves the item can make; a pick moves it, says so, and focus goes with the item', async () => {
+    const { fixture, host, handle, said, done } = await render();
+    handle('Team').click();
+    await settle(fixture);
+    const menu = by('columns-moves-panel')!;
+    expect([menu.getAttribute('role'), menu.getAttribute('aria-label')]).toEqual(['menu', 'Move Team']);
+    expect(['up', 'down', 'top', 'bottom'].map((move) => by(`columns-moves-option-${move}`)?.textContent?.trim())).toEqual([
+      'Move up',
+      'Move down',
+      'Move to top',
+      'Move to bottom',
+    ]);
+    by('columns-moves-option-bottom')!.click();
+    await settle(fixture);
+    expect(host.columns()).toEqual(['Name', 'Start', 'Pay', 'Notes', 'Team']);
+    expect(said()).toBe('Team dropped, position 5 of 5');
+    expect(host.moved).toEqual([{ item: 'Team', from: 1, to: 4 }]);
+    expect(by('columns-moves-panel'), 'the menu closed').toBeNull();
+    expect(document.activeElement, 'focus is on the moved item').toBe(handle('Team'));
+    done();
+  });
+
+  it('the first item cannot move up and the last cannot move down; Escape closes the menu and focus stays on the handle', async () => {
+    const { fixture, host, handle, done } = await render();
+    const off = (move: string) => by(`columns-moves-option-${move}`)?.getAttribute('aria-disabled') === 'true';
+    handle('Name').click();
+    await settle(fixture);
+    expect(['up', 'down', 'top', 'bottom'].map(off), 'the first item').toEqual([true, false, true, false]);
+    key(document.activeElement!, 'Escape');
+    await settle(fixture);
+    expect(by('columns-moves-panel')).toBeNull();
+    expect(document.activeElement).toBe(handle('Name'));
+    handle('Notes').click();
+    await settle(fixture);
+    expect(['up', 'down', 'top', 'bottom'].map(off), 'the last item').toEqual([false, true, false, true]);
+    key(document.activeElement!, 'Escape');
+    await settle(fixture);
+    expect(host.moved, 'nothing moved').toEqual([]);
+    done();
+  });
+
+  it("Space is the keyboard's: let go, it clicks nothing, so a pick-up opens no menu", async () => {
+    const { fixture, handle, done } = await render();
+    handle('Team').focus();
+    key(handle('Team'), ' ');
+    const up = new KeyboardEvent('keyup', { key: ' ', bubbles: true, cancelable: true });
+    handle('Team').dispatchEvent(up);
+    await settle(fixture);
+    expect(up.defaultPrevented).toBe(true);
+    expect(handle('Team').getAttribute('aria-pressed')).toBe('true');
+    expect(by('columns-moves-panel')).toBeNull();
+    done();
+  });
+
+  it('a list that is off opens no menu', async () => {
+    const { fixture, host, handle, done } = await render();
+    host.off.set(true);
+    await settle(fixture);
+    handle('Team').click();
+    await settle(fixture);
+    expect(by('columns-moves-panel')).toBeNull();
     done();
   });
 

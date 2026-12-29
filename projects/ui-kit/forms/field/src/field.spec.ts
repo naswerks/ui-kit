@@ -73,6 +73,9 @@ class FourWays {
     <nas-field label="Name" [state]="state()" data-testid="states">
       <input nasFieldInput class="input" [formControl]="name" />
     </nas-field>
+    <nas-field label="Name" hint="As it prints" orientation="horizontal" [size]="size()" [state]="state()" data-testid="beside">
+      <input nasFieldInput class="input" [formControl]="name" />
+    </nas-field>
   `,
 })
 class Natives {
@@ -80,6 +83,7 @@ class Natives {
   readonly model = signal({ code: 'A1' });
   readonly f = form(this.model, (p) => disabled(p.code, () => 'Codes are set by the registry'));
   readonly state = signal<'editable' | 'loading' | 'preview' | 'read-only'>('editable');
+  readonly size = signal<'md' | 'sm'>('md');
 }
 
 /** A host's own control, joining a frame by the documented interface. */
@@ -283,6 +287,59 @@ describe('nas-field', () => {
     await settle(fixture);
     expect(frame('reactive').querySelector('[data-testid="name-error"]')?.textContent?.trim()).toBe('Required');
     expect(reactive.getAttribute('aria-invalid')).toBe('true');
+    done();
+  });
+
+  it('its box says what a stylesheet needs: required, empty and invalid, each a mark that comes and goes with the control', async () => {
+    const { fixture, frame, done } = await render(Natives);
+    const marks = (id: string) => {
+      const box = frame(id).querySelector('[data-part="field"]')!;
+      return ['data-required', 'data-empty', 'data-invalid'].map((mark) => box.hasAttribute(mark));
+    };
+    expect(marks('reactive'), 'required, and it holds Ada').toEqual([true, false, false]);
+    expect(marks('own'), 'not required, and it holds a value').toEqual([false, false, false]);
+    const name = fixture.componentInstance.name;
+    name.setValue('');
+    await settle(fixture);
+    expect(marks('reactive'), 'required and empty, and nobody has been in it').toEqual([true, true, false]);
+    name.markAsTouched();
+    name.markAsDirty();
+    await settle(fixture);
+    expect(marks('reactive'), 'its error shows').toEqual([true, true, true]);
+    done();
+  });
+
+  it('the label stands above the control unless the field is horizontal: then the box is two columns, and all but the label is in the second', async () => {
+    const { fixture, frame, done } = await render(Natives);
+    const piece = (id: string, part: string) => frame(id).querySelector(`[data-part="${part}"]`)!;
+    const second = (id: string, part: string) => piece(id, part).classList.contains('sm:col-start-2');
+    expect([piece('reactive', 'field').getAttribute('data-orientation'), second('reactive', 'field-control')]).toEqual(['vertical', false]);
+    expect(piece('beside', 'field').getAttribute('data-orientation')).toBe('horizontal');
+    expect(piece('beside', 'field').className).toContain('sm:grid-cols-[var(--nas-field-label-width,10rem)_minmax(0,1fr)]');
+    expect(piece('beside', 'field-label').classList.contains('sm:col-start-1')).toBe(true);
+    expect(['field-control', 'field-hint'].map((part) => second('beside', part))).toEqual([true, true]);
+    fixture.componentInstance.size.set('sm');
+    fixture.componentInstance.state.set('loading');
+    await settle(fixture);
+    expect(piece('beside', 'field').classList.contains('sm:grid'), 'a small field is a grid from the breakpoint up').toBe(true);
+    expect(
+      ['flex', 'flex-col', 'gap-1'].every((name) => piece('beside', 'field').classList.contains(name)),
+      'and keeps its own classes',
+    ).toBe(true);
+    expect(piece('beside', 'field-label').classList.contains('font-medium')).toBe(true);
+    expect(second('beside', 'field-loading')).toBe(true);
+    done();
+  });
+
+  it("the loading placeholder is a control's height: ten of daisyUI's field size, eight in a small field", async () => {
+    const { fixture, frame, done } = await render(Natives);
+    fixture.componentInstance.state.set('loading');
+    await settle(fixture);
+    const placeholder = (id: string) => frame(id).querySelector('[data-part="field-loading"]')!;
+    expect(placeholder('states').classList.contains('h-[calc(var(--size-field,0.25rem)*10)]')).toBe(true);
+    fixture.componentInstance.size.set('sm');
+    await settle(fixture);
+    expect(placeholder('beside').classList.contains('h-[calc(var(--size-field,0.25rem)*8)]')).toBe(true);
     done();
   });
 

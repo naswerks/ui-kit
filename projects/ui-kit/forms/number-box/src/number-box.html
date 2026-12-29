@@ -1,0 +1,36 @@
+<div class="w-full" [class.join]="stepper()" data-part="number-box-group">
+  @if (stepper()) {
+    <button type="button" tabindex="-1" class="btn join-item" [disabled]="!canStep(-1)" [attr.aria-label]="words.decrease" [nasTestId]="decreaseId()"
+            data-part="number-box-decrease" (mousedown)="$event.preventDefault()" (click)="onStep(-1)">−</button>
+  }
+  <input
+    #box
+    type="text"
+    role="spinbutton"
+    autocomplete="off"
+    class="input w-full min-w-0 flex-1 tabular-nums"
+    [class.join-item]="stepper()"
+    [class.text-center]="stepper()"
+    [attr.inputmode]="keypad()"
+    [value]="text()"
+    [placeholder]="placeholder()"
+    [disabled]="disabled()"
+    [readonly]="readonly()"
+    [attr.name]="name() || null"
+    [attr.aria-label]="label()"
+    [attr.aria-valuenow]="value()"
+    [attr.aria-valuemin]="min() ?? null"
+    [attr.aria-valuemax]="max() ?? null"
+    [attr.aria-invalid]="errorShown() || null"
+    [attr.aria-required]="required() || null"
+    [attr.aria-busy]="pending() || null"
+    [nasTestId]="testId()"
+    data-part="number-box"
+    (input)="onInput($event)"
+    (keydown)="onKeydown($event)"
+  />
+  @if (stepper()) {
+    <button type="button" tabindex="-1" class="btn join-item" [disabled]="!canStep(1)" [attr.aria-label]="words.increase" [nasTestId]="increaseId()"
+            data-part="number-box-increase" (mousedown)="$event.preventDefault()" (click)="onStep(1)">+</button>
+  }
+</div>
