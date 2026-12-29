@@ -8,7 +8,7 @@ import { DialogState } from './dialog-state';
 export type NasDialogSize = 'sm' | 'md' | 'view' | 'lg' | 'xl';
 
 /** The box's width by size: whole literals, so the stylesheet build sees every one. Below `md` every size is a sheet (`touch.css`). */
-const SIZE: Readonly<Record<NasDialogSize, string>> = {
+const SIZE_CLASS: Readonly<Record<NasDialogSize, string>> = {
   sm: 'w-full max-w-md',
   md: 'w-full max-w-lg',
   view: 'w-11/12 max-w-3xl',
@@ -68,7 +68,7 @@ export class NasDialog {
   private readonly dialog = viewChild.required<ElementRef<HTMLDialogElement>>('dialog');
 
   protected readonly words = injectWords('dialog', { close: 'Close', busy: "Please wait. This closes when it's done." });
-  protected readonly boxClass = computed(() => SIZE[this.size()]);
+  protected readonly boxClass = computed(() => SIZE_CLASS[this.size()]);
   protected readonly heldBecause = computed(() => (this.busy() ? (this.busyReason() ?? this.words.busy) : null));
   /** Whether Escape, the backdrop and the close mark are refused now: while busy, and always when it is not closable. */
   protected readonly held = computed(() => this.busy() || !this.closable());
