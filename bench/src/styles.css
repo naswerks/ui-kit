@@ -1,0 +1,7 @@
+/* The page's sheet as an application writes it: Tailwind over the app's own templates, daisyUI with one theme, then the kit's sheets. */
+@import 'tailwindcss' source('.');
+@plugin 'daisyui' {
+  themes: light --default;
+}
+@import '@naswerks/ui-kit/styles/ui-kit.css';
+@import '@naswerks/ui-kit/styles/refinements.css';

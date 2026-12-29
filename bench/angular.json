@@ -1,0 +1,91 @@
+{
+  "$schema": "./node_modules/@angular/cli/lib/config/schema.json",
+  "version": 1,
+  "cli": {
+    "analytics": false,
+    "packageManager": "npm",
+    "cache": { "enabled": false }
+  },
+  "projects": {
+    "bench": {
+      "projectType": "application",
+      "root": "",
+      "sourceRoot": "src",
+      "prefix": "bench",
+      "architect": {
+        "build": {
+          "builder": "@angular/build:application",
+          "options": {
+            "outputPath": "../dist/bench/app",
+            "index": "src/index.html",
+            "browser": "src/main.ts",
+            "tsConfig": "tsconfig.json",
+            "styles": ["src/styles.css"],
+            "optimization": true,
+            "outputHashing": "none"
+          }
+        }
+      }
+    },
+    "size-empty": {
+      "projectType": "application",
+      "root": "",
+      "sourceRoot": "size",
+      "prefix": "bench",
+      "architect": {
+        "build": {
+          "builder": "@angular/build:application",
+          "options": {
+            "outputPath": "../dist/bench/size-empty",
+            "index": "src/index.html",
+            "browser": "size/empty.ts",
+            "tsConfig": "tsconfig.json",
+            "styles": [],
+            "optimization": true,
+            "outputHashing": "none"
+          }
+        }
+      }
+    },
+    "size-kit": {
+      "projectType": "application",
+      "root": "",
+      "sourceRoot": "size",
+      "prefix": "bench",
+      "architect": {
+        "build": {
+          "builder": "@angular/build:application",
+          "options": {
+            "outputPath": "../dist/bench/size-kit",
+            "index": "src/index.html",
+            "browser": "size/kit.ts",
+            "tsConfig": "tsconfig.json",
+            "styles": [],
+            "optimization": true,
+            "outputHashing": "none"
+          }
+        }
+      }
+    },
+    "size-ag": {
+      "projectType": "application",
+      "root": "",
+      "sourceRoot": "size",
+      "prefix": "bench",
+      "architect": {
+        "build": {
+          "builder": "@angular/build:application",
+          "options": {
+            "outputPath": "../dist/bench/size-ag",
+            "index": "src/index.html",
+            "browser": "size/ag.ts",
+            "tsConfig": "tsconfig.json",
+            "styles": [],
+            "optimization": true,
+            "outputHashing": "none"
+          }
+        }
+      }
+    }
+  }
+}
