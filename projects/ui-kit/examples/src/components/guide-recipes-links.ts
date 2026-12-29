@@ -10,9 +10,9 @@ import { NasDashboardFrame } from '@naswerks/ui-kit/layouts';
 })
 export class NasExampleGuideRecipesLinks {
   protected readonly links: readonly { readonly id: string; readonly title: string; readonly about: string }[] = [
-    { id: 'people', title: 'People', about: 'Invite, remove and change roles.' },
-    { id: 'billing', title: 'Billing', about: 'Plans, invoices and payment methods.' },
+    { id: 'people', title: 'People', about: 'Invite and remove people.' },
+    { id: 'billing', title: 'Billing', about: 'Plans and invoices.' },
     { id: 'sign-in', title: 'Sign-in', about: 'Passwords and single sign-on.' },
-    { id: 'audit', title: 'Audit log', about: 'Who changed what, and when.' },
+    { id: 'audit', title: 'Audit log', about: 'Who changed what.' },
   ];
 }

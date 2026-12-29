@@ -2467,7 +2467,7 @@ export const NAS_EXAMPLES: readonly NasExampleEntry[] = [
         name: 'links',
         caption: 'A card for each page. The cards rearrange to fit the width.',
         component: NasExampleGuideRecipesLinks,
-        poster: { kind: 'frame', height: '16rem' },
+        poster: { kind: 'frame', height: '22rem' },
         source: SOURCES['guide-recipes-links']!,
       },
     ],

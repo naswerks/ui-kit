@@ -412,7 +412,8 @@ test.describe('a click in place of a drag', () => {
     expect(await axe(page), 'with the menu open').toEqual([]);
     await menu.getByRole('menuitem', { name: 'Move to bottom' }).click();
     await expect(menu).toHaveCount(0);
-    expect(await names(list)).toEqual(['Team', 'Start date', 'Notes', 'Name']);
+    // The list draws its new order on the frame after the menu closes.
+    await expect.poll(() => names(list)).toEqual(['Team', 'Start date', 'Notes', 'Name']);
     await expect(byId(page, 'columns-handle-Name')).toBeFocused();
     await expect(list.locator('[data-part="reorder-said"]')).toHaveText('Name dropped, position 4 of 4');
     expect(errors).toEqual([]);
@@ -455,7 +456,7 @@ test.describe('a click in place of a drag', () => {
     await expect(menu.getByRole('menuitem')).toHaveText(['Move up', 'Move down', 'Move to top', 'Move to bottom']);
     expect(await axe(page), 'with the menu open').toEqual([]);
     await menu.getByRole('menuitem', { name: 'Move down' }).click();
-    expect(await texts()).toEqual([before[1], before[0], ...before.slice(2)]);
+    await expect.poll(texts).toEqual([before[1], before[0], ...before.slice(2)]);
     await expect(boxes.nth(1)).toBeFocused();
   });
 
