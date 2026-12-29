@@ -5,6 +5,7 @@ alert-details
 alert-text
 avatar
 avatar-initials
+band-actions
 band-badges
 band-context
 band-icon
@@ -85,6 +86,7 @@ frame-body
 frame-cards
 frame-columns
 frame-filters
+frame-footer
 frame-moves
 frame-save
 frame-sections
@@ -232,6 +234,7 @@ toast-stack
 tooltip
 tooltip-button
 tree
+tree-actions
 tree-check
 tree-empty
 tree-label
@@ -447,6 +450,7 @@ data-wrap=""
 --nas-sa-soft-lo
 --nas-sa-success
 --nas-sa-warning
+--nas-side-panel-width
 --nas-soft-edge
 --nas-soft-hi
 --nas-soft-lo
@@ -512,6 +516,7 @@ data-wrap=""
 --text-decoration-color-warning
 
 # test-id suffixes
+actions
 add
 all
 back
@@ -541,6 +546,7 @@ loading
 menu
 mobile-menu
 more
+more-{key}
 moves
 next
 node-{key}

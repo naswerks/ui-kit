@@ -242,6 +242,8 @@ max-md:steps-vertical
 max-md:text-start
 max-md:whitespace-normal
 max-w-3xl
+max-w-5xl
+max-w-6xl
 max-w-[50%]
 max-w-[85vw]
 max-w-[calc(100vw-1rem)]
@@ -518,13 +520,17 @@ w-60
 w-7
 w-8
 w-80
-w-96
 w-[18px]
+w-[var(--nas-side-panel-width,20rem)]
+w-[var(--nas-side-panel-width,24rem)]
+w-[var(--nas-side-panel-width,32rem)]
+w-[var(--nas-side-panel-width,40rem)]
 w-fit
 w-full
 w-max
 whitespace-normal
 whitespace-nowrap
+whitespace-pre-line
 z-(--nas-z-dock)
 z-(--nas-z-menu)
 z-(--nas-z-popover)
