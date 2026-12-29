@@ -46,6 +46,33 @@ interface Places<Row> {
   readonly source: boolean;
   /** What every row on hand keeps its place under, as rows land around it; `null` when any change may move a row. */
   readonly order: unknown;
+  /** The rows on hand, in the list's order. */
+  readonly rows: readonly Row[];
+  /** The place in the whole list of the first place here: a source in pages mode holds one page of it. */
+  readonly from: number;
+}
+
+/** Whether two windows draw the same rows in the same places. */
+function sameWindow(a: NasVirtualWindow, b: NasVirtualWindow): boolean {
+  return (
+    a.start === b.start &&
+    a.end === b.end &&
+    a.first === b.first &&
+    a.last === b.last &&
+    a.before === b.before &&
+    a.after === b.after &&
+    a.guessed === b.guessed &&
+    a.squeeze === b.squeeze &&
+    a.held?.at === b.held?.at &&
+    a.held?.shift === b.held?.shift
+  );
+}
+
+/** Whether two lists hold rows of the same keys in the same order: a row put in place of another with its key moves nothing. */
+function sameOrder<Row>(a: readonly Row[], b: readonly Row[], keyOf: (row: Row) => string): boolean {
+  if (a.length !== b.length) return false;
+  for (let at = 0; at < a.length; at += 1) if (a[at] !== b[at] && keyOf(a[at]!) !== keyOf(b[at]!)) return false;
+  return true;
 }
 
 /** The row that holds focus: its key as its row gave it, and as text. */
@@ -56,6 +83,9 @@ interface Focused {
 
 /** `compareDocumentPosition`'s answer for a node that comes after, and not inside. */
 const FOLLOWS = 4;
+
+/** The longest list whose measured rows are all found again at once when its order changes. */
+const FOUND_AT_ONCE = 100_000;
 
 /** The tallest each document's browser draws an element, once measured. */
 const TALLEST = new WeakMap<Document, number>();
@@ -148,6 +178,8 @@ export class NasVirtualRows<Row = unknown, K = unknown, F = unknown> {
         source: true,
         // In blocks mode a page that lands puts rows in places that were empty: no row on hand moves until the list is asked anew.
         order: blocks ? source.question() : null,
+        rows,
+        from,
       };
     }
     const rows = given.rows();
@@ -163,24 +195,37 @@ export class NasVirtualRows<Row = unknown, K = unknown, F = unknown> {
       has: (key) => placeOf(String(key)) >= 0,
       source: false,
       order: null,
+      rows,
+      from: 0,
     };
   });
 
   /** The heights last made, and the list they were made of. */
-  private made: { readonly index: HeightIndex; readonly count: number; readonly order: unknown } | null = null;
+  private made: { readonly index: HeightIndex; readonly count: number; readonly order: unknown; readonly rows: readonly Row[] } | null =
+    null;
 
-  /** Each place's height. A list that changes makes it anew, every measured row found again by its key. */
+  /** Each place's height. A list in another order makes it anew, every measured row found again by its key. */
   private readonly index = computed(() => {
     const list = this.list();
     const made = this.made;
-    if (made && list.order !== null && made.order === list.order && made.count === list.count) return made.index;
+    // A row put in place of another with its key moves no row: the heights stay as they are.
+    const same =
+      made !== null &&
+      made.count === list.count &&
+      (list.order !== null ? made.order === list.order : made.order === null && sameOrder(made.rows, list.rows, list.keyOf));
+    if (made && same) {
+      this.made = { ...made, rows: list.rows };
+      return made.index;
+    }
     const index = heightIndex(list.count);
-    if (this.heights.size > 0)
+    // In a longer list each measured row takes its height again as it is next drawn (`measure`), and counts as the usual height
+    // until then, as a row never drawn does: looking every row up would take longer than the sort that moved them.
+    if (this.heights.size > 0 && list.count <= FOUND_AT_ONCE)
       list.each((row, at) => {
         const height = this.heights.get(list.keyOf(row));
         if (height !== undefined) index.put(at, height);
       });
-    this.made = { index, count: list.count, order: list.order };
+    this.made = { index, count: list.count, order: list.order, rows: list.rows };
     return index;
   });
 
@@ -190,23 +235,37 @@ export class NasVirtualRows<Row = unknown, K = unknown, F = unknown> {
     return focused === null ? -1 : this.list().placeOf(focused.key, focused.text);
   });
 
+  /** The window last worked out: a scroll that stays well inside its rows keeps it as it is. */
+  private windowWas: NasVirtualWindow | undefined;
+
   /** The rows that are drawn, and the space above and below them. */
-  readonly window = computed<NasVirtualWindow>(() => {
-    const list = this.list();
-    if (this.printing())
-      return { start: 0, end: list.count, first: 0, last: list.count, before: 0, after: 0, guessed: false, held: null, squeeze: 1 };
-    this.measured();
-    const usual = this.usual();
-    return windowOf({
-      index: this.index(),
-      usual,
-      ...this.view(),
-      slack: this.overscan() * usual,
-      held: this.heldAt(),
-      loaded: (at) => list.at(at) !== undefined,
-      room: this.room(),
-    });
-  });
+  readonly window = computed<NasVirtualWindow>(
+    () => {
+      const list = this.list();
+      if (this.printing()) {
+        this.windowWas = undefined;
+        return { start: 0, end: list.count, first: 0, last: list.count, before: 0, after: 0, guessed: false, held: null, squeeze: 1 };
+      }
+      const usual = this.usual();
+      const next = windowOf(
+        {
+          index: this.index(),
+          usual,
+          ...this.view(),
+          slack: this.overscan() * usual,
+          held: this.heldAt(),
+          loaded: (at) => list.at(at) !== undefined,
+          room: this.room(),
+          list,
+          measured: this.measured(),
+        },
+        this.windowWas,
+      );
+      this.windowWas = next;
+      return next;
+    },
+    { equal: sameWindow },
+  );
 
   /** The visible rows, to loop over with `@for`. */
   readonly rows = computed<readonly Row[]>(() => {
@@ -255,7 +314,13 @@ export class NasVirtualRows<Row = unknown, K = unknown, F = unknown> {
     destroyRef.onDestroy(
       this.table.drawsWindow({
         count: () => (this.list().source ? null : this.list().count),
-        indexOf: (key) => (this.list().source ? null : this.list().placeOf(key, String(key))),
+        indexOf: (key) => {
+          const list = this.list();
+          if (!list.source) return list.placeOf(key, String(key));
+          // A row that is drawn has its place in the window: the source is not asked to find it among all its rows.
+          const at = this.shown().get(String(key));
+          return at === undefined ? null : list.from + at;
+        },
       }),
     );
     effect(() => {
@@ -473,11 +538,14 @@ export class NasVirtualRows<Row = unknown, K = unknown, F = unknown> {
       const height = (i + 1 < tops.length ? tops[i + 1]! : end) - tops[i]!;
       if (height <= 0) return;
       const key = String(row.nasTableRow());
-      if (Math.abs((this.heights.get(key) ?? -1) - height) <= 0.5) return;
-      this.heights.set(key, height);
       const at = places.get(key);
+      const known = Math.abs((this.heights.get(key) ?? -1) - height) <= 0.5;
+      // A height known by its key may still be missing at the row's place, in a list put in another order since.
+      if (known && (at === undefined || Math.abs(index.measured(at) - height) <= 0.5)) return;
       if (at !== undefined) index.put(at, height);
       changed = true;
+      if (known) return;
+      this.heights.set(key, height);
       // One more row of the middle height leaves the middle where it is.
       if (middle === null || Math.abs(middle - height) > 0.5) this.unsettled = true;
     });

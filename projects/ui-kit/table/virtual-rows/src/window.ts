@@ -97,20 +97,65 @@ export interface WindowAsk {
   readonly loaded: (at: number) => boolean;
   /** The tallest the rows may be drawn. */
   readonly room: number;
+  /** The list as it is now: a window is handed back as it was only for the same list. */
+  readonly list?: unknown;
+  /** How many times a height has been measured: the rows of a window stand where they stood only while it is the same. */
+  readonly measured?: number;
 }
+
+/** What each window was worked out from. */
+const MADE = new WeakMap<NasVirtualWindow, WindowAsk>();
 
 // A list taller than `room` is drawn `room` tall, and the scroll is read as a share of the way through it: the first and the last
 // row stand where a person expects them, and a pixel of scroll moves `squeeze` pixels of the list.
-/** The window for a scroll position. */
-export function windowOf({ index, usual, top, height, slack, held, loaded, room }: WindowAsk): NasVirtualWindow {
+//
+// Given the window before, a scroll that stays well inside its rows changes nothing: the page draws no row, and the browser lays
+// nothing out. Once the screen comes within half the slack of the window's end, the next window is drawn further that way (one
+// and a half times the slack ahead of the screen, half of it behind), so a steady scroll draws rows once in several frames and
+// never more of them at a time. A jump, a list in another order and a squeezed list are worked out afresh.
+/** The window for a scroll position. `was` is the window before it, when there was one. */
+export function windowOf(ask: WindowAsk, was?: NasVirtualWindow): NasVirtualWindow {
+  const { index, usual, top, height, slack, held, loaded, room } = ask;
   const count = index.count;
   const whole = index.upTo(count, usual).sum;
   const drawn = Math.min(whole, room);
   const squeeze = whole > drawn && drawn > height ? (whole - height) / (drawn - height) : 1;
   const at = top > 0 ? top * squeeze : top;
-  const start = index.find(at - slack, usual);
-  const reach = index.find(at + height + slack, usual);
-  const end = Math.max(start, Math.min(count, index.upTo(reach, usual).sum >= at + height + slack ? reach : reach + 1));
+  const from = was ? MADE.get(was) : undefined;
+  /** The window before was of this list's rows at this size of screen, so its places can be kept or moved on from. */
+  const still =
+    was !== undefined &&
+    from !== undefined &&
+    squeeze === 1 &&
+    was.squeeze === 1 &&
+    from.index === index &&
+    from.usual === usual &&
+    from.height === height &&
+    from.slack === slack &&
+    from.held === held &&
+    from.room === room;
+  // Where the rows of the window before stand now, by the heights as they are now.
+  const head = still ? index.upTo(was.start, usual).sum : 0;
+  const tail = still ? index.upTo(was.end, usual).sum : 0;
+  const keep = slack / 2;
+  const down = still && tail < at + height + keep && was.end < count;
+  const up = still && head > at - keep && was.start > 0;
+  let start: number;
+  let end: number;
+  if (still && !down && !up) {
+    if (from.list === ask.list && from.measured === ask.measured) return was;
+    // The same places, of a list whose rows or heights are to be read again.
+    start = was.start;
+    end = was.end;
+  } else {
+    // A screen that still shows rows of the window before has scrolled, and the way it went gets most of the slack.
+    const one = still && up !== down && at + height > head && at < tail;
+    const over = one ? (up ? 2 * slack - keep : keep) : slack;
+    const under = one ? (down ? 2 * slack - keep : keep) : slack;
+    start = index.find(at - over, usual);
+    const reach = index.find(at + height + under, usual);
+    end = Math.max(start, Math.min(count, index.upTo(reach, usual).sum >= at + height + under ? reach : reach + 1));
+  }
   let first = start;
   while (first < end && !loaded(first)) first += 1;
   let last = first;
@@ -122,11 +167,22 @@ export function windowOf({ index, usual, top, height, slack, held, loaded, room 
   const after = squeeze === 1 ? whole - foot : Math.max(0, drawn - before - (foot - above.sum));
   const guessed = above.measured < start;
   const places = { start, end, first, last, guessed, squeeze };
-  if (held < 0 || held >= count || (held >= start && held < end)) return { ...places, before, after, held: null };
-  // Drawn beside the rows of the window, where it takes its height from a spacer, and moved from there to its own place.
-  const tall = index.measured(held) || usual;
-  const heldTop = index.upTo(held, usual).sum;
-  return held < start
-    ? { ...places, before: Math.max(0, before - tall), after, held: { at: held, shift: heldTop - (index.upTo(first, usual).sum - tall) } }
-    : { ...places, before, after: Math.max(0, after - tall), held: { at: held, shift: heldTop - index.upTo(last, usual).sum } };
+  let next: NasVirtualWindow;
+  if (held < 0 || held >= count || (held >= start && held < end)) next = { ...places, before, after, held: null };
+  else {
+    // Drawn beside the rows of the window, where it takes its height from a spacer, and moved from there to its own place.
+    const tall = index.measured(held) || usual;
+    const heldTop = index.upTo(held, usual).sum;
+    next =
+      held < start
+        ? {
+            ...places,
+            before: Math.max(0, before - tall),
+            after,
+            held: { at: held, shift: heldTop - (index.upTo(first, usual).sum - tall) },
+          }
+        : { ...places, before, after: Math.max(0, after - tall), held: { at: held, shift: heldTop - index.upTo(last, usual).sum } };
+  }
+  MADE.set(next, ask);
+  return next;
 }

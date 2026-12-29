@@ -178,3 +178,96 @@ describe('the window of a list', () => {
     expect([found.squeeze, found.start, found.before, found.after]).toEqual([1, 100, 4800, 48_000 - 113 * 48]);
   });
 });
+
+describe('the window after another', () => {
+  const index = heightIndex(1000);
+  const ask = (top: number, more: { readonly list?: unknown; readonly measured?: number } = {}) => ({
+    index,
+    usual: 40,
+    top,
+    height: 400,
+    slack: 400,
+    held: -1,
+    loaded: () => true,
+    room: Infinity,
+    ...more,
+  });
+
+  it('is the same window while the screen stays half the slack inside its rows', () => {
+    const first = windowOf(ask(4000));
+    expect([first.start, first.end]).toEqual([90, 120]);
+    expect(windowOf(ask(4190), first)).toBe(first);
+    expect(windowOf(ask(3810), first)).toBe(first);
+  });
+
+  it('is drawn further the way the scroll went: one and a half times the slack ahead of the screen, half of it behind', () => {
+    const first = windowOf(ask(4000));
+    const down = windowOf(ask(4210), first);
+    expect([down.start, down.end, down.before, down.after]).toEqual([100, 131, 4000, 869 * 40]);
+    const up = windowOf(ask(3790), first);
+    expect([up.start, up.end]).toEqual([79, 110]);
+    expect(windowOf(ask(4400), down), 'and that one holds for as far again').toBe(down);
+  });
+
+  it('is worked out afresh after a jump, with as much on either side', () => {
+    const first = windowOf(ask(4000));
+    expect(windowOf(ask(20_000), first)).toEqual(windowOf(ask(20_000)));
+    expect(windowOf(ask(0), first)).toEqual(windowOf(ask(0)));
+  });
+
+  it('keeps its places and reads them again when the list has other rows or a height was measured', () => {
+    const first = windowOf(ask(4000, { list: 'a', measured: 0 }));
+    const other = windowOf(ask(4100, { list: 'b', measured: 0 }), first);
+    expect(other).not.toBe(first);
+    expect(other).toEqual(first);
+    const measured = windowOf(ask(4100, { list: 'b', measured: 1 }), other);
+    expect(measured).not.toBe(other);
+    expect([measured.start, measured.end]).toEqual([90, 120]);
+  });
+
+  it('reaches the first and the last row, and is kept there', () => {
+    const top = windowOf(ask(100), windowOf(ask(300)));
+    expect(top.start).toBe(0);
+    expect(windowOf(ask(0), top)).toBe(top);
+    const end = windowOf(ask(1000 * 40 - 400), windowOf(ask(1000 * 40 - 700)));
+    expect(end.end).toBe(1000);
+    expect(windowOf(ask(1000 * 40 - 450), end)).toBe(end);
+  });
+
+  it('always holds the screen and half the slack around it, and never more rows than a fresh window, over two hundred scrolled lists', () => {
+    const next = numbersFrom(23);
+    const below = (n: number): number => Math.floor(next() * n);
+    const wrong: string[] = [];
+    for (let run = 0; run < 200; run += 1) {
+      const count = 1 + below(600);
+      const usual = 20 + below(40);
+      const heights = heightIndex(count);
+      for (let at = 0; at < count; at += 1) if (next() < 0.6) heights.put(at, 10 + below(120));
+      const whole = heights.upTo(count, usual).sum;
+      const height = 100 + below(700);
+      const slack = below(600);
+      let top = below(Math.max(1, whole));
+      let was: NasVirtualWindow | undefined;
+      for (let move = 0; move < 60; move += 1) {
+        top = next() < 0.1 ? below(Math.max(1, whole)) : Math.max(0, Math.min(whole, top + below(400) - 200));
+        // In every other list a row is measured between two scrolls, which moves the rows after it.
+        if (run % 2 === 0 && next() < 0.1) heights.put(below(count), 10 + below(120));
+        const found = windowOf(
+          { index: heights, usual, top, height, slack, held: -1, loaded: () => true, room: Infinity, measured: move },
+          was,
+        );
+        was = found;
+        const all = heights.upTo(count, usual).sum;
+        const head = heights.upTo(found.start, usual).sum;
+        const tail = heights.upTo(found.end, usual).sum;
+        const said = `run ${run}, move ${move}`;
+        if (found.start > 0 && head > top - slack / 2) wrong.push(`${said}: the rows start ${head - top} px from the screen's top`);
+        if (found.end < count && tail < top + height + slack / 2)
+          wrong.push(`${said}: the rows end ${tail - top - height} px under the screen`);
+        if (found.before !== head || Math.abs(found.after - (all - tail)) > 1e-6) wrong.push(`${said}: the space around the rows`);
+        if (run % 2 === 1 && tail - head > height + 2 * slack + 2 * 130) wrong.push(`${said}: ${tail - head} px of rows drawn`);
+      }
+    }
+    expect(wrong.slice(0, 3)).toEqual([]);
+  });
+});

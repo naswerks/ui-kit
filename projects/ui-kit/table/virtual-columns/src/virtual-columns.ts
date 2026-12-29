@@ -115,18 +115,53 @@ class WindowedColumns {
   /** How many columns the table has: every column of the list, and those the page writes outside the window. */
   readonly count = computed(() => this.outside().lead + this.given.columns().length + this.outside().trail);
 
+  /** The window last worked out, and the columns, the overscan and the width of screen it was worked out of. */
+  private windowWas: {
+    readonly layout: unknown;
+    readonly slack: number;
+    readonly wide: number;
+    readonly start: number;
+    readonly end: number;
+  } | null = null;
+
+  // A scroll that stays well inside the window's columns changes nothing: the page draws no cell, and the browser lays nothing out.
+  // Once the screen comes within half the overscan of the window's end, the next window is drawn further that way (one and a half
+  // times the overscan ahead of the screen, half of it behind), so a steady scroll draws columns once in several frames, and never
+  // more of them at a time. A jump, a change of the columns and a screen of another width are worked out afresh, with the overscan
+  // on either side.
   /** The columns that are drawn, and the width before and after them. */
   private readonly drawn = computed<Drawn>(
     () => {
       const columns = this.given.columns();
-      const { starts, places, width } = this.layout();
-      if (this.printing()) return { start: 0, end: columns.length, before: 0, after: 0, held: null };
+      const layout = this.layout();
+      const { starts, places, width } = layout;
+      if (this.printing()) {
+        this.windowWas = null;
+        return { start: 0, end: columns.length, before: 0, after: 0, held: null };
+      }
       const { from, to } = this.view();
       const slack = this.given.overscan();
-      let start = 0;
-      while (start < columns.length && starts[start]! + columns[start]!.width <= from - slack) start += 1;
-      let end = start;
-      while (end < columns.length && starts[end]! < to + slack) end += 1;
+      const keep = slack / 2;
+      const edge = (at: number): number => (at < columns.length ? starts[at]! : width);
+      const was = this.windowWas;
+      const still = was !== null && was.layout === layout && was.slack === slack && Math.abs(was.wide - (to - from)) < 1;
+      const head = still ? edge(was.start) : 0;
+      const tail = still ? edge(was.end) : 0;
+      const forth = still && tail < to + keep && was.end < columns.length;
+      const back = still && head > from - keep && was.start > 0;
+      let start = still ? was.start : 0;
+      let end = still ? was.end : 0;
+      if (!still || forth || back) {
+        // A screen that still shows columns of the window before has scrolled, and the way it went gets most of the overscan.
+        const one = still && forth !== back && to > head && from < tail;
+        const behind = one ? (back ? 2 * slack - keep : keep) : slack;
+        const ahead = one ? (forth ? 2 * slack - keep : keep) : slack;
+        start = 0;
+        while (start < columns.length && starts[start]! + columns[start]!.width <= from - behind) start += 1;
+        end = start;
+        while (end < columns.length && starts[end]! < to + ahead) end += 1;
+        this.windowWas = { layout, slack, wide: to - from, start, end };
+      }
       const before = start < columns.length ? starts[start]! : width;
       const after = end < columns.length ? width - starts[end]! : 0;
       const focused = this.focused();
