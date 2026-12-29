@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, LOCALE_ID, signal, type Provider } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { provideUiKit } from '@naswerks/ui-kit/core';
+import { NAS_VALUE_CONTROL, provideUiKit } from '@naswerks/ui-kit/core';
 import { NasNumberBox } from './number-box';
 
 @Component({
@@ -23,6 +23,7 @@ import { NasNumberBox } from './number-box';
       (typing)="told.push('typing')"
       (committed)="told.push('committed')"
       (touch)="told.push('touch')"
+      (refused)="refusals.push($event)"
     />
     <button type="button" data-testid="away">Away</button>
   `,
@@ -38,6 +39,7 @@ class Host {
   readonly disabled = signal(false);
   readonly readonly = signal(false);
   readonly told: string[] = [];
+  readonly refusals: string[] = [];
 }
 
 async function settle(fixture: ComponentFixture<unknown>) {
@@ -148,6 +150,36 @@ describe('nas-number-box', () => {
     expect(box.value).toBe('123456');
     await type('');
     expect(host.count()).toBeNull();
+    done();
+  });
+
+  it('a refused keystroke or paste tells the host why, and a text the box takes tells it nothing', async () => {
+    const { host, box, type, paste, set, done } = await render();
+    box.focus();
+    await type('123456');
+    expect(host.refusals, 'a number within the limits').toEqual([]);
+    await type('1234567');
+    await type('12a');
+    await type('-5');
+    await type('12.5');
+    expect(host.refusals).toEqual(['digits', 'not-a-number', 'minus', 'decimals']);
+    await set((h) => h.decimals.set(1));
+    await type('1.55');
+    await paste('seven');
+    expect(host.refusals.slice(4)).toEqual(['decimals', 'not-a-number']);
+    expect([box.value, host.count()], 'the box is as it stood').toEqual(['123456', 123456]);
+    done();
+  });
+
+  it('a box that cannot be changed refuses in silence, and the value door tells the host nothing', async () => {
+    const { fixture, host, box, type, set, done } = await render();
+    await set((h) => h.readonly.set(true));
+    box.focus();
+    await type('12a');
+    await set((h) => h.readonly.set(false));
+    const door = fixture.debugElement.children[0]!.injector.get(NAS_VALUE_CONTROL);
+    expect(door.writeValueText('not a number')).toBe(false);
+    expect(host.refusals).toEqual([]);
     done();
   });
 
