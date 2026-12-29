@@ -88,6 +88,27 @@ class InArea {
   readonly source = memorySource(testPeople(300), { pageSize: 300 }).source;
 }
 
+/** A list longer than the hundred thousand rows whose measured heights are all found again at once. */
+@Component({
+  imports: [NasTable, NasTableRow, NasVirtualRows],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `
+    <table [nasTable]="source">
+      <tbody [nasVirtualRows]="source" #shown="nasVirtualRows">
+        @for (row of shown.rows(); track row.id) {
+          <tr [nasTableRow]="row.id">
+            <td>{{ row.name }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  `,
+})
+class VeryLong {
+  readonly count = 100_001;
+  readonly source = memorySource(testPeople(this.count), { pageSize: this.count }).source;
+}
+
 /** A cell a person edits: the list is paused while focus is in it. */
 @Component({
   imports: [NasTable, NasTableRow, NasVirtualRows],
@@ -191,10 +212,12 @@ class TreeInWindow {
  * jsdom lays nothing out. Here each row is 40 pixels tall under the ones before it, a spacer as tall as it says, moved by its own
  * transform, and the list scrolled by `scrolled` pixels.
  */
-function layOut(): { scrollTo: (fixture: ComponentFixture<unknown>, top: number) => Promise<void> } {
+function layOut(own?: (row: Element) => number | undefined): {
+  scrollTo: (fixture: ComponentFixture<unknown>, top: number) => Promise<void>;
+} {
   let scrolled = 0;
   const tall = (row: Element): number =>
-    row.matches('[data-part="virtual-spacer"]') ? parseFloat((row.firstElementChild as HTMLElement).style.height) || 0 : 40;
+    row.matches('[data-part="virtual-spacer"]') ? parseFloat((row.firstElementChild as HTMLElement).style.height) || 0 : (own?.(row) ?? 40);
   vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (this: Element) {
     let top = -scrolled;
     for (let before = this.previousElementSibling; before && this.localName === 'tr'; before = before.previousElementSibling)
@@ -510,6 +533,28 @@ describe('virtual rows, over a list in blocks mode and over grouped rows', () =>
     expect(rowsOf(el)[0]!.getAttribute('aria-rowindex'), 'its place in the whole list, after the header').toBe('2492');
     expect(standing(el)).toBe(5000 * 40);
     expect(host.asked.length, 'and nothing was asked twice').toBe(2);
+  });
+
+  it('in a list of more than a hundred thousand rows put in another order, a measured row has its height again once it is drawn', async () => {
+    // One row is 100 pixels tall, every other 40.
+    const layout = layOut((row) => (row.textContent?.trim() === 'Person 99999' ? 100 : undefined));
+    const fixture = TestBed.createComponent(VeryLong);
+    await settleTable(fixture);
+    const el = fixture.nativeElement as HTMLElement;
+    const { source, count } = fixture.componentInstance;
+    expect(standing(el), 'every row at 40 pixels, the tall one not drawn yet').toBe(count * 40);
+    await layout.scrollTo(fixture, 99_999 * 40);
+    expect(standing(el), 'drawn and measured').toBe(count * 40 + 60);
+
+    // By its key, the tall row is the first of the list sorted the other way, far from where it was measured.
+    await source.setSort('id', { dir: 'desc' });
+    await layout.scrollTo(fixture, 0);
+    expect(rowsOf(el)[0]!.textContent?.trim()).toBe('Person 99999');
+
+    // Scrolled on, the tall row is drawn no more: the space above the rows that are stands for all of its height.
+    await layout.scrollTo(fixture, 3000 * 40);
+    expect(wordsOf(el)).not.toContain('Person 99999');
+    expect(standing(el), 'its height is known again').toBe(count * 40 + 60);
   });
 
   it('bound to grouped rows, the window is of the headings and the rows together, each at its place among them all', async () => {
