@@ -167,6 +167,44 @@ describe('NasConfirm', () => {
     expect(outcome).toEqual({ confirmed: true, result: undefined });
   });
 
+  it('with phraseAnyCase the phrase is taken in capital or small letters, and an accent is still another letter', async () => {
+    let outcome: NasConfirmOutcome | null = null;
+    void TestBed.inject(NasConfirm)
+      .ask({ heading: 'Erase the workspace', act: 'Erase', danger: true, phrase: 'Erase Lab', phraseAnyCase: true, testId: 'erase' })
+      .then((o) => (outcome = o));
+    await settle();
+    const box = byId<HTMLInputElement>('erase-phrase')!;
+    const act = byId<HTMLButtonElement>('erase-confirm')!;
+    box.value = 'érase lab';
+    box.dispatchEvent(new Event('input'));
+    await settle();
+    expect(act.getAttribute('aria-disabled'), 'an accent does not match').toBe('true');
+    box.value = 'ERASE lab';
+    box.dispatchEvent(new Event('input'));
+    await settle();
+    expect(act.getAttribute('aria-disabled')).toBeNull();
+    act.click();
+    await settle();
+    expect(outcome).toEqual({ confirmed: true, result: undefined });
+  });
+
+  it('without phraseAnyCase a phrase in other capitals is refused', async () => {
+    let outcome: NasConfirmOutcome | null = null;
+    void TestBed.inject(NasConfirm)
+      .ask({ heading: 'Erase the workspace', act: 'Erase', danger: true, phrase: 'Erase Lab', testId: 'erase' })
+      .then((o) => (outcome = o));
+    await settle();
+    const box = byId<HTMLInputElement>('erase-phrase')!;
+    const act = byId<HTMLButtonElement>('erase-confirm')!;
+    box.value = 'erase lab';
+    box.dispatchEvent(new Event('input'));
+    await settle();
+    expect(act.getAttribute('aria-disabled')).toBe('true');
+    act.click();
+    await settle();
+    expect(outcome).toBeNull();
+  });
+
   it('lists five of what else the act reaches, then "and N more", which opens the rest', async () => {
     const affected = ['alpha', 'bravo', 'charlie', 'delta', 'echo', 'foxtrot', 'golf'];
     void TestBed.inject(NasConfirm).ask({ heading: 'Delete the tag', act: 'Delete', affected, testId: 'tag' });

@@ -40,6 +40,7 @@ testIds:
   - name: '{id}-phrase'
     desc: 'The input for the text to type.'
 since: '0.2.0'
+changed: '0.11.0'
 ---
 
 > [!NOTE]
@@ -94,7 +95,8 @@ confirm-delete
 ## Options
 
 - `affected` lists what else the action changes. It shows the first five, with a button for the rest.
-- `phrase` is a text the user has to type first, such as the name of the item.
+- `phrase` is a text the user has to type first, such as the name of the item. With `phraseAnyCase`, capital and small letters both
+  match.
 - `ready` keeps the button disabled until something has loaded.
 - `body` is the text of the question, or a template.
 
