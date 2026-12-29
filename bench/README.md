@@ -125,6 +125,9 @@ The script keeps them (`run/compare.mjs`):
   its verdict down, when the kit is behind on one of them: the frames with a blank area or a placeholder, the requests, the rows
   kept. The script and layout times and the element counts are printed and decide nothing.
 - `RESULTS.md` and `results.json` are written by the script and never edited.
+- A claim has a control. `RESULTS.0.10.0.md` is the same comparison of the released 0.10.0, which lacks the parts measured here: where
+  this file says ahead or level, that one says behind or "not in this kit". A harness that could not tell the two apart would prove
+  nothing.
 
 ## The kit's own check
 
@@ -173,6 +176,7 @@ size/                             the empty application, the kit's table entries
 run/compare.mjs, run/check.mjs    the two commands
 run/lib/                          the kit under test, the builds, the browser, the test server, the steps, the report
 RESULTS.md, results.json          the last full comparison
+RESULTS.0.10.0.md, results.0.10.0.json   the same comparison of kit 0.10.0, kept as the control: copies of what that run wrote
 ```
 
 Everything a run builds goes to the repository's `dist/bench`. The kit under test, each released kit fetched, and the list of
