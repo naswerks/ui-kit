@@ -81,7 +81,8 @@ export interface NasTableOptions<Row, K = string, F = unknown> {
   locked?(row: Row): string | null;
   /** How many pages around the screen to reload on a refresh in `append` and `blocks` mode. The default is 2. */
   readonly near?: number;
-  // At once when the list comes to rest on rows it lacks; while it keeps moving on to more of them, once it has stopped for this long.
+  // A list at rest on rows it lacks reads them a moment later; while it keeps moving on to more of them, once it has stopped for this
+  // long. With 0 it reads at once, always.
   /** In `blocks` mode, how long to wait for a fast scroll to stop before loading, in milliseconds. The default is 100. */
   readonly loadDelay?: number;
   /** In `blocks` mode, the most pages of rows to keep. The ones shown longest ago are dropped first. By default, every page is kept. */
@@ -165,6 +166,9 @@ interface Failure<K> {
 }
 
 const NO_KEYS = new Set<never>();
+
+/** How long a list that has come upon rows it lacks waits to see whether it is moving on, in milliseconds: two frames of a screen. */
+const MOVING_ON_MS = 32;
 
 // Makes a table's source: the rows of one list and everything about them a table draws, held as signals, fed by the host's own
 // `load`. Created anywhere (a service, a store's service, a component) and kept as long as its holder: a table that is destroyed
@@ -345,8 +349,9 @@ export class NasTableSource<Row, K = string, F = unknown> {
   private readonly maxBlocks: number;
   /** Blocks mode: which way the rows shown last scrolled, down the list (1), up it (-1) or neither. */
   private heading = 0;
-  /** Blocks mode: when the list last came upon rows it lacks, and the wait for it to stop moving on to more of them. */
+  /** Blocks mode: when the list last came upon pages it lacks, which those were, and the wait for it to stop moving on to others. */
   private wantedAt = 0;
+  private wantedLast = '';
   private waiting: ReturnType<typeof setTimeout> | null = null;
   /** Blocks mode: when each page was last shown, by a count of its own, for `maxBlocks`. */
   private readonly shownAt = new Map<number, number>();
@@ -1038,20 +1043,29 @@ export class NasTableSource<Row, K = string, F = unknown> {
     return wanted;
   }
 
-  // A list that comes to rest on rows it lacks reads them at once. One that keeps moving on to more of them (a scrollbar dragged
-  // through the list) would ask for every page it passes: it reads once it has stopped for `loadDelay`.
-  /** Blocks mode: reads the pages in reach that are wanted, now or once the list has stopped moving on to more of them. */
+  // A list that comes upon rows it lacks waits a moment to see whether it is moving on. At rest, or scrolling on over the same pages,
+  // it reads them then. One that keeps coming upon other pages (a scrollbar dragged through the list) would ask for every page it
+  // passes: it reads once it has stopped coming upon new ones for `loadDelay`.
+  /** Blocks mode: reads the pages in reach that are wanted, a moment from now or once the list has stopped moving on to other pages. */
   private readBlocks(): void {
-    if (this.stateHeld() !== 'ready' || this.outdated() || this.wantedBlocks().length === 0) return;
+    if (this.stateHeld() !== 'ready' || this.outdated()) return;
+    const wanted = this.wantedBlocks().join();
+    if (wanted === '') return;
+    if (this.loadDelay === 0) return this.askBlocks();
+    // Still waiting for the same pages: the wait runs on.
+    if (this.waiting !== null && wanted === this.wantedLast) return;
     const now = Date.now();
     const rested = now - this.wantedAt >= this.loadDelay;
     this.wantedAt = now;
-    if (rested && this.waiting === null) return this.askBlocks();
+    this.wantedLast = wanted;
     if (this.waiting !== null) clearTimeout(this.waiting);
-    this.waiting = setTimeout(() => {
-      this.waiting = null;
-      this.askBlocks();
-    }, this.loadDelay);
+    this.waiting = setTimeout(
+      () => {
+        this.waiting = null;
+        this.askBlocks();
+      },
+      rested ? Math.min(MOVING_ON_MS, this.loadDelay) : this.loadDelay,
+    );
   }
 
   private askBlocks(): void {

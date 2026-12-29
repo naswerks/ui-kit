@@ -119,22 +119,39 @@ describe('the table source in blocks mode', () => {
     expect(calls.slice(3).map(asked), 'moving up, five rows before the first shown').toEqual([{ start: 290, count: 10 }]);
   });
 
-  it('reads at once when it comes to rest on rows it lacks; moving on to more of them, it reads once it has stopped', async () => {
-    const { source, calls } = await make({ loadDelay: 60 });
-    await wait(80);
+  it('reads a moment after it comes to rest on rows it lacks; moving on to more of them, it reads once it has stopped', async () => {
+    const { source, calls } = await make({ loadDelay: 300 });
+    await wait(350);
     source.setVisibleRange(100, 6);
-    expect(calls.slice(1).map(asked), 'after a rest, at once').toEqual([{ start: 100, count: 10 }]);
+    expect(calls.length, 'it waits a moment to see whether the list moves on').toBe(1);
+    await wait(120);
+    expect(calls.slice(1).map(asked), 'at rest, it reads').toEqual([{ start: 100, count: 10 }]);
+    give(calls[1]!);
+    await wait(350);
     source.setVisibleRange(300, 4);
     source.setVisibleRange(500, 4);
     source.setVisibleRange(700, 4);
+    await wait(120);
     expect(calls.length, 'on its way through the list it asks for none of the pages it passes').toBe(2);
-    await wait(100);
+    await wait(350);
     expect(calls.slice(2).map(asked), 'stopped, it reads where it stands').toEqual([{ start: 700, count: 10 }]);
-    expect(calls[1]!.request.signal.aborted, 'the page asked for on the way, and now far off, is given up').toBe(true);
     give(calls[2]!);
     await settle();
     expect(source.rowAt(700)?.id).toBe('p700');
-    expect(source.rowAt(100), 'the page given up left nothing').toBeUndefined();
+  });
+
+  it('gives up a page that is still on its way when the list has moved out of its reach', async () => {
+    const { source, calls } = await make();
+    source.setVisibleRange(100, 6);
+    source.setVisibleRange(700, 4);
+    expect(calls.slice(1).map(asked)).toEqual([
+      { start: 100, count: 10 },
+      { start: 700, count: 10 },
+    ]);
+    expect(calls[1]!.request.signal.aborted, 'out of reach, it is given up').toBe(true);
+    give(calls[2]!);
+    await settle();
+    expect([source.rowAt(700)?.id, source.rowAt(100)]).toEqual(['p700', undefined]);
   });
 
   it('a new sort is one request from the top: the pages on hand go, and the rows shown are read again under it', async () => {
