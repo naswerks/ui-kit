@@ -14,6 +14,8 @@ import { ScrollerLab } from './table-lab/scroller-lab';
 import { ShellLab } from './shell-lab/shell-lab';
 import { ShellLabPage } from './shell-lab/shell-lab-page';
 import { ShellLabReport } from './shell-lab/shell-lab-report';
+import { TableAnywherePage } from './table-lab/table-anywhere-page';
+import { TableGroupedLongPage } from './table-lab/table-grouped-long-page';
 import { TableMatchingPage } from './table-lab/table-matching-page';
 import { TablePermissionsPage } from './table-lab/table-permissions-page';
 import { TablePlainPage } from './table-lab/table-plain-page';
@@ -58,6 +60,8 @@ export const DEMO_ROUTES: Routes = [
   { path: 'table-working', component: TableWorkingPage, title: 'table-working' },
   { path: 'table-permissions', component: TablePermissionsPage, title: 'table-permissions' },
   { path: 'table-matching', component: TableMatchingPage, title: 'table-matching' },
+  { path: 'table-anywhere', component: TableAnywherePage, title: 'table-anywhere' },
+  { path: 'table-grouped-long', component: TableGroupedLongPage, title: 'table-grouped-long' },
   { path: 'scroller-lab', component: ScrollerLab, title: 'scroller-lab' },
   { path: 'record-editor', component: RecordEditorPage, title: 'record-editor' },
   { path: 'wizard-lab', component: WizardLabPage, title: 'wizard-lab', canDeactivate: [confirmLeave] },

@@ -13,8 +13,15 @@ import { NasThemeMenu } from '@naswerks/ui-kit/theme';
 })
 export class DemoRoot {
   protected readonly parts = NAS_EXAMPLES.map((entry) => entry.id);
-  /** The four table screens: a plain list, a working list, a permission table and a matching table. */
-  protected readonly tableScreens = ['table-plain', 'table-working', 'table-permissions', 'table-matching'];
+  /** The table screens: a plain list, a working list, a permission table, a matching table, a list scrolled anywhere and a long grouped list. */
+  protected readonly tableScreens = [
+    'table-plain',
+    'table-working',
+    'table-permissions',
+    'table-matching',
+    'table-anywhere',
+    'table-grouped-long',
+  ];
   /** The screens that walk several parts together: the record editor and the wizard lab. */
   protected readonly screens = ['record-editor', 'wizard-lab'];
 }
