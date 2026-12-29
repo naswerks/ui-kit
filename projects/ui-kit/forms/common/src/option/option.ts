@@ -50,22 +50,20 @@ export function groupOptions<T>(options: readonly NasOption<T>[]): NasOptionGrou
   return runsByGroup(options).map(({ name, rows }) => ({ name, options: rows }));
 }
 
+/** A badge's classes by its tone: whole literals, so the stylesheet build sees every one. */
+const BADGE_CLASS: Readonly<Record<string, string>> = {
+  primary: 'badge badge-xs badge-soft badge-primary',
+  info: 'badge badge-xs badge-soft badge-info',
+  success: 'badge badge-xs badge-soft badge-success',
+  warning: 'badge badge-xs badge-soft badge-warning',
+  error: 'badge badge-xs badge-soft badge-error',
+};
+/** The classes of a badge with no tone, or a neutral one. */
+const PLAIN_BADGE_CLASS = 'badge badge-xs badge-outline';
+
 /** Returns the classes for a badge. */
 export function badgeClass(badge: NasOptionBadge): string {
-  switch (badge.tone) {
-    case 'primary':
-      return 'badge badge-xs badge-soft badge-primary';
-    case 'info':
-      return 'badge badge-xs badge-soft badge-info';
-    case 'success':
-      return 'badge badge-xs badge-soft badge-success';
-    case 'warning':
-      return 'badge badge-xs badge-soft badge-warning';
-    case 'error':
-      return 'badge badge-xs badge-soft badge-error';
-    default:
-      return 'badge badge-xs badge-outline';
-  }
+  return (badge.tone ? BADGE_CLASS[badge.tone] : undefined) ?? PLAIN_BADGE_CLASS;
 }
 
 /** The size of a select, multi-select, combobox or menu. */
