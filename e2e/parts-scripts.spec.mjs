@@ -3,7 +3,9 @@
  * person may reorder; an Escape in a dialog open over a side panel; a toast that keeps its time while it has focus, and two that are
  * both said; a click in place of each drag; a tooltip while something else on the page scrolls, and as a dialog opens on its host; a row of tabs whose counts arrive
  * later; a tall tree filled as it is drawn; a followed list that is replaced
- * by a short one; the record view's Tab stops; the page header's trail; the steps on a phone and on a desktop.
+ * by a short one; the record view's Tab stops; the page header's trail; the steps on a phone and on a desktop; the menu of a tree
+ * row's actions by each way in; the list layout's footer under a list that scrolls; the editor layout's link of the section in
+ * view; the wizard layout's steps above its title by one rule.
  */
 import { expect, test } from '@playwright/test';
 import { DEMO, axe, collectErrors, openPart, settled } from './lane.mjs';
@@ -509,4 +511,172 @@ test.describe('a click in place of a drag', () => {
     await expect(menu).toHaveCount(0);
     await expect(handle).toBeFocused();
   });
+});
+
+test.describe("a tree row's menu of actions", () => {
+  const picked = (page) => byId(page, 'shared-picked');
+  const menuOf = (page) => byId(page, 'shared-actions-panel');
+  /**
+   * Opens the tree's page with the example in view and the page at rest, and answers the tree. The menu closes when the page
+   * scrolls, so a click that first scrolled to its target would close the menu it opens.
+   */
+  async function openTree(page) {
+    await openPart(page, 'tree');
+    const shown = example(page, 'tree-actions');
+    await shown.evaluate((element) => element.scrollIntoView({ block: 'center' }));
+    await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
+    return shown.getByRole('tree');
+  }
+
+  test("a click on a row's button opens the menu of actions, named after the item; a pick is told and focus is back on the tree", async ({
+    page,
+  }) => {
+    const errors = collectErrors(page);
+    const tree = await openTree(page);
+    await byId(page, 'shared-more-budget').click();
+    const menu = menuOf(page);
+    await expect(menu).toHaveAccessibleName('Actions for Budget');
+    await expect(menu.getByRole('menuitem')).toHaveText(['Rename', 'Make a copy', 'Delete']);
+    expect(await axe(page), 'with the menu open').toEqual([]);
+    await menu.getByRole('menuitem', { name: 'Make a copy' }).click();
+    await expect(menu).toHaveCount(0);
+    await expect(picked(page)).toHaveText('Budget: copy');
+    await expect(tree).toBeFocused();
+    await expect(tree).toHaveAttribute('aria-activedescendant', await byId(page, 'shared-node-budget').getAttribute('id'));
+    await byId(page, 'shared-more-budget').click();
+    await expect(menu).toBeVisible();
+    await byId(page, 'shared-more-budget').click();
+    await expect(menu, 'a second click on the button closes it').toHaveCount(0);
+    await expect(tree).toBeFocused();
+    expect(errors).toEqual([]);
+  });
+
+  test('a right-click on a row opens its menu; an action that cannot be used does nothing; Escape hands focus back to the tree', async ({
+    page,
+  }) => {
+    const tree = await openTree(page);
+    await byId(page, 'shared-node-forecast').click({ button: 'right' });
+    const menu = menuOf(page);
+    await expect(menu).toHaveAccessibleName('Actions for Forecast');
+    const remove = menu.getByRole('menuitem', { name: 'Delete' });
+    await expect(remove).toBeDisabled();
+    await remove.click({ force: true });
+    await expect(menu, 'still open').toBeVisible();
+    await expect(picked(page)).toHaveText('');
+    await page.keyboard.press('Escape');
+    await expect(menu).toHaveCount(0);
+    await expect(tree).toBeFocused();
+  });
+
+  test("Shift+F10 opens the menu of the row the keyboard is on; the tree's own keys are as they were", async ({ page }) => {
+    const tree = await openTree(page);
+    const idOf = (key) => byId(page, `shared-node-${key}`).getAttribute('id');
+    await tree.focus();
+    await page.keyboard.press('Home');
+    await page.keyboard.press('ArrowDown');
+    await expect(tree).toHaveAttribute('aria-activedescendant', await idOf('budget'));
+    await page.keyboard.press('Shift+F10');
+    const menu = menuOf(page);
+    await expect(menu).toHaveAccessibleName('Actions for Budget');
+    await expect(menu.getByRole('menuitem', { name: 'Rename' })).toBeFocused();
+    await page.keyboard.press('ArrowDown');
+    await page.keyboard.press('Enter');
+    await expect(picked(page)).toHaveText('Budget: copy');
+    await expect(menu).toHaveCount(0);
+    await expect(tree).toBeFocused();
+    await page.keyboard.press('ArrowDown');
+    await expect(tree, 'the arrows go on from that row').toHaveAttribute('aria-activedescendant', await idOf('forecast'));
+  });
+
+  test.describe('on a touch screen', () => {
+    test.use({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 844 } });
+
+    test('a finger that rests on a row opens its menu of actions, and its lift is no press on the row', async ({ page }) => {
+      await openPart(page, 'tree');
+      const row = byId(page, 'shared-node-notes');
+      await row.evaluate((element) => element.scrollIntoView({ block: 'center' }));
+      const box = await row.boundingBox();
+      const cdp = await page.context().newCDPSession(page);
+      const at = { x: box.x + 60, y: box.y + box.height / 2 };
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [at] });
+      const menu = menuOf(page);
+      await expect(menu).toBeVisible();
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+      await expect(menu, 'the lift leaves it open').toBeVisible();
+      await expect(menu).toHaveAccessibleName('Actions for Notes');
+      await menu.getByRole('menuitem', { name: 'Rename' }).tap();
+      await expect(picked(page)).toHaveText('Notes: rename');
+      await expect(menu).toHaveCount(0);
+    });
+  });
+});
+
+test("the list layout's footer stays under the list while the list scrolls, and its page buttons turn the page", async ({ page }) => {
+  await openPart(page, 'list-frame');
+  const frame = example(page, 'list-frame-paged').locator('nas-list-frame');
+  // Short enough that the ten rows of a page do not all fit.
+  await frame.evaluate((element) => (element.parentElement.style.height = '16rem'));
+  const body = frame.locator('[data-part="frame-body"]');
+  const footer = frame.locator('[data-part="frame-footer"]');
+  await footer.evaluate((element) => element.scrollIntoView({ block: 'center' }));
+  await expect
+    .poll(() => body.evaluate((element) => element.scrollHeight > element.clientHeight + 1), 'the list holds more than it shows')
+    .toBe(true);
+  const place = () => footer.evaluate((element) => element.getBoundingClientRect().top);
+  const before = await place();
+  await body.evaluate((element) => (element.scrollTop = element.scrollHeight));
+  await expect.poll(() => body.evaluate((element) => element.scrollTop)).toBeGreaterThan(0);
+  expect(Math.abs((await place()) - before), 'the footer stayed where it was').toBeLessThan(1);
+  const [frameBox, bodyBox, footerBox] = await Promise.all([frame.boundingBox(), body.boundingBox(), footer.boundingBox()]);
+  expect(footerBox.y, 'under the list').toBeGreaterThanOrEqual(bodyBox.y + bodyBox.height);
+  expect(footerBox.y + footerBox.height, 'inside the layout').toBeLessThanOrEqual(frameBox.y + frameBox.height + 1);
+  await expect(byId(page, 'paged-range')).toHaveText('1–10 of 23');
+  await byId(page, 'paged-pages-next').click();
+  await expect(byId(page, 'paged-range')).toHaveText('11–20 of 23');
+});
+
+test('the editor layout marks the link of the section in view, as the content scrolls and as a link jumps to one', async ({ page }) => {
+  const errors = collectErrors(page);
+  await openPart(page, 'editor-frame');
+  const frame = example(page, 'editor-frame-invoice').locator('nas-editor-frame');
+  // Short enough that its three sections do not all fit.
+  await frame.evaluate((element) => (element.parentElement.style.height = '12rem'));
+  const body = frame.locator('[data-part="frame-body"]');
+  const current = () =>
+    frame
+      .locator('[data-part="frame-sections"] button')
+      .evaluateAll((links) => links.filter((link) => link.getAttribute('aria-current') === 'true').map((link) => link.dataset.section));
+  /** The first section the body shows, by where each stands. */
+  const firstShown = () =>
+    body.evaluate((element) => {
+      const view = element.getBoundingClientRect();
+      return [...element.querySelectorAll('section')].find((section) => {
+        const box = section.getBoundingClientRect();
+        return box.bottom > view.top && box.top < view.bottom;
+      })?.id;
+    });
+  await expect.poll(current).toEqual(['invoice-customer']);
+  await body.evaluate((element) => (element.scrollTop = element.scrollHeight));
+  await expect.poll(firstShown, 'the first section is out of view').not.toBe('invoice-customer');
+  await expect.poll(current).toEqual([await firstShown()]);
+  await body.evaluate((element) => (element.scrollTop = 0));
+  await expect.poll(current).toEqual(['invoice-customer']);
+  await byId(page, 'invoice-section-invoice-notes').click();
+  await expect.poll(current, 'the section a link jumped to').toEqual(['invoice-notes']);
+  await expect(page.locator('#invoice-notes')).toBeFocused();
+  expect(await axe(page)).toEqual([]);
+  expect(errors).toEqual([]);
+});
+
+test("the wizard layout's steps draw above its title by one rule on their hook", async ({ page }) => {
+  await openPart(page, 'wizard-frame');
+  const frame = example(page, 'wizard-frame-project').locator('nas-wizard-frame');
+  const top = (part) =>
+    frame
+      .locator(part)
+      .first()
+      .evaluate((element) => element.getBoundingClientRect().top);
+  expect(await top('[data-part="frame-steps"]'), 'as it comes, the title is first').toBeGreaterThan(await top('h1'));
+  await page.addStyleTag({ content: '[data-part="frame-steps"] { order: -1; }' });
+  await expect.poll(async () => (await top('[data-part="frame-steps"]')) < (await top('h1'))).toBe(true);
 });

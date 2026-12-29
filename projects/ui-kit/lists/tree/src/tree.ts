@@ -27,6 +27,7 @@ import {
   testIdKey,
   testIdOf,
   type NasValueControl,
+  ɵinjectMovesMenu as injectMovesMenu,
   ɵinjectWords as injectWords,
 } from '@naswerks/ui-kit/core';
 import { NasControlState } from '@naswerks/ui-kit/forms/common';
@@ -40,6 +41,21 @@ export interface NasTreeNode {
   readonly disabled?: boolean;
   /** Extra text at the end of the row. */
   readonly note?: string | null;
+}
+
+/** An action in an item's menu. */
+export interface NasTreeAction {
+  readonly id: string;
+  readonly label: string;
+  /** An action that can't be used now. It stays in the menu, and a click on it does nothing. */
+  readonly disabled?: boolean;
+}
+
+/** The action a user chose, with its item. */
+export interface NasTreeActionPicked {
+  readonly node: NasTreeNode;
+  /** The `id` of the action. */
+  readonly action: string;
 }
 
 /** One visible row: its node, its depth and place among its siblings, and whether it has children and they show. */
@@ -56,6 +72,15 @@ interface Row {
 /** How long the typed letters gather into one search of the labels, in milliseconds. */
 const TYPEAHEAD_MS = 500;
 
+/** How long a finger rests on a row, without moving, before its menu of actions opens, in milliseconds. */
+const TOUCH_MENU_MS = 500;
+
+/** How far a resting finger may wander and still be resting, in pixels. */
+const TOUCH_SLOP_PX = 10;
+
+/** A menu opened from a row's button stands this far under it, in pixels. */
+const MENU_GAP_PX = 4;
+
 /**
  * A tree with optional checkboxes and search.
  *
@@ -71,6 +96,10 @@ const TYPEAHEAD_MS = 500;
  *
  * **Search** (`search`, past fifty nodes by default): a box above the tree keeps the nodes whose label holds the words, with the
  * nodes above them, open.
+ *
+ * **Actions** (`nodeActions`): a node with actions shows a button at the end of its row, and the actions open in a menu: by a click
+ * on that button, a right-click on the row, Shift+F10 or the context menu key on the row the keyboard is on, or a finger that rests
+ * on the row. The button is the pointer's and no tab stop. A pick is `actionPicked`; then, and on Escape, focus is back on the tree.
  *
  * Keys: Down and Up move; Right opens a closed node, or moves to its first child; Left closes an open node, or moves to its parent
  * (the two the other way round right to left); Home and End go to the first and last rows; a letter goes to the next row it begins;
@@ -113,15 +142,30 @@ export class NasTree extends NasControlState implements FormValueControl<readonl
   readonly height = input<string>('24rem');
   /** A name for the tree, for screen readers. @default null */
   readonly label = input<string | null>(null);
-  /** The test ID. An item is `{id}-node-{key}` and the search is `{id}-search`. @default null */
+  /** Returns the actions of an item, for its menu. An item with no actions has no menu. @default null */
+  readonly nodeActions = input<((node: NasTreeNode) => readonly NasTreeAction[]) | null>(null);
+  /** The test ID. An item is `{id}-node-{key}`, its actions button `{id}-more-{key}`, the menu `{id}-actions-panel`, the search `{id}-search`. @default null */
   readonly testId = input<string | null>(null);
   /** The user clicked an item or pressed Enter on it. */
   readonly activated = output<NasTreeNode>();
+  /** The user chose an action in an item's menu. */
+  readonly actionPicked = output<NasTreeActionPicked>();
 
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
-  private readonly view = inject(DOCUMENT).defaultView;
+  private readonly doc = inject(DOCUMENT);
+  private readonly view = this.doc.defaultView;
   private readonly injector = inject(Injector);
-  protected readonly words = injectWords('tree', { search: 'Search the tree', empty: 'Nothing matches' });
+  protected readonly words = injectWords('tree', {
+    search: 'Search the tree',
+    empty: 'Nothing matches',
+    actions: (item) => `Actions for ${item}`,
+  });
+  /** The menu of a row's actions. */
+  private readonly menu = injectMovesMenu();
+  /** A finger resting on a row: what ends the wait for it to open the row's menu. */
+  private rest: (() => void) | null = null;
+  /** A rest opened the menu: the click that follows the finger's lift is no press on the row. */
+  private rested = false;
   protected readonly treeId = inject(NasIds).next('nas-tree');
   private readonly tree = viewChild.required<ElementRef<HTMLElement>>('tree');
   private readonly scroller = viewChild.required<ElementRef<HTMLElement>>('scroller');
@@ -149,6 +193,7 @@ export class NasTree extends NasControlState implements FormValueControl<readonl
       observer.observe(this.scroller().nativeElement);
       destroyRef.onDestroy(() => observer.disconnect());
     });
+    destroyRef.onDestroy(() => this.endRest());
   }
 
   private readonly count = computed(() => {
@@ -220,6 +265,13 @@ export class NasTree extends NasControlState implements FormValueControl<readonl
   /** Each node's check, by key. */
   protected readonly checks = computed(() => checkedStates(this.nodes(), this.value() ?? []));
   protected readonly searchId = computed(() => testIdOf(this.testId(), 'search'));
+  /** The keys of the drawn rows whose node has actions: each shows the button that opens its menu. A tree that is off shows none. */
+  protected readonly withActions = computed((): ReadonlySet<string> => {
+    const actions = this.nodeActions();
+    const keys = new Set<string>();
+    if (actions && !this.disabled()) for (const row of this.window().rows) if (actions(row.node).length > 0) keys.add(row.node.key);
+    return keys;
+  });
 
   protected rowId(key: string): string {
     return `${this.treeId}-node-${testIdKey(key)}`;
@@ -227,6 +279,10 @@ export class NasTree extends NasControlState implements FormValueControl<readonl
 
   protected rowTestId(key: string): string | null {
     return testIdOf(this.testId(), `node-${testIdKey(key)}`);
+  }
+
+  protected moreTestId(key: string): string | null {
+    return testIdOf(this.testId(), `more-${testIdKey(key)}`);
   }
 
   protected checkOf(key: string): NasCheckedState {
@@ -290,15 +346,30 @@ export class NasTree extends NasControlState implements FormValueControl<readonl
   }
 
   /**
-   * A press on a row: its open mark opens or closes it, its box ticks it, its label is `activated`; each makes it the keyboard's
-   * row, and focus goes to the tree.
+   * A press on a row: its open mark opens or closes it, its box ticks it, its actions button opens its menu, its label is
+   * `activated`; each makes it the keyboard's row, and focus goes to the tree, or into the menu.
    */
   protected onPress(event: MouseEvent): void {
+    if (this.rested) {
+      this.rested = false;
+      return;
+    }
     const target = event.target as Element | null;
     const key = target?.closest('[data-part="tree-node"]')?.getAttribute('data-key');
     const row = key === null || key === undefined ? undefined : this.rows().find((r) => r.node.key === key);
     if (!row) return;
     this.activeKey.set(row.node.key);
+    const more = target?.closest<HTMLElement>('[data-part="tree-actions"]');
+    // A press on the row whose menu is open puts the menu away: on its button that is all it does.
+    const shut = this.menu.close();
+    if (more) {
+      if (shut) this.tree().nativeElement.focus({ preventScroll: true });
+      else {
+        const box = more.getBoundingClientRect();
+        this.showActions(row.node, this.rowElement(row.node.key), { x: box.left, y: box.bottom + MENU_GAP_PX });
+      }
+      return;
+    }
     if (target?.closest('[data-part="tree-check"]')) {
       event.preventDefault();
       this.toggleCheck(row);
@@ -334,6 +405,11 @@ export class NasTree extends NasControlState implements FormValueControl<readonl
       rows.findIndex((row) => row.node.key === this.keyboardRow()),
     );
     const row = rows[at]!;
+    // Shift+F10 opens the menu of the row the keyboard is on, where the platform sends no context-menu event for it.
+    if (event.key === 'F10' && event.shiftKey) {
+      if (this.menu.open || this.showActions(row.node, this.rowElement(row.node.key))) event.preventDefault();
+      return;
+    }
     const rtl = this.view?.getComputedStyle(this.host).direction === 'rtl';
     const inward = rtl ? 'ArrowLeft' : 'ArrowRight';
     const outward = rtl ? 'ArrowRight' : 'ArrowLeft';
@@ -372,8 +448,105 @@ export class NasTree extends NasControlState implements FormValueControl<readonl
     }
   }
 
+  /** A row's element, or the tree's where the row is outside the drawn window. */
+  private rowElement(key: string): HTMLElement {
+    return this.host.querySelector<HTMLElement>(`#${selectorOf(this.rowId(key))}`) ?? this.tree().nativeElement;
+  }
+
+  /**
+   * A right-click on a row opens its menu at the pointer. The context menu key opens the menu of the row the keyboard is on, at
+   * that row. A row with no actions leaves the browser's own menu.
+   */
+  protected onContextMenu(event: MouseEvent): void {
+    if (event.defaultPrevented) return;
+    const element = (event.target as Element | null)?.closest?.<HTMLElement>('[data-part="tree-node"]') ?? null;
+    // The key's event is the tree's own, since focus is on the tree and never on a row.
+    const key = element ? element.getAttribute('data-key') : event.button === 2 ? null : this.keyboardRow();
+    const node = key === null ? undefined : this.rows().find((row) => row.node.key === key)?.node;
+    if (!node) return;
+    if (this.menu.open) {
+      event.preventDefault();
+      return;
+    }
+    const shown = element
+      ? this.showActions(node, element, { x: event.clientX, y: event.clientY })
+      : this.showActions(node, this.rowElement(node.key));
+    if (shown) event.preventDefault();
+  }
+
+  /**
+   * A finger that goes down on a row and rests there opens the row's menu, as a right-click does. One that moves first is a scroll,
+   * and one that lifts first is a tap.
+   */
+  protected onRowPointerDown(event: PointerEvent): void {
+    this.endRest();
+    this.rested = false;
+    const element = (event.target as Element | null)?.closest?.<HTMLElement>('[data-part="tree-node"]') ?? null;
+    const key = element?.getAttribute('data-key') ?? null;
+    if (event.pointerType !== 'touch' || !element || key === null || !this.withActions().has(key)) return;
+    const at = { x: event.clientX, y: event.clientY };
+    const tree = this.tree().nativeElement;
+    const timer = setTimeout(() => {
+      this.endRest();
+      const node = this.rows().find((row) => row.node.key === key)?.node;
+      if (node && !this.menu.open && this.showActions(node, this.rowElement(key), at)) this.rested = true;
+    }, TOUCH_MENU_MS);
+    const moved = (move: PointerEvent): void => {
+      if (Math.hypot(move.clientX - at.x, move.clientY - at.y) > TOUCH_SLOP_PX) this.endRest();
+    };
+    const lifted = (): void => this.endRest();
+    // Heard only while a finger rests: the pointer's every move over the tree would else draw it again.
+    tree.addEventListener('pointermove', moved);
+    tree.addEventListener('pointerup', lifted);
+    tree.addEventListener('pointercancel', lifted);
+    this.rest = () => {
+      clearTimeout(timer);
+      tree.removeEventListener('pointermove', moved);
+      tree.removeEventListener('pointerup', lifted);
+      tree.removeEventListener('pointercancel', lifted);
+    };
+  }
+
+  private endRest(): void {
+    this.rest?.();
+    this.rest = null;
+  }
+
+  /**
+   * Opens a node's menu of actions, at a point or under what it was opened from, and answers whether the node has any. The node
+   * becomes the keyboard's row. A pick is `actionPicked`; then, and on Escape, focus is back on the tree.
+   */
+  private showActions(node: NasTreeNode, from: HTMLElement, at?: { readonly x: number; readonly y: number }): boolean {
+    const actions = this.disabled() ? [] : (this.nodeActions()?.(node) ?? []);
+    if (actions.length === 0) return false;
+    this.activeKey.set(node.key);
+    const back = (): void => this.tree().nativeElement.focus({ preventScroll: true });
+    this.menu.show({
+      host: from,
+      at,
+      moves: actions.map(({ id, label, disabled }) => ({ id, label, disabled })),
+      label: this.words.actions(node.label),
+      part: 'tree-actions-menu',
+      testId: testIdOf(this.testId(), 'actions'),
+      pick: (id) => {
+        this.menu.close();
+        back();
+        this.actionPicked.emit({ node, action: id });
+      },
+      closed: (refocus) => {
+        const active = this.doc.activeElement;
+        // On Escape, and where a press or a scroll left focus on nothing, focus is back on the tree. A press on another control
+        // keeps it there: outside the tree, the tree has been left.
+        if (refocus || !active || active.matches('body, dialog')) back();
+        else if (!this.host.contains(active)) this.noteLeft();
+      },
+    });
+    return true;
+  }
+
+  /** Focus that goes into the tree's own menu has not left the tree. */
   protected onFocusOut(event: FocusEvent): void {
-    if (NasControlState.leaves(this.host, event)) this.noteLeft();
+    if (NasControlState.leaves(this.host, event) && !this.menu.open) this.noteLeft();
   }
 
   /** Whether the value can't be changed right now. */

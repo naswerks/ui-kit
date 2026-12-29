@@ -58,6 +58,8 @@ import { NasExampleFieldOrder } from './components/field-order';
 import { NasExampleFieldBeside } from './components/field-beside';
 import { NasExampleFieldStates } from './components/field-states';
 import { NasExampleListFrameInvoices } from './components/list-frame-invoices';
+import { NasExampleListFramePaged } from './components/list-frame-paged';
+import { NasExampleListFrameBack } from './components/list-frame-back';
 import { NasExampleMenuChoices } from './components/menu-choices';
 import { NasExampleMenuContext } from './components/menu-context';
 import { NasExampleMultiSelectServer } from './components/multi-select-server';
@@ -79,6 +81,7 @@ import { NasExampleDateInputNative } from './components/date-input-native';
 import { NasExampleBulletListNotes } from './components/bullet-list-notes';
 import { NasExampleTreePermissions } from './components/tree-permissions';
 import { NasExampleTreeFolders } from './components/tree-folders';
+import { NasExampleTreeActions } from './components/tree-actions';
 import { NasExampleReorderListTabs } from './components/reorder-list-tabs';
 import { NasExampleReportFrameSales } from './components/report-frame-sales';
 import { NasExampleEditorFrameInvoice } from './components/editor-frame-invoice';
@@ -952,7 +955,8 @@ export const NAS_EXAMPLES: readonly NasExampleEntry[] = [
   {
     id: 'tree',
     component: NasTree,
-    description: 'A tree of nodes that open and close, with checkboxes, a search and a window of rows for hundreds of nodes.',
+    description:
+      'A tree of nodes that open and close, with checkboxes, a search, a menu of actions on a node and a window of rows for hundreds of nodes.',
     examples: [
       {
         id: 'tree-permissions',
@@ -969,6 +973,14 @@ export const NAS_EXAMPLES: readonly NasExampleEntry[] = [
         component: NasExampleTreeFolders,
         poster: { kind: 'frame', height: '23.5rem' },
         source: SOURCES['tree-folders']!,
+      },
+      {
+        id: 'tree-actions',
+        name: 'actions',
+        caption: 'Click the button at the end of a row to see its actions. A locked file cannot be deleted.',
+        component: NasExampleTreeActions,
+        poster: { kind: 'frame', height: '10rem' },
+        source: SOURCES['tree-actions']!,
       },
     ],
   },
@@ -1656,7 +1668,8 @@ export const NAS_EXAMPLES: readonly NasExampleEntry[] = [
   {
     id: 'list-frame',
     component: NasListFrame,
-    description: "A list page's frame: the header and its acts, a toolbar, a selection bar and a body that fills the rest.",
+    description:
+      "A list page's frame: the header and its acts, a toolbar, a selection bar, a body that fills the rest and a footer under it.",
     examples: [
       {
         id: 'list-frame-invoices',
@@ -1665,6 +1678,22 @@ export const NAS_EXAMPLES: readonly NasExampleEntry[] = [
         component: NasExampleListFrameInvoices,
         poster: { kind: 'frame', height: '24rem' },
         source: SOURCES['list-frame-invoices']!,
+      },
+      {
+        id: 'list-frame-paged',
+        name: 'paged',
+        caption: 'The count and the page buttons stay in view under the list as it scrolls.',
+        component: NasExampleListFramePaged,
+        poster: { kind: 'frame', height: '24rem' },
+        source: SOURCES['list-frame-paged']!,
+      },
+      {
+        id: 'list-frame-back',
+        name: 'back',
+        caption: 'The back button is a link to the page the breadcrumb names.',
+        component: NasExampleListFrameBack,
+        poster: { kind: 'frame', height: '18rem' },
+        source: SOURCES['list-frame-back']!,
       },
     ],
   },
@@ -1716,12 +1745,14 @@ export const NAS_EXAMPLES: readonly NasExampleEntry[] = [
   {
     id: 'editor-frame',
     component: NasEditorFrame,
-    description: "A record editor's frame: the save state, the sections to jump to, the acts and a side column.",
+    description:
+      "A record editor's frame: the save state, the sections to jump to with the one in view marked, the acts and a side column.",
     examples: [
       {
         id: 'editor-frame-invoice',
         name: 'invoice',
-        caption: 'Its save state under the title, its sections to jump to, a leave guard while a change is unsaved.',
+        caption:
+          'Its save state under the title, its sections to jump to, and a leave guard while a change is unsaved. The link of the section in view is marked.',
         component: NasExampleEditorFrameInvoice,
         poster: MARKUP,
         source: SOURCES['editor-frame-invoice']!,
