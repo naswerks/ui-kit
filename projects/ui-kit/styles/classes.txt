@@ -39,6 +39,7 @@ badge-primary
 badge-secondary
 badge-sm
 badge-soft
+badge-success
 badge-warning
 badge-xs
 basis-32
