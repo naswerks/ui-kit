@@ -1,4 +1,5 @@
 /*
- * @naswerks/ui-kit/table/filters — a column's filter slot bound to a table's source, and the filter shown as removable chips.
+ * @naswerks/ui-kit/table/filters — a column's filter slot bound to a table's source, the filter shown as removable chips, and the
+ * function that matches the rows of an array against it.
  */
-export { NasColumnFilter, NasFilterChips, setColumnFilter, type NasColumnFilters } from './filters';
+export { NasColumnFilter, NasFilterChips, matchColumnFilters, setColumnFilter, type NasColumnFilters } from './filters';
