@@ -1,0 +1,14 @@
+<nas-field label="Weight in kilograms" class="max-w-xs" [hint]="reason() ?? 'Up to 999.9'">
+  <nas-number-box
+    testId="weighed"
+    [digits]="3"
+    [decimals]="1"
+    [min]="0"
+    [(value)]="weight"
+    (refused)="refusal.set($event)"
+    (typing)="refusal.set(null)"
+    (left)="refusal.set(null)"
+  />
+</nas-field>
+<!-- Screen readers hear the reason as it comes -->
+<p class="sr-only" role="status">{{ reason() }}</p>
