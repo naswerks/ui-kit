@@ -551,6 +551,10 @@
 @layer utilities | @layer daisyui.l1.l2 | .progress-primary
 @layer utilities | @layer daisyui.l1.l2 | .progress-success
 @layer utilities | @layer daisyui.l1.l2 | .progress-warning
+@layer utilities | @layer daisyui.l1.l2 | .radio-primary
+@layer utilities | @layer daisyui.l1.l2 | .radio-xs
+@layer utilities | @layer daisyui.l1.l2 | .radio-xs:is([type=radio])
+@layer utilities | @layer daisyui.l1.l2 | .radio:disabled
 @layer utilities | @layer daisyui.l1.l2 | .steps .step-accent+.step-accent:before
 @layer utilities | @layer daisyui.l1.l2 | .steps .step-accent:after
 @layer utilities | @layer daisyui.l1.l2 | .steps .step-accent>.step-icon
@@ -755,6 +759,11 @@
 @layer utilities | @layer daisyui.l1.l2.l3 | .navbar-end
 @layer utilities | @layer daisyui.l1.l2.l3 | .progress
 @layer utilities | @layer daisyui.l1.l2.l3 | .progress:indeterminate
+@layer utilities | @layer daisyui.l1.l2.l3 | .radio
+@layer utilities | @layer daisyui.l1.l2.l3 | .radio:before
+@layer utilities | @layer daisyui.l1.l2.l3 | .radio:checked
+@layer utilities | @layer daisyui.l1.l2.l3 | .radio:focus-visible
+@layer utilities | @layer daisyui.l1.l2.l3 | .radio[aria-checked=true]
 @layer utilities | @layer daisyui.l1.l2.l3 | .skeleton
 @layer utilities | @layer daisyui.l1.l2.l3 | .steps
 @layer utilities | @layer daisyui.l1.l2.l3 | .steps .step
@@ -820,6 +829,7 @@
 @layer utilities | @layer daisyui.l1.l2.l3 | :is(.dock>*:not(:where(script,style,template))[aria-disabled=true],.dock>*:not(:where(script,style,template))[disabled]):hover
 @layer utilities | @layer daisyui.l1.l2.l3 | :is(.menu :where(li)>*:not(ul,menu,.menu-title,details,.btn):active,.menu :where(li)>*:not(ul,menu,.menu-title,details,.btn).menu-active,.menu :where(li)>*:not(ul,menu,.menu-title,details,.btn):is([aria-current]:not([aria-current=false],[aria-current=""])),.menu :where(li)>details>summary:active):not(:is(.menu :where(li)>*:not(ul,menu,.menu-title,details,.btn):active,.menu :where(li)>*:not(ul,menu,.menu-title,details,.btn).menu-active,.menu :where(li)>*:not(ul,menu,.menu-title,details,.btn):is([aria-current]:not([aria-current=false],[aria-current=""])),.menu :where(li)>details>summary:active):active)
 @layer utilities | @layer daisyui.l1.l2.l3 | :is(.menu :where(li>details>summary),.menu :where(li>.menu-dropdown-toggle)):after
+@layer utilities | @layer daisyui.l1.l2.l3 | :is(.radio:checked,.radio[aria-checked=true]):before
 @layer utilities | @layer daisyui.l1.l2.l3 | :is(.tab:is(.tabs>.tab):checked,.tab:is(.tabs>.tab):is(label:has(:checked)),.tab:is(.tabs>.tab):is(.tab-active,[aria-selected=true],[aria-current]:not([aria-current=false],[aria-current=""])))+.tab-content
 @layer utilities | @layer daisyui.l1.l2.l3 | :is(.toggle:checked,.toggle[aria-checked=true],.toggle:has(>input:checked)):before
 @layer utilities | @layer daisyui.l1.l2.l3 | :is(input.input,.input input)::-webkit-calendar-picker-indicator
@@ -862,6 +872,7 @@
 @layer utilities | @layer daisyui.l1.l2.l3 | @media (forced-colors:active) | :is(.checkbox:checked,.checkbox[aria-checked=true]):before
 @layer utilities | @layer daisyui.l1.l2.l3 | @media (forced-colors:active) | :is(.checkbox:indeterminate,.checkbox[aria-checked=mixed]):before
 @layer utilities | @layer daisyui.l1.l2.l3 | @media (forced-colors:active) | :is(.menu :where(li>details>summary),.menu :where(li>.menu-dropdown-toggle)):after
+@layer utilities | @layer daisyui.l1.l2.l3 | @media (forced-colors:active) | :is(.radio:checked,.radio[aria-checked=true]):before
 @layer utilities | @layer daisyui.l1.l2.l3 | @media (forced-colors:active) | :is(.tab:is(.tabs>.tab):checked,.tab:is(.tabs>.tab):is(label:has(:checked)),.tab:is(.tabs>.tab):is(.tab-active,[aria-selected=true],[aria-current]:not([aria-current=false],[aria-current=""]))):not(.tabs-border>*)
 @layer utilities | @layer daisyui.l1.l2.l3 | @media (hover:hover) | .dock>*:not(:where(script,style,template)):hover
 @layer utilities | @layer daisyui.l1.l2.l3 | @media (hover:hover) | .tab:is(.tabs>.tab):hover
@@ -885,6 +896,8 @@
 @layer utilities | @layer daisyui.l1.l2.l3 | @media (prefers-reduced-motion:no-preference) | .modal-box
 @layer utilities | @layer daisyui.l1.l2.l3 | @media (prefers-reduced-motion:no-preference) | .modal[popover]::backdrop
 @layer utilities | @layer daisyui.l1.l2.l3 | @media (prefers-reduced-motion:no-preference) | .progress:indeterminate
+@layer utilities | @layer daisyui.l1.l2.l3 | @media (prefers-reduced-motion:no-preference) | .radio:checked
+@layer utilities | @layer daisyui.l1.l2.l3 | @media (prefers-reduced-motion:no-preference) | .radio[aria-checked=true]
 @layer utilities | @layer daisyui.l1.l2.l3 | @media (prefers-reduced-motion:no-preference) | .skeleton
 @layer utilities | @layer daisyui.l1.l2.l3 | @media (prefers-reduced-motion:no-preference) | .skeleton:dir(rtl)
 @layer utilities | @layer daisyui.l1.l2.l3 | @media (prefers-reduced-motion:no-preference) | .toast>*
@@ -895,6 +908,7 @@
 @layer utilities | @layer daisyui.l1.l2.l3 | @media (prefers-reduced-motion:reduce) | .skeleton
 @layer utilities | @layer daisyui.l1.l2.l3 | @media print | .toggle:before
 @layer utilities | @layer daisyui.l1.l2.l3 | @media print | :is(.checkbox:checked,.checkbox[aria-checked=true]):before
+@layer utilities | @layer daisyui.l1.l2.l3 | @media print | :is(.radio:checked,.radio[aria-checked=true]):before
 @layer utilities | @layer daisyui.l1.l2.l3 | @starting-style | :is(.toggle:checked,.toggle[aria-checked=true],.toggle:has(>input:checked)):before
 @layer utilities | @layer daisyui.l1.l2.l3 | @supports (-moz-appearance: none) | .progress::-moz-progress-bar
 @layer utilities | @layer daisyui.l1.l2.l3 | @supports (-moz-appearance: none) | .progress:indeterminate::-moz-progress-bar
@@ -924,6 +938,7 @@
 @layer utilities | @layer daisyui.l1.l2.l3 | @supports (color: color-mix(in lab,red,red)) | .menu :where(li:not(.menu-title,.disabled)>*:not(ul,menu,details,.menu-title),li:not(.menu-title,.disabled)>details>summary:not(.menu-title)):not(.menu-active,:active,.btn,[aria-current]:not([aria-current=false],[aria-current=""])):focus-visible
 @layer utilities | @layer daisyui.l1.l2.l3 | @supports (color: color-mix(in lab,red,red)) | .menu :where(li:not(.menu-title,.disabled)>*:not(ul,menu,details,.menu-title):not(.menu-active,:active,.btn,[aria-current]:not([aria-current=false],[aria-current=""])):hover,li:not(.menu-title,.disabled)>details>summary:not(.menu-title):not(.menu-active,:active,.btn,[aria-current]:not([aria-current=false],[aria-current=""])):hover)
 @layer utilities | @layer daisyui.l1.l2.l3 | @supports (color: color-mix(in lab,red,red)) | .progress
+@layer utilities | @layer daisyui.l1.l2.l3 | @supports (color: color-mix(in lab,red,red)) | .radio
 @layer utilities | @layer daisyui.l1.l2.l3 | @supports (color: color-mix(in lab,red,red)) | .tab:is(.tabs>.tab):not(:checked,label:has(:checked),:hover,.tab-active,[aria-selected=true],[aria-current]:not([aria-current=false],[aria-current=""]))
 @layer utilities | @layer daisyui.l1.l2.l3 | @supports (color: color-mix(in lab,red,red)) | .table :where(tfoot tr:first-child :is(td,th))
 @layer utilities | @layer daisyui.l1.l2.l3 | @supports (color: color-mix(in lab,red,red)) | .table :where(thead tr :is(td,th),tbody tr:not(:last-child) :is(td,th))

@@ -54,8 +54,6 @@ mt-2
 mt-3
 otp
 p-4
-radio
-radio-primary
 radio-sm
 range
 select

@@ -392,6 +392,9 @@ py-3
 py-4
 py-6
 py-8
+radio
+radio-primary
+radio-xs
 relative
 resize-none
 ring-1
