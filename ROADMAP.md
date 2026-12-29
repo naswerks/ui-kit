@@ -16,6 +16,8 @@ What the kit doesn't have yet. An item leaves the list in the release that adds 
 - **Tables that fold on a phone.** Today a wide table scrolls sideways in its box.
 - **A limit on how many toasts show at once.**
 - **A side panel that users can resize.** Today it has four fixed widths.
+- **A time picker, and a date picker that takes a time.** Today a time is the browser's own input, which looks different in each
+  browser.
 - **A slider with two handles.** Under consideration.
 - **An example of a sign-in page.**
 - **The kit's text in other languages.** Today it comes in English, and [you add the rest](docs/guide/customize/translate.md).
