@@ -34,15 +34,7 @@ const numbers = (page) =>
     .locator('tr[data-part="table-row"]')
     .evaluateAll((rows) => rows.map((row) => Number(row.getAttribute('data-testid').replace('anywhere-row-', ''))));
 
-/** Waits until no place near the screen waits for its row. */
-async function landed(page) {
-  await expect
-    .poll(() => page.locator('tr[data-part="virtual-placeholder"]').count(), { message: 'every row near the screen has landed' })
-    .toBe(0);
-  await settled(page);
-}
-
-/** The number of the entry drawn just under the header. */
+/** The number of the entry drawn just under the header, or `null` while the rows for the scroll have not drawn. */
 const atTop = (page) =>
   page.evaluate(() => {
     const area = document.querySelector('[data-testid="anywhere-scroll"]');
@@ -51,6 +43,16 @@ const atTop = (page) =>
     const row = [...area.querySelectorAll('tr[data-part="table-row"]')].find(across);
     return row ? Number(row.getAttribute('data-testid').replace('anywhere-row-', '')) : null;
   });
+
+/** Waits until the rows for the scroll have drawn and no place near the screen waits for its row. */
+async function landed(page) {
+  // A scroll is told a frame later, and its rows drawn after that: an entry stands under the header once they are.
+  await expect.poll(() => atTop(page), { message: 'the rows for the scroll have drawn' }).not.toBeNull();
+  await expect
+    .poll(() => page.locator('tr[data-part="virtual-placeholder"]').count(), { message: 'every row near the screen has landed' })
+    .toBe(0);
+  await settled(page);
+}
 
 test('a jump half way down a hundred thousand rows lands on the row the server has there, in two requests at most', async ({ page }) => {
   const errors = collectErrors(page);
@@ -88,7 +90,8 @@ test('a jump half way down a hundred thousand rows lands on the row the server h
 });
 
 test('a scrollbar dragged through the list reads where it stops, not every page it passes', async ({ page }) => {
-  await openList(page);
+  // The list waits a second for the drag to stop: longer than any frame of a slow machine, which would pass for a stop.
+  await openList(page, '?wait=1000');
   const area = byId(page, 'anywhere-scroll');
   const before = (await status(page)).requests;
   await area.evaluate(async (el) => {

@@ -57,6 +57,9 @@ interface Focused {
 /** `compareDocumentPosition`'s answer for a node that comes after, and not inside. */
 const FOLLOWS = 4;
 
+/** The tallest each document's browser draws an element, once measured. */
+const TALLEST = new WeakMap<Document, number>();
+
 /** A part of the page that takes the keys a screen of rows is turned with for itself. */
 const TAKES_KEYS = 'input, textarea, select, [contenteditable]';
 
@@ -112,7 +115,7 @@ export class NasVirtualRows<Row = unknown, K = unknown, F = unknown> {
   private readonly printing = signal(false);
   private readonly columnsHeld = signal(1);
   // A browser lays an element out no taller than a height of its own (some 33 million pixels in one, half that in another), measured
-  // once the part is drawn. A tenth of it is left for what stands around the rows.
+  // once the part is drawn. Room is left under it for what stands around the rows.
   /** The tallest the rows may be drawn. A list taller than it is drawn squeezed into it. */
   private readonly room = signal(Infinity);
 
@@ -312,14 +315,39 @@ export class NasVirtualRows<Row = unknown, K = unknown, F = unknown> {
     });
   }
 
-  /** The tallest this browser draws an element, less a tenth; no limit where it cannot be measured. */
+  // Found by doubling from a million pixels, as far as an element comes out as tall as it is told to be: a browser cuts a taller one
+  // short, or lays it out with no height at all. A browser also holds a sticky element in place only so far down what it sticks in
+  // (half as far, in one browser), and past that a table's header leaves the screen: the height is halved until one holds at its
+  // end. Measured once for each document.
+  /** The tallest this browser draws the rows with a sticky header kept in place, less a tenth; no limit where it cannot be measured. */
   private tallest(): number {
+    const known = TALLEST.get(this.doc);
+    if (known !== undefined) return known;
+    const scroller = this.doc.createElement('div');
     const probe = this.doc.createElement('div');
-    probe.style.cssText = 'position:absolute;visibility:hidden;width:1px;height:1000000000px';
-    this.doc.body.appendChild(probe);
-    const height = probe.getBoundingClientRect().height;
-    probe.remove();
-    return height > 0 && height < 1_000_000_000 ? Math.floor(height * 0.9) : Infinity;
+    const stuck = this.doc.createElement('div');
+    scroller.style.cssText = 'position:absolute;visibility:hidden;width:1px;height:100px;overflow:auto';
+    stuck.style.cssText = 'position:sticky;top:0;height:1px';
+    probe.appendChild(stuck);
+    scroller.appendChild(probe);
+    this.doc.body.appendChild(scroller);
+    const holds = (height: number): boolean => {
+      probe.style.height = `${height}px`;
+      return Math.abs(probe.getBoundingClientRect().height - height) <= 1;
+    };
+    const sticks = (height: number): boolean => {
+      probe.style.height = `${height}px`;
+      scroller.scrollTop = height;
+      return Math.abs(stuck.getBoundingClientRect().top - scroller.getBoundingClientRect().top) <= 1;
+    };
+    let height = 1_000_000;
+    const measures = holds(height);
+    while (measures && height < 2 ** 30 && holds(height * 2)) height *= 2;
+    while (measures && height > 1_000_000 && !sticks(height)) height /= 2;
+    scroller.remove();
+    const tallest = measures ? Math.floor(height * 0.9) : Infinity;
+    TALLEST.set(this.doc, tallest);
+    return tallest;
   }
 
   /** Whether the rows scroll in their own area: one taller than the window scrolls nothing itself, and the page scrolls them. */
