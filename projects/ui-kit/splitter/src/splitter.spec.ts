@@ -214,7 +214,7 @@ describe('nas-splitter', () => {
     host.collapsed.set('end');
     await settle(fixture);
     expect([hidden('split-start'), hidden('splitter'), hidden('split-end')]).toEqual([false, true, true]);
-    expect(box.style.gridTemplateColumns).toBe('minmax(0, 1fr)');
+    expect(box.style.gridTemplateColumns, 'one track').toMatch(/^minmax\(0(px)?, 1fr\)$/);
     expect(box.querySelector('[split-end]'), 'what the hidden pane holds stays in the page').not.toBeNull();
     host.collapsed.set('start');
     await settle(fixture);
