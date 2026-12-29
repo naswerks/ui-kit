@@ -228,6 +228,30 @@ test('axe finds nothing in a menu of links and choices, a list that could not be
   expect(await axe(page), 'a list from a server').toEqual([]);
 });
 
+test('a search that leaves a select or a multi-select no option says so in a line its search box is described by, and axe finds nothing', async ({
+  page,
+  browserName,
+}) => {
+  test.skip(browserName !== 'chromium', 'one browser is enough for what axe reads');
+  const errors = collectErrors(page);
+  for (const [at, trigger, box, list] of [
+    ['select', within('select-search', '[role="combobox"]'), part('select-search'), part('select-list')],
+    ['multi-select', said('invited'), said('invited-search'), said('invited-panel')],
+  ]) {
+    await openPart(page, at);
+    await trigger(page).click();
+    await expect(box(page)).toBeFocused();
+    await page.keyboard.type('no such option');
+    await expect(list(page).locator('[data-part="list-empty"]'), at).toHaveText('No options');
+    await expect(list(page).getByRole('option'), at).toHaveCount(0);
+    await expect(box(page), at).toHaveAccessibleDescription('No options');
+    expect(await axe(page), at).toEqual([]);
+    await page.keyboard.press('Escape');
+    await expect(list(page), at).toHaveCount(0);
+  }
+  expect(errors).toEqual([]);
+});
+
 /** Holds every frame for 25 ms, so keys come faster than the page draws, as they do on a slow machine. */
 async function drawLate(page) {
   await page.addInitScript(() => {

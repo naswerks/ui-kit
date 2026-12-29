@@ -33,6 +33,8 @@ parts:
     desc: 'The loading message.'
   - name: 'list-failed'
     desc: 'The error message.'
+  - name: 'list-empty'
+    desc: 'The message when there are no options.'
   - name: 'list-retry'
     desc: 'The Retry button.'
   - name: 'placeholder'
@@ -119,4 +121,4 @@ The remove buttons are for a mouse or a finger. With the keyboard, open the list
 ## Accessibility
 
 Screen readers hear the label with everything that is selected. Locked options and options that are no longer available say so.
-Each remove button is named after its option, such as "Remove Admin".
+Each remove button is named after its option, such as "Remove Admin". Screen readers also hear when a search leaves no options.

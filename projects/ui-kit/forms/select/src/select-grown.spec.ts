@@ -197,6 +197,48 @@ describe('nas-select — search, stale value, clear', () => {
     expect(list.querySelector('[data-part="list-empty"]')).toBeNull();
   });
 
+  it('a search that leaves no option says so in a line that is no child of the listbox: the search box and the trigger are described by it', async () => {
+    const { fixture, by, done } = await render();
+    by('many')!.click();
+    await settle(fixture);
+    const box = by('many-search') as HTMLInputElement;
+    const line = () => by('many-panel')!.querySelector<HTMLElement>('[data-part="list-empty"]');
+    expect(line(), 'options to choose: no line').toBeNull();
+    expect(box.hasAttribute('aria-describedby')).toBe(false);
+    box.value = 'no such region';
+    box.dispatchEvent(new Event('input'));
+    await settle(fixture);
+    expect(line()?.textContent?.trim()).toBe('No options');
+    expect(line()!.getAttribute('aria-hidden'), 'the listbox holds options alone').toBe('true');
+    expect(by('many-panel')!.querySelectorAll('[role="option"]')).toHaveLength(0);
+    expect(box.getAttribute('aria-describedby')?.split(' ')).toContain(line()!.id);
+    expect(by('many')!.getAttribute('aria-describedby')?.split(' ')).toContain(line()!.id);
+    box.value = 'region 3';
+    box.dispatchEvent(new Event('input'));
+    await settle(fixture);
+    expect(line()).toBeNull();
+    expect([box.hasAttribute('aria-describedby'), by('many')!.hasAttribute('aria-describedby')]).toEqual([false, false]);
+    done();
+  });
+
+  it('a select with no options opens on the line that says so, which its trigger is described by until it closes', async () => {
+    const fixture = TestBed.createComponent(NasSelect<string>);
+    document.body.appendChild(fixture.nativeElement);
+    fixture.componentRef.setInput('label', 'Region');
+    await settle(fixture);
+    const trigger = fixture.nativeElement.querySelector('[data-part="select-trigger"]') as HTMLButtonElement;
+    expect(trigger.hasAttribute('aria-describedby'), 'closed').toBe(false);
+    trigger.click();
+    await settle(fixture);
+    const line = document.querySelector<HTMLElement>('[data-part="select-list"] [data-part="list-empty"]')!;
+    expect([line.textContent?.trim(), line.getAttribute('aria-hidden')]).toEqual(['No options', 'true']);
+    expect(trigger.getAttribute('aria-describedby')).toBe(line.id);
+    trigger.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
+    await settle(fixture);
+    expect(trigger.hasAttribute('aria-describedby'), 'closed again').toBe(false);
+    fixture.nativeElement.remove();
+  });
+
   it('on a touch screen the list opens with focus on the trigger: the search box is there, and the keyboard is not raised', async () => {
     const screen = fakeScreen(NAS_PHONE);
     try {
