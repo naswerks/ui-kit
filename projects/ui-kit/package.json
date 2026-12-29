@@ -121,6 +121,7 @@
     "./table/state": "./table/state/src/public-api.ts",
     "./table/infinite-scroll": "./table/infinite-scroll/src/public-api.ts",
     "./table/virtual-rows": "./table/virtual-rows/src/public-api.ts",
+    "./table/virtual-columns": "./table/virtual-columns/src/public-api.ts",
     "./table/select": "./table/select/src/public-api.ts",
     "./table/pin": "./table/pin/src/public-api.ts",
     "./table/resize": "./table/resize/src/public-api.ts",
