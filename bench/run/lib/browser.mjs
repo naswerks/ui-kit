@@ -70,7 +70,11 @@ export async function openPage(site, query) {
   });
   let hung = false;
   const within = async (what, promise, ms) => {
-    if (hung) return null;
+    if (hung) {
+      // Asked of a page that is gone, it fails by itself: nobody waits for it, and its failure is nobody's to hear.
+      promise.catch(() => undefined);
+      return null;
+    }
     const result = await capped(promise, ms);
     if (result.late) {
       hung = true;
