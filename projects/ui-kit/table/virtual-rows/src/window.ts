@@ -63,8 +63,8 @@ export function heightIndex(count: number): HeightIndex {
   };
 }
 
-/** The places a window draws, and the height the places above and below it stand for. */
-export interface VirtualWindow {
+/** The rows that virtual rows draw now, and the space the rows above and below them take. */
+export interface NasVirtualWindow {
   /** The first place near the screen, and the place after the last. */
   readonly start: number;
   readonly end: number;
@@ -102,7 +102,7 @@ export interface WindowAsk {
 // A list taller than `room` is drawn `room` tall, and the scroll is read as a share of the way through it: the first and the last
 // row stand where a person expects them, and a pixel of scroll moves `squeeze` pixels of the list.
 /** The window for a scroll position. */
-export function windowOf({ index, usual, top, height, slack, held, loaded, room }: WindowAsk): VirtualWindow {
+export function windowOf({ index, usual, top, height, slack, held, loaded, room }: WindowAsk): NasVirtualWindow {
   const count = index.count;
   const whole = index.upTo(count, usual).sum;
   const drawn = Math.min(whole, room);

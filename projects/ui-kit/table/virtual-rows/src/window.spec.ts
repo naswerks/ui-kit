@@ -1,4 +1,4 @@
-import { heightIndex, windowOf, type VirtualWindow } from './window';
+import { heightIndex, windowOf, type NasVirtualWindow } from './window';
 
 /** Numbers that look random and are the same on every run. */
 function numbersFrom(seed: number): () => number {
@@ -22,7 +22,7 @@ function walked(
   height: number,
   slack: number,
   held: number,
-): Omit<VirtualWindow, 'first' | 'last' | 'squeeze'> {
+): Omit<NasVirtualWindow, 'first' | 'last' | 'squeeze'> {
   const heightOf = (at: number): number => heights[at] ?? usual;
   let at = 0;
   let offset = 0;
@@ -151,7 +151,7 @@ describe('the window of a list', () => {
     const count = 1_000_000;
     const index = heightIndex(count);
     const room = 30_000_000;
-    const at = (top: number): VirtualWindow =>
+    const at = (top: number): NasVirtualWindow =>
       windowOf({ index, usual: 48, top, height: 600, slack: 0, held: -1, loaded: () => true, room });
     const first = at(0);
     expect([first.start, first.before]).toEqual([0, 0]);

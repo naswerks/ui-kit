@@ -21,7 +21,7 @@ import {
 import { NasTableRow } from '@naswerks/ui-kit/table/row';
 import { NasTableScroll } from '@naswerks/ui-kit/table/scroll-area';
 import { NasTable, NasTableSource } from '@naswerks/ui-kit/table/source';
-import { heightIndex, windowOf, type HeightIndex, type VirtualWindow } from './window';
+import { heightIndex, windowOf, type HeightIndex, type NasVirtualWindow } from './window';
 
 /** A list of rows that each have a `key`, such as the one `groupRows` returns. */
 export interface NasVirtualList<Item> {
@@ -191,7 +191,7 @@ export class NasVirtualRows<Row = unknown, K = unknown, F = unknown> {
   });
 
   /** The rows that are drawn, and the space above and below them. */
-  readonly window = computed<VirtualWindow>(() => {
+  readonly window = computed<NasVirtualWindow>(() => {
     const list = this.list();
     if (this.printing())
       return { start: 0, end: list.count, first: 0, last: list.count, before: 0, after: 0, guessed: false, held: null, squeeze: 1 };
