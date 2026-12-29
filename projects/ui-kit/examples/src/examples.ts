@@ -65,6 +65,7 @@ import { NasExampleSelectServer } from './components/select-server';
 import { NasExampleSettingsFrameProfile } from './components/settings-frame-profile';
 import { NasExampleConfigFields } from './components/config-fields';
 import { NasExampleConfirmDelete } from './components/confirm-delete';
+import { NasExampleDialogAnswer } from './components/dialog-answer';
 import { NasExampleDialogRename } from './components/dialog-rename';
 import { NasExampleComboboxPeople } from './components/combobox-people';
 import { NasExampleTabsDocuments } from './components/tabs-documents';
@@ -92,6 +93,7 @@ import { NasExampleSplitterPresets } from './components/splitter-presets';
 import { NasExampleAvatarSizes } from './components/avatar-sizes';
 import { NasExampleFileDropAttachments } from './components/file-drop-attachments';
 import { NasExampleSidePanelFilters } from './components/side-panel-filters';
+import { NasExampleSidePanelRecord } from './components/side-panel-record';
 import { NasExampleToastKinds } from './components/toast-kinds';
 import { NasExampleDetailsMenu } from './components/details-menu';
 import { NasExampleFollowLog } from './components/follow-log';
@@ -246,6 +248,14 @@ export const NAS_EXAMPLES: readonly NasExampleEntry[] = [
         poster: MARKUP,
         source: SOURCES['dialog-rename']!,
       },
+      {
+        id: 'dialog-answer',
+        name: 'answer',
+        caption: 'Escape and a click outside do nothing, and there is no close button. Only Save or Discard closes it.',
+        component: NasExampleDialogAnswer,
+        poster: MARKUP,
+        source: SOURCES['dialog-answer']!,
+      },
     ],
   },
   {
@@ -260,6 +270,15 @@ export const NAS_EXAMPLES: readonly NasExampleEntry[] = [
         component: NasExampleSidePanelFilters,
         poster: MARKUP,
         source: SOURCES['side-panel-filters']!,
+      },
+      {
+        id: 'side-panel-record',
+        name: 'record',
+        caption:
+          'The panel is 40% wide. Two buttons stand before the close button, and a line opens with a back button before its heading.',
+        component: NasExampleSidePanelRecord,
+        poster: MARKUP,
+        source: SOURCES['side-panel-record']!,
       },
     ],
   },

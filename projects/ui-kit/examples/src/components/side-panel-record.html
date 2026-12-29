@@ -1,0 +1,28 @@
+<button type="button" class="btn btn-primary btn-sm" (click)="panel.show()">Invoice 1042</button>
+<nas-side-panel #panel class="[--nas-side-panel-width:40%]" [heading]="open() ?? 'Invoice 1042'" [context]="open() ? 'Invoice 1042' : null"
+                testId="invoice" (closed)="at.set(null)">
+  @if (open()) {
+    <button #backButton panel-icon type="button" class="btn btn-ghost btn-sm btn-square text-base-content" aria-label="Back to the invoice"
+            data-testid="invoice-back" (click)="back()">
+      <nas-glyph name="back" class="h-4 w-4" />
+    </button>
+  }
+  <button panel-header-actions type="button" class="btn btn-ghost btn-sm btn-square" aria-label="Copy the link" data-testid="invoice-copy"
+          (click)="said.set('Link copied.')">
+    <nas-glyph name="copy" class="h-4 w-4" />
+  </button>
+  <button panel-header-actions type="button" class="btn btn-ghost btn-sm btn-square" aria-label="Edit" data-testid="invoice-edit"
+          (click)="said.set('Editing.')">
+    <nas-glyph name="pencil" class="h-4 w-4" />
+  </button>
+  @if (open(); as line) {
+    <p class="m-0 text-sm">{{ line }}, billed for March.</p>
+  } @else {
+    <ul class="menu w-full p-0">
+      @for (item of lines; track item) {
+        <li><button #lineButton type="button" (click)="show($index)">{{ item }}</button></li>
+      }
+    </ul>
+  }
+  <p class="m-0 mt-3 text-sm" role="status">{{ said() }}</p>
+</nas-side-panel>

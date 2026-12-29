@@ -4,12 +4,15 @@ import { ɵDialogState as DialogState } from '@naswerks/ui-kit/dialog';
 import { NasLiveRegion } from '@naswerks/ui-kit/floating';
 import { NasModalBand, type NasHeadingLevel } from '@naswerks/ui-kit/modal-band';
 
-/** A side panel's width: whole literals, so the stylesheet build sees every one. Below `md` it is a sheet at the screen's foot. */
+/**
+ * A side panel's width: whole literals, so the stylesheet build sees every one. Each is the host's `--nas-side-panel-width` where
+ * one is set, and its own width otherwise. Below `md` it is a sheet at the screen's foot.
+ */
 const WIDTH = {
-  sm: 'w-80',
-  md: 'w-96',
-  lg: 'w-[32rem]',
-  xl: 'w-[40rem]',
+  sm: 'w-[var(--nas-side-panel-width,20rem)]',
+  md: 'w-[var(--nas-side-panel-width,24rem)]',
+  lg: 'w-[var(--nas-side-panel-width,32rem)]',
+  xl: 'w-[var(--nas-side-panel-width,40rem)]',
 } as const;
 
 /** The width of a side panel. The default is `md`. */
@@ -21,8 +24,8 @@ export type NasSidePanelWidth = keyof typeof WIDTH;
  * It is the
  * browser's own `<dialog>` at the screen's start or end edge, opened modal (the page behind it inert, focus kept inside and handed
  * back, Escape and the backdrop close it) or not (`modal="false"`: the page stays usable, and Escape closes the panel while focus
- * is inside it). Its header is the modal band (the heading it is named by, `[panel-icon]`, `[panel-badges]`, the close mark), the
- * body scrolls, and its acts (`[panel-actions]`) sit at its foot. A dialog opened from the panel opens over it. On a phone it is a
+ * is inside it). Its header is the modal band (the heading it is named by, `[panel-icon]`, `[panel-badges]`, its own buttons
+ * `[panel-header-actions]`, the close mark), the body scrolls, and its acts (`[panel-actions]`) sit at its foot. A dialog opened from the panel opens over it. On a phone it is a
  * sheet at the screen's foot.
  *
  * It opens one way: `open` (read-only), `show()` and `close()`, with the `opened` and `closed` outputs.
@@ -42,7 +45,7 @@ export class NasSidePanel {
   readonly level = input<NasHeadingLevel>(2);
   /** Which side it opens on: `start` or `end`. @default 'end' */
   readonly side = input<'start' | 'end'>('end');
-  /** The width. @default 'md' */
+  /** The width. Set `--nas-side-panel-width` on the panel for a width of your own, such as `40%`. @default 'md' */
   readonly width = input<NasSidePanelWidth>('md');
   /** Whether it blocks the page behind it. @default true */
   readonly modal = input(true, { transform: booleanAttribute });

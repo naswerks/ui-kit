@@ -68,6 +68,73 @@ test('the dialog by keyboard: focus starts inside, Tab never reaches the page be
   await expect(byId(page, 'lab-dialog')).not.toHaveAttribute('open', '');
 });
 
+test('a dialog that is not closable stays open on Escape and on a click outside it, and its own button closes it', async ({ page }) => {
+  const errors = collectErrors(page);
+  await openPart(page, 'dialog');
+  const stage = example(page, 'dialog-answer');
+  const opener = stage.getByRole('button', { name: 'Close the report' });
+  await opener.click();
+  const dialog = byId(page, 'save-changes');
+  await expect(dialog).toHaveAttribute('open', '');
+  await expect(byId(page, 'save-changes-close'), 'it draws no close button').toHaveCount(0);
+  await expect.poll(() => page.evaluate(() => !!document.activeElement?.closest('dialog[open]')), 'focus starts inside').toBe(true);
+  // A key held down asks more than once.
+  await page.keyboard.press('Escape');
+  await page.keyboard.press('Escape');
+  await expect(dialog).toHaveAttribute('open', '');
+  // The backdrop, clear of the box in the middle of the screen.
+  await page.mouse.click(8, 8);
+  await expect(dialog).toHaveAttribute('open', '');
+  await settled(page);
+  expect(await axe(page), 'with the dialog open').toEqual([]);
+  await dialog.getByRole('button', { name: 'Discard' }).click();
+  await expect(dialog).not.toHaveAttribute('open', '');
+  await expect(stage.getByRole('status')).toHaveText('Discarded.');
+  await expect(opener).toBeFocused();
+  expect(errors).toEqual([]);
+});
+
+test("a side panel's header: a width the host sets, its buttons before the close button, and a back button before the heading", async ({
+  page,
+}) => {
+  const errors = collectErrors(page);
+  await openPart(page, 'side-panel');
+  await example(page, 'side-panel-record').getByRole('button', { name: 'Invoice 1042' }).click();
+  const panel = byId(page, 'invoice');
+  await expect(panel).toHaveAttribute('open', '');
+  await settled(page);
+  const across = (await panel.boundingBox()).width;
+  const box = (await panel.locator('[data-part="side-panel"]').boundingBox()).width;
+  expect(Math.abs(box / across - 0.4), 'the panel is 40% of the screen').toBeLessThan(0.01);
+  const startOf = async (id) => (await byId(page, id).boundingBox()).x;
+  expect(await startOf('invoice-copy')).toBeLessThan(await startOf('invoice-edit'));
+  expect(await startOf('invoice-edit'), 'the close button is the last on the line').toBeLessThan(await startOf('invoice-close'));
+  expect(await startOf('invoice-title')).toBeLessThan(await startOf('invoice-copy'));
+
+  await panel.getByRole('button', { name: 'Hosting' }).click();
+  const back = byId(page, 'invoice-back');
+  await expect(byId(page, 'invoice-title')).toHaveText('Hosting');
+  await expect(back, 'focus moves to the back button with the view').toBeFocused();
+  expect(await startOf('invoice-back'), 'the back button leads the heading').toBeLessThan(await startOf('invoice-title'));
+  await settled(page);
+  expect(await axe(page), 'with a line open').toEqual([]);
+  // Tab walks the header in the order it reads.
+  const stops = [];
+  for (let i = 0; i < 3; i++) {
+    await page.keyboard.press('Tab');
+    stops.push(await page.evaluate(() => document.activeElement?.getAttribute('data-testid')));
+  }
+  expect(stops).toEqual(['invoice-copy', 'invoice-edit', 'invoice-close']);
+  await back.focus();
+  await page.keyboard.press('Enter');
+  await expect(byId(page, 'invoice-title')).toHaveText('Invoice 1042');
+  await expect(back).toHaveCount(0);
+  await expect(panel.getByRole('button', { name: 'Hosting' }), 'focus goes back to the line it left').toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(panel).not.toHaveAttribute('open', '');
+  expect(errors).toEqual([]);
+});
+
 /** Waits for an open dialog whose first control holds focus, and says how far opening scrolled it. */
 const opensOnItsFirstControl = async (page, part) => {
   await expect
