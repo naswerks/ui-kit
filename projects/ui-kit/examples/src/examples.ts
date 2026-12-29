@@ -138,9 +138,9 @@ import { NasExampleVirtualRowsThousands } from './components/virtual-rows-thousa
 import { NasExampleVirtualRowsGroups } from './components/virtual-rows-groups';
 import { NasExampleVirtualColumnsWide } from './components/virtual-columns-wide';
 import { NasExampleTableBlocks } from './components/table-blocks';
-import { NasExampleGuideTableSpeedRows } from './components/guide-table-speed-rows';
-import { NasExampleGuideTableSpeedColumns } from './components/guide-table-speed-columns';
-import { NasExampleGuideTableSpeedStream } from './components/guide-table-speed-stream';
+import { NasExampleGuideTablePerformanceRows } from './components/guide-table-performance-rows';
+import { NasExampleGuideTablePerformanceColumns } from './components/guide-table-performance-columns';
+import { NasExampleGuideTablePerformanceStream } from './components/guide-table-performance-stream';
 import { NasExampleRowSelectPicks } from './components/row-select-picks';
 import { NasExampleColumnPinWide } from './components/column-pin-wide';
 import { NasExampleColumnResizeWidths } from './components/column-resize-widths';
@@ -2526,33 +2526,33 @@ export const NAS_EXAMPLES: readonly NasExampleEntry[] = [
     ],
   },
   {
-    id: 'guide-table-speed',
-    component: NasExampleGuideTableSpeedRows,
-    description: 'The examples of the Table speed guide.',
+    id: 'guide-table-performance',
+    component: NasExampleGuideTablePerformanceRows,
+    description: 'The examples of the Table performance guide.',
     examples: [
       {
-        id: 'guide-table-speed-rows',
+        id: 'guide-table-performance-rows',
         name: 'rows',
         caption: 'Pick 1,000,000 rows, then click a header to sort them or type to filter them.',
-        component: NasExampleGuideTableSpeedRows,
+        component: NasExampleGuideTablePerformanceRows,
         poster: { kind: 'frame', height: '28rem' },
-        source: SOURCES['guide-table-speed-rows']!,
+        source: SOURCES['guide-table-performance-rows']!,
       },
       {
-        id: 'guide-table-speed-columns',
+        id: 'guide-table-performance-columns',
         name: 'columns',
         caption: 'Scroll both ways through 1,000 rows of 5,000 columns.',
-        component: NasExampleGuideTableSpeedColumns,
+        component: NasExampleGuideTablePerformanceColumns,
         poster: { kind: 'frame', height: '23rem' },
-        source: SOURCES['guide-table-speed-columns']!,
+        source: SOURCES['guide-table-performance-columns']!,
       },
       {
-        id: 'guide-table-speed-stream',
+        id: 'guide-table-performance-stream',
         name: 'stream',
         caption: 'Click Start: rows all over a list of 100,000 change, and the first row shows it.',
-        component: NasExampleGuideTableSpeedStream,
+        component: NasExampleGuideTablePerformanceStream,
         poster: { kind: 'frame', height: '29rem' },
-        source: SOURCES['guide-table-speed-stream']!,
+        source: SOURCES['guide-table-performance-stream']!,
       },
     ],
   },

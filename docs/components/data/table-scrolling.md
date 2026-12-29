@@ -123,7 +123,7 @@ Cells before the first gap and after the second are always drawn, such as a [pin
 Give each of their header cells a width, such as `w-40`. A column that has focus stays in the page, and when you print, every column is
 included. Use `nasVirtualColumnsOverscan` to draw columns further past the screen, in pixels.
 
-To see how fast long and wide tables are, and to try them, see [Table speed](../../guide/usage/table-speed.md).
+To see how fast long and wide tables are, and to try them, see [Table performance](../../guide/usage/table-performance.md).
 
 ## Keyboard
 

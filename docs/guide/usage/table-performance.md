@@ -1,6 +1,6 @@
 ---
-title: 'Table speed'
-description: 'Stress tests you can run, and how the table measures beside AG Grid with a million rows, 5,000 columns and many updates.'
+title: 'Table performance'
+description: 'Stress tests you can run, and how the table measures beside a leading enterprise data grid with a million rows, 5,000 columns and many updates.'
 order: 3
 keywords:
   - 'performance'
@@ -13,12 +13,13 @@ keywords:
   - 'virtual columns'
   - 'live updates'
   - 'streaming'
-  - 'ag grid'
+  - 'data grid'
+  - 'comparison'
   - 'bundle size'
   - 'memory'
 ---
 
-The table draws only the rows and columns on screen, so a list of a million rows scrolls like a list of a hundred. This page has stress
+The table draws only the rows and columns on screen, so a list of a million rows scrolls like a list of a hundred. Below are stress
 tests you can run in your own browser, the numbers a script measured, and how to measure them yourself.
 
 ## Try it
@@ -28,7 +29,7 @@ tests you can run in your own browser, the numbers a script measured, and how to
 Sorting and filtering happen in the browser. Below the table you see how long the last one took on your machine.
 
 ```example
-guide-table-speed-rows
+guide-table-performance-rows
 ```
 
 The rows are in an array, and [`localRows`](../../components/data/table.md#from-an-array) sorts and filters them.
@@ -40,7 +41,7 @@ This table has five million cells. [Virtual columns](../../components/data/table
 the screen, and the first column stays pinned.
 
 ```example
-guide-table-speed-columns
+guide-table-performance-columns
 ```
 
 ### Many updates a second
@@ -48,7 +49,7 @@ guide-table-speed-columns
 Each change is one call of `setRow`. You don't have to collect the changes yourself: the table draws once a frame, however many arrive.
 
 ```example
-guide-table-speed-stream
+guide-table-performance-stream
 ```
 
 ### A long list on a server
@@ -62,11 +63,11 @@ table-blocks
 
 ## Measured
 
-The kit's repository has a script that draws the same rows in the kit's table and in AG Grid Community, in one Angular application, and
-measures both in Chrome. These are its results from December 29, 2026, with AG Grid Community 37.0.0 on an 8-core server. In every row,
+The kit's repository has a script that draws the same rows in the kit's table and in a leading enterprise data grid, in one Angular
+application, and measures both in Chrome. These are its results from December 29, 2026, with that grid's free edition, on an 8-core server. In every row,
 less is better.
 
-| What was measured                                           | The kit           | AG Grid Community  |
+| What was measured                                           | The kit           | The other grid     |
 | ----------------------------------------------------------- | ----------------- | ------------------ |
 | Scroll 100,000 rows: work per frame                         | 1.1 ms            | 3.7 ms             |
 | Scroll 1,000,000 rows: work per frame                       | 2.9 ms            | 4.1 ms             |
@@ -88,38 +89,41 @@ less is better.
 
 A browser has 16.7 milliseconds for a frame at 60 frames a second.
 
-The script measures 50 scenarios. In 41 the kit's number is under 90% of AG Grid's. In the other 9 the two are within 15% of each other.
+The script measures 50 scenarios. In 41 the kit's number is under 90% of the other grid's. In the other 9 the two are within 15% of each other.
 Those are scenarios where both need one frame, the same requests or the same memory: jumping to a row, changing 1,000 rows in one call,
 dragging the scrollbar of a list on a server, the memory such a list keeps, and reading a list page after page with a cursor.
-`bench/RESULTS.md` in the kit's repository has every scenario with the lowest and the highest
+`bench/RESULTS.md` in the kit's repository names the grid and its version, and has every scenario with the lowest and the highest
 of its five runs.
 
 How to read these numbers:
 
 - They come from one machine. On another machine the times differ, and the ratio between the two grids differs less.
-- AG Grid runs with the settings its own documentation recommends for speed.
-- The comparison covers what both do: drawing, scrolling, sorting, filtering and updating rows. AG Grid has features this table doesn't
+- The other grid runs with the settings its own documentation recommends for speed. Its paid edition was not measured.
+- The comparison covers what both do: drawing, scrolling, sorting, filtering and updating rows. The other grid has features this table doesn't
   have.
-- The JavaScript size is every table entry of the kit together, and for AG Grid the modules that do the same. Your application only
+- The JavaScript size is every table entry of the kit together, and for the other grid the modules that do the same. Your application only
   loads the entries it imports.
 
 ## Measure it yourself
 
-The script is in the kit's repository, in `bench/`. It needs Node and about 20 minutes:
+The script is in the kit's repository, in `bench/`. It needs Node, and after a clone it is two commands:
 
 ```sh
 git clone https://github.com/naswerks/ui-kit
 cd ui-kit
 npm ci
-npm ci --prefix bench
-npx playwright install chromium
-npm run build
 npm run bench:compare
 ```
 
-It builds one application, opens each scenario in Chromium for each grid in turn, five times, and writes `bench/RESULTS.md`. Run it on
-a machine that does nothing else. `bench/README.md` says how each number
-is read.
+The command installs what it lacks by itself, once: the script's own packages, the browser it drives and a build of the kit. Then it
+builds one application, opens each scenario in Chromium for each grid in turn, five times, and writes `bench/RESULTS.md`. A full run
+takes about 20 minutes. Run it on a machine that does nothing else. `bench/README.md` says how each number is read.
+
+For a quick look, run each scenario once. It takes a few minutes:
+
+```sh
+npm run bench:compare -- --rounds 1
+```
 
 To compare a released version of the kit, pass it: `npm run bench:compare -- --kit 0.10.0`. To run some scenarios, name them:
 `npm run bench:compare -- --only L9,L13`.

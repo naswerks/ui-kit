@@ -27,12 +27,12 @@ function people(count: number): Person[] {
 
 /** Up to a million rows in an array, sorted and filtered in the browser. It shows how long the last sort or filter took on this machine. */
 @Component({
-  selector: 'nas-example-guide-table-speed-rows',
+  selector: 'nas-example-guide-table-performance-rows',
   imports: [NasTable, NasTableScroll, NasStickyHeader, NasColumnSort, NasTableRow, NasVirtualRows],
-  templateUrl: './guide-table-speed-rows.html',
+  templateUrl: './guide-table-performance-rows.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class NasExampleGuideTableSpeedRows {
+export class NasExampleGuideTablePerformanceRows {
   protected readonly sizes = [
     { count: 5000, label: '5,000 rows' },
     { count: 100_000, label: '100,000 rows' },

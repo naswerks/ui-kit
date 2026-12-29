@@ -20,7 +20,7 @@ const HOURS = Array.from({ length: 5000 }, (_, i) => ({ key: `h${i + 1}`, label:
 
 /** 1,000 rows of 5,000 columns: five million cells, of which a few hundred are drawn. */
 @Component({
-  selector: 'nas-example-guide-table-speed-columns',
+  selector: 'nas-example-guide-table-performance-columns',
   imports: [
     NasTable,
     NasTableScroll,
@@ -32,10 +32,10 @@ const HOURS = Array.from({ length: 5000 }, (_, i) => ({ key: `h${i + 1}`, label:
     NasVirtualColumn,
     NasColumnGap,
   ],
-  templateUrl: './guide-table-speed-columns.html',
+  templateUrl: './guide-table-performance-columns.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class NasExampleGuideTableSpeedColumns {
+export class NasExampleGuideTablePerformanceColumns {
   protected readonly hours = HOURS;
   protected readonly sites = tableSource<Site>({ key: (row) => row.id, pageSize: SITES.length, load: localRows(SITES) });
 

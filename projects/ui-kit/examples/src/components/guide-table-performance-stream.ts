@@ -13,12 +13,12 @@ interface Quote {
 
 /** 100,000 rows that change many times a second, each change put in with `setRow`. It shows the changes and the frames this machine drew in the last second. */
 @Component({
-  selector: 'nas-example-guide-table-speed-stream',
+  selector: 'nas-example-guide-table-performance-stream',
   imports: [NasTable, NasTableScroll, NasStickyHeader, NasTableRow, NasVirtualRows],
-  templateUrl: './guide-table-speed-stream.html',
+  templateUrl: './guide-table-performance-stream.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class NasExampleGuideTableSpeedStream {
+export class NasExampleGuideTablePerformanceStream {
   private readonly view = inject(DOCUMENT).defaultView;
 
   protected readonly rates = [
