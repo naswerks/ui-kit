@@ -3,6 +3,20 @@
 Every change a host can see is listed here, under the version that ships it. Under `0.x`, a removed or changed name is a minor
 release with a **Breaking** line, an addition is a minor release, and a fix is a patch.
 
+## Unreleased
+
+### Fixed
+
+- **Number box, money box and bullet list:** a value your code sets after the user typed is no longer reported as the user's
+  change. `committed` fires as the user leaves only for a change of theirs that still stands. A change typed after your code set
+  the value is compared with that value.
+
+### Changed
+
+- **Table:** a stream of row updates costs by what it changes, and no longer by the length of the list. Rows put in with `setRow`
+  or `setRows` no longer make the table source copy the whole list for the rows it draws, and the rows on screen are measured only
+  when other rows are drawn.
+
 ## 0.12.1 — 2026-12-29
 
 A correction of the Table performance guide's numbers. No component changes.
