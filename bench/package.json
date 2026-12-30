@@ -5,9 +5,12 @@
   "description": "The table benchmark of @naswerks/ui-kit: the kit's table and AG Grid Community draw the same rows in one Angular app, and a script measures both in Chromium.",
   "license": "MIT",
   "dependencies": {
+    "@angular/aria": "22.3.0",
+    "@angular/cdk": "22.3.0",
     "@angular/common": "22.3.0",
     "@angular/compiler": "22.3.0",
     "@angular/core": "22.3.0",
+    "@angular/forms": "22.3.0",
     "@angular/platform-browser": "22.3.0",
     "ag-grid-angular": "37.0.0",
     "ag-grid-community": "37.0.0",

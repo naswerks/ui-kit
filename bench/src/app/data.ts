@@ -37,6 +37,13 @@ const FIRST = ['Ada', 'Ben', 'Cleo', 'Dev', 'Eli', 'Faye', 'Gus', 'Hana', 'Ivo',
 const LAST = ['Park', 'Ortiz', 'Varga', 'Lund', 'Moss', 'Reyes', 'Holm', 'Tan', 'Weber', 'Shaw', 'Novak', 'Quinn'];
 const STATUS = ['Open', 'Waiting', 'Done'];
 
+/** The choices of a row's selects, where a row draws selects: every status, and every owner a row may have. */
+export const STATUSES: readonly string[] = STATUS;
+export const OWNERS: readonly string[] = FIRST.flatMap((first) => LAST.map((last) => `${first} ${last}`));
+/** A choice for each text, as a select takes its options. */
+export const optionsOf = (texts: readonly string[]): { readonly value: string; readonly label: string }[] =>
+  texts.map((text) => ({ value: text, label: text }));
+
 /** The first `count` columns: the six of every table, then the numbered ones. */
 export function columnsFor(count: number): Column[] {
   const numbered = Array.from({ length: Math.max(0, count - BASE.length) }, (_, at) => ({ key: `x${at}`, label: `X${at}`, width: 100 }));
