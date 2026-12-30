@@ -25,6 +25,7 @@ calendar-previous
 cell-error
 choice-reason
 column-filter
+column-fit
 column-gap
 column-resize-handle
 column-sort
@@ -313,6 +314,7 @@ data-over
 data-page
 data-pinned
 data-pinned=""
+data-pinned="end"
 data-popover-open
 data-popover-open=""
 data-reason
@@ -421,6 +423,11 @@ data-wrap=""
 --nas-pin-2
 --nas-pin-3
 --nas-pin-4
+--nas-pin-end-0
+--nas-pin-end-1
+--nas-pin-end-2
+--nas-pin-end-3
+--nas-pin-end-4
 --nas-pin-ground
 --nas-sa-b1
 --nas-sa-b2

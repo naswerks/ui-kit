@@ -106,7 +106,7 @@ class NasAriaIds
   input nasControls: readonly (string | null | undefined)[] | string | null
   input nasDescribedBy: readonly (string | null | undefined)[] | string | null
   input nasLabelledBy: readonly (string | null | undefined)[] | string | null
-interface NasBehavior { readonly tooltip: NasTooltipMode; readonly tooltipDelayMs: number; readonly copiedMs: number; readonly toastCloseAfterMs: number; readonly toastMinimumMs: number; readonly suggestDelayMs: number; readonly toastPosition: NasToastPosition; }
+interface NasBehavior { readonly tooltip: NasTooltipMode; readonly tooltipDelayMs: number; readonly copiedMs: number; readonly toastCloseAfterMs: number; readonly toastMinimumMs: number; readonly suggestDelayMs: number; readonly toastPosition: NasToastPosition; readonly fitColumns: boolean; }
 interface NasFieldControl { readonly fieldStatus: Signal<NasFieldStatus>; focusTarget(): HTMLElement | null; labelTarget?(): HTMLElement | null; readonly fieldFrames?: NasFieldFrames; clear?(): void; }
 interface NasFieldError { readonly kind: string; readonly message?: string; }
 interface NasFieldFrame { readonly errorShown: Signal<boolean>; }
@@ -138,7 +138,7 @@ interface NasUiKit { readonly looks: NasLooks; readonly behavior: NasBehavior; r
 interface NasUiKitOptions { readonly looks?: Partial<NasLooks>; readonly behavior?: Partial<NasBehavior>; readonly words?: NasGivenWords; readonly formats?: Partial<NasFormats>; readonly glyphs?: Readonly<Record<string, NasGlyphValue>>; readonly testIdAttribute?: string; }
 interface NasUnitWords { readonly percent: string; readonly bytes: string; readonly kibibytes: string; readonly mebibytes: string; readonly gibibytes: string; readonly tebibytes: string; readonly microseconds: string; readonly milliseconds: string; readonly seconds: string; readonly minutes: string; readonly hours: string; readonly days: string; }
 interface NasValueControl { readonly valueDisabled: boolean; writeValueText(text: string): boolean; readonly choiceWords: readonly string[]; }
-interface NasWords { readonly select: { readonly placeholder: string; readonly empty: string; readonly search: string; readonly clear: string; readonly stale: string; readonly fix: string; }; readonly multiSelect: { readonly placeholder: string; readonly empty: string; readonly search: string; readonly selectAll: string; readonly selected: (count: number) => string; readonly remove: (label: string) => string; }; readonly combobox: { readonly loading: string; readonly useTyped: (text: string) => string; }; readonly list: { readonly cut: (more: number) => string; readonly loading: string; readonly failed: string; readonly retry: string; }; readonly copy: { readonly copy: string; readonly copied: string; readonly failed: string; readonly named: (name: string | null) => string; }; readonly alert: { readonly retry: string; readonly close: string; }; readonly pagination: { readonly nav: string; readonly first: string; readonly previous: string; readonly next: string; readonly last: string; readonly page: (page: number, pages: number) => string; }; readonly pageHeader: { readonly breadcrumbs: string; readonly backTo: (parent: string) => string; readonly more: string; }; readonly editableTitle: { readonly rename: (title: string) => string; readonly cancel: string; readonly refused: string; }; readonly dialog: { readonly close: string; readonly busy: string; }; readonly confirm: { readonly cancel: string; readonly more: (count: number) => string; readonly fewer: string; readonly phrase: (phrase: string) => string; readonly failed: string; readonly loading: string; }; readonly toast: { readonly close: string; readonly stillRunning: (message: string) => string; }; readonly field: { readonly clear: string; readonly error: (kind: string) => string; readonly disabledBecause: string; }; readonly pageState: { readonly loading: string; readonly empty: string; readonly denied: string; readonly retry: string; }; readonly table: { readonly loading: string; readonly empty: string; readonly failed: string; readonly keptFailed: string; readonly retry: string; readonly denied: string; readonly loadingMore: string; readonly moreFailed: string; readonly sorted: (dir: 'asc' | 'desc', place: number, of: number) => string; readonly selectAll: string; readonly filters: string; readonly removeFilter: (chip: string) => string; readonly clearFilters: string; readonly resize: (column: string) => string; readonly narrower: string; readonly wider: string; readonly cellError: string; }; readonly tabs: { readonly scrollBack: string; readonly scrollOn: string; }; readonly steps: { readonly done: string; readonly current: string; readonly upcoming: string; readonly blocked: string; readonly failed: string; }; readonly splitter: { readonly label: string; readonly moveLeft: string; readonly moveRight: string; readonly moveUp: string; readonly moveDown: string; }; readonly sidePanel: { readonly resize: string; readonly narrower: string; readonly wider: string; }; readonly fileDrop: { readonly drop: (many: boolean) => string; readonly choose: (many: boolean) => string; readonly progress: string; readonly refusedType: (name: string) => string; readonly refusedSize: (name: string, limit: string) => string; readonly refusedCount: (name: string, most: number) => string; }; readonly dateRange: { readonly from: string; readonly to: string; readonly order: string; readonly presets: string; }; readonly calendar: { readonly previous: string; readonly next: string; readonly start: (day: string) => string; readonly end: (day: string) => string; }; readonly numberBox: { readonly decrease: string; readonly increase: string; }; readonly bulletList: { readonly item: (place: number, count: number) => string; readonly add: string; readonly moved: (place: number, count: number) => string; readonly handle: (place: number) => string; }; readonly tree: { readonly search: string; readonly empty: string; readonly actions: (item: string) => string; readonly actionsHint: string; }; readonly reorder: { readonly handle: (item: string) => string; readonly instructions: string; readonly lifted: (item: string, place: number, count: number) => string; readonly position: (place: number, count: number) => string; readonly dropped: (item: string, place: number, count: number) => string; readonly cancelled: (item: string, place: number, count: number) => string; readonly moved: (item: string, place: number, count: number) => string; readonly tabInstructions: string; readonly moveUp: string; readonly moveDown: string; readonly moveToTop: string; readonly moveToBottom: string; readonly moveLeft: string; readonly moveRight: string; readonly moveToStart: string; readonly moveToEnd: string; }; readonly editorFrame: { readonly saved: string; readonly saving: string; readonly unsaved: string; readonly failed: string; readonly sections: string; }; readonly wizardFrame: { readonly back: string; readonly next: string; readonly finish: string; }; readonly leave: { readonly heading: string; readonly body: string; readonly leave: string; }; readonly configField: { readonly none: string; }; readonly loadingSpinner: { readonly label: string; }; readonly value: { readonly absent: string; readonly ago: (age: string) => string; readonly duration: (hours: number, minutes: number, seconds: number) => string; }; readonly units: NasUnitWords; readonly themeMenu: { readonly trigger: string; readonly scheme: string; readonly schemes: { readonly light: string; readonly dark: string; readonly darker: string; }; readonly follow: string; readonly following: string; readonly themes: string; readonly lacks: (theme: string, scheme: string) => string; readonly ownScheme: (theme: string) => string; }; readonly shell: { readonly skip: string; readonly menu: string; readonly pages: string; readonly collapse: string; readonly expand: string; readonly pagesIn: (item: string) => string; readonly openMenu: string; readonly closeMenu: string; readonly darkScheme: string; }; }
+interface NasWords { readonly select: { readonly placeholder: string; readonly empty: string; readonly search: string; readonly clear: string; readonly stale: string; readonly fix: string; }; readonly multiSelect: { readonly placeholder: string; readonly empty: string; readonly search: string; readonly selectAll: string; readonly selected: (count: number) => string; readonly remove: (label: string) => string; }; readonly combobox: { readonly loading: string; readonly useTyped: (text: string) => string; }; readonly list: { readonly cut: (more: number) => string; readonly loading: string; readonly failed: string; readonly retry: string; }; readonly copy: { readonly copy: string; readonly copied: string; readonly failed: string; readonly named: (name: string | null) => string; }; readonly alert: { readonly retry: string; readonly close: string; }; readonly pagination: { readonly nav: string; readonly first: string; readonly previous: string; readonly next: string; readonly last: string; readonly page: (page: number, pages: number) => string; }; readonly pageHeader: { readonly breadcrumbs: string; readonly backTo: (parent: string) => string; readonly more: string; }; readonly editableTitle: { readonly rename: (title: string) => string; readonly cancel: string; readonly refused: string; }; readonly dialog: { readonly close: string; readonly busy: string; }; readonly confirm: { readonly cancel: string; readonly more: (count: number) => string; readonly fewer: string; readonly phrase: (phrase: string) => string; readonly failed: string; readonly loading: string; }; readonly toast: { readonly close: string; readonly stillRunning: (message: string) => string; }; readonly field: { readonly clear: string; readonly error: (kind: string) => string; readonly disabledBecause: string; }; readonly pageState: { readonly loading: string; readonly empty: string; readonly denied: string; readonly retry: string; }; readonly table: { readonly loading: string; readonly empty: string; readonly failed: string; readonly keptFailed: string; readonly retry: string; readonly denied: string; readonly loadingMore: string; readonly moreFailed: string; readonly sorted: (dir: 'asc' | 'desc', place: number, of: number) => string; readonly selectAll: string; readonly filters: string; readonly removeFilter: (chip: string) => string; readonly clearFilters: string; readonly resize: (column: string) => string; readonly narrower: string; readonly wider: string; readonly fit: string; readonly cellError: string; }; readonly tabs: { readonly scrollBack: string; readonly scrollOn: string; }; readonly steps: { readonly done: string; readonly current: string; readonly upcoming: string; readonly blocked: string; readonly failed: string; }; readonly splitter: { readonly label: string; readonly moveLeft: string; readonly moveRight: string; readonly moveUp: string; readonly moveDown: string; }; readonly sidePanel: { readonly resize: string; readonly narrower: string; readonly wider: string; }; readonly fileDrop: { readonly drop: (many: boolean) => string; readonly choose: (many: boolean) => string; readonly progress: string; readonly refusedType: (name: string) => string; readonly refusedSize: (name: string, limit: string) => string; readonly refusedCount: (name: string, most: number) => string; }; readonly dateRange: { readonly from: string; readonly to: string; readonly order: string; readonly presets: string; }; readonly calendar: { readonly previous: string; readonly next: string; readonly start: (day: string) => string; readonly end: (day: string) => string; }; readonly numberBox: { readonly decrease: string; readonly increase: string; }; readonly bulletList: { readonly item: (place: number, count: number) => string; readonly add: string; readonly moved: (place: number, count: number) => string; readonly handle: (place: number) => string; }; readonly tree: { readonly search: string; readonly empty: string; readonly actions: (item: string) => string; readonly actionsHint: string; }; readonly reorder: { readonly handle: (item: string) => string; readonly instructions: string; readonly lifted: (item: string, place: number, count: number) => string; readonly position: (place: number, count: number) => string; readonly dropped: (item: string, place: number, count: number) => string; readonly cancelled: (item: string, place: number, count: number) => string; readonly moved: (item: string, place: number, count: number) => string; readonly tabInstructions: string; readonly moveUp: string; readonly moveDown: string; readonly moveToTop: string; readonly moveToBottom: string; readonly moveLeft: string; readonly moveRight: string; readonly moveToStart: string; readonly moveToEnd: string; }; readonly editorFrame: { readonly saved: string; readonly saving: string; readonly unsaved: string; readonly failed: string; readonly sections: string; }; readonly wizardFrame: { readonly back: string; readonly next: string; readonly finish: string; }; readonly leave: { readonly heading: string; readonly body: string; readonly leave: string; }; readonly configField: { readonly none: string; }; readonly loadingSpinner: { readonly label: string; }; readonly value: { readonly absent: string; readonly ago: (age: string) => string; readonly duration: (hours: number, minutes: number, seconds: number) => string; }; readonly units: NasUnitWords; readonly themeMenu: { readonly trigger: string; readonly scheme: string; readonly schemes: { readonly light: string; readonly dark: string; readonly darker: string; }; readonly follow: string; readonly following: string; readonly themes: string; readonly lacks: (theme: string, scheme: string) => string; readonly ownScheme: (theme: string) => string; }; readonly shell: { readonly skip: string; readonly menu: string; readonly pages: string; readonly collapse: string; readonly expand: string; readonly pagesIn: (item: string) => string; readonly openMenu: string; readonly closeMenu: string; readonly darkScheme: string; }; }
 function provideUiKit(options: (() => NasUiKitOptions) | NasUiKitOptions): Provider[];
 function removeAriaIds(element: Element, attribute: NasAriaIdList, ids: readonly string[]): void;
 function testIdKey(key: string): string;
@@ -1513,19 +1513,23 @@ interface NasColumn { readonly key: string; readonly label: string; readonly wid
 interface NasColumnsOptions { readonly skip?: readonly string[]; readonly label?: (key: string) => string; readonly min?: number; readonly max?: number; readonly charWidth?: number; }
 
 # @naswerks/ui-kit/table/filters
-function matchColumnFilters<Row>(): (row: Row, filter: NasColumnFilters) => boolean;
+function matchColumnFilters<Row>(options?: NasMatchColumnFiltersOptions<Row>): (row: Row, filter: NasColumnFilters) => boolean;
 class NasColumnFilter
   selector input[nasColumnFilter], select[nasColumnFilter]
   input nasColumnFilter: string, required
+  input nasColumnFilterBound: NasFilterBound | null
   input nasColumnFilterDelay: number
   input nasColumnFilterOf: NasTableSource<unknown, unknown, Readonly<Record<string, unknown>>> | null
 type NasColumnFilters = Readonly<Record<string, unknown>>;
+type NasFilterBound = 'from' | 'to';
 class NasFilterChips
   selector nas-filter-chips
   input format: ((key: string, value: unknown) => string) | null
   input labels: Readonly<Record<string, string>>
   input source: NasTableSource<unknown, unknown, Readonly<Record<string, unknown>>>, required
   input testId: string | null
+interface NasFilterRange { readonly from?: number | string | null; readonly to?: number | string | null; }
+interface NasMatchColumnFiltersOptions<Row> { value?(row: Row, key: string): unknown; readonly columns?: Readonly<Record<string, (cell: unknown, filter: unknown, row: Row) => boolean>>; }
 function setColumnFilter(source: NasTableSource<unknown, unknown, NasColumnFilters>, key: string, value: unknown): Promise<void>;
 
 # @naswerks/ui-kit/table/graphql
@@ -1546,14 +1550,19 @@ class NasInfiniteScroll
 # @naswerks/ui-kit/table/pin
 class NasColumnPin
   selector [nasColumnPin]
+  input nasColumnPin: '' | NasColumnPinEdge | null
+type NasColumnPinEdge = 'end' | 'start';
 
 # @naswerks/ui-kit/table/resize
+function columnFitWidth(header: HTMLTableCellElement): number | null;
 class NasColumnResize
   selector th[nasColumnResize]
+  input nasColumnResizeFit: boolean | null from '' | 'false' | 'true' | boolean | null | undefined
   input nasColumnResizeLabel: string | null
   input nasColumnResizeMax: number
   input nasColumnResizeMin: number
   output resized: number
+  fit(): void
 
 # @naswerks/ui-kit/table/row
 class NasTableRow<K = unknown>
@@ -1588,6 +1597,7 @@ class NasColumnSort
 
 # @naswerks/ui-kit/table/source
 function localRows<Row, F = unknown>(rows: (() => readonly Row[]) | readonly Row[], options?: { readonly filter?: (row: Row, filter: NonNullable<F>) => boolean; }): (request: NasTableRequest<F, unknown>) => Promise<NasTableAnswer<Row>>;
+interface NasColumnView { readonly width?: number; readonly hidden?: boolean; readonly pin?: 'end' | 'start' | null; }
 class NasTable<Row = unknown, K = unknown, F = unknown>
   selector table[nasTable]
   exportAs nasTable
@@ -1599,8 +1609,9 @@ class NasTable<Row = unknown, K = unknown, F = unknown>
 type NasTableAnswer<Row> = { readonly denied: true; readonly reason?: string; } | { readonly rows: readonly Row[]; readonly total: number | null; };
 interface NasTableList<K = unknown> { count(): number | null; indexOf(key: K): number | null; }
 type NasTableMode = 'append' | 'blocks' | 'pages';
-interface NasTableOptions<Row, K = string, F = unknown> { key(row: Row): K; load(request: NasTableRequest<F, K>): Promise<NasTableAnswer<Row>>; loadRow?(key: K, signal: AbortSignal): Promise<Row | null>; readonly pageSize?: number; readonly maxCount?: number; readonly mode?: NasTableMode; readonly sort?: readonly NasTableSortKey[]; readonly filter?: F; locked?(row: Row): string | null; readonly near?: number; readonly loadDelay?: number; readonly maxBlocks?: number; readonly keepRowsOnError?: boolean; }
+interface NasTableOptions<Row, K = string, F = unknown> { key(row: Row): K; load(request: NasTableRequest<F, K>): Promise<NasTableAnswer<Row>>; loadRow?(key: K, signal: AbortSignal): Promise<Row | null>; readonly pageSize?: number; readonly maxCount?: number; readonly mode?: NasTableMode; readonly sort?: readonly NasTableSortKey[]; readonly filter?: F; locked?(row: Row): string | null; readonly near?: number; readonly loadDelay?: number; readonly maxBlocks?: number; readonly childPageSize?: number; readonly keepRowsOnError?: boolean; }
 interface NasTableQuestion<F = unknown> { readonly sort: readonly NasTableSortKey[]; readonly filter: F; readonly pageSize: number; }
+interface NasTableQuestions<F = unknown> { readonly question: Signal<NasTableQuestion<F>>; setQuestion(question: Partial<NasTableQuestion<F>>): Promise<void>; }
 interface NasTableRequest<F = unknown, K = string> { readonly start: number; readonly count: number; readonly sort: readonly NasTableSortKey[]; readonly filter: F; readonly parentKey?: K; readonly signal: AbortSignal; }
 interface NasTableSelection<K> { readonly keys: ReadonlySet<K>; readonly matching: boolean; readonly except: ReadonlySet<K>; }
 interface NasTableSortKey { readonly key: string; readonly dir: 'asc' | 'desc'; }
@@ -1609,6 +1620,8 @@ class NasTableSource<Row, K = string, F = unknown>
   childrenDeniedReasonOf(parentKey: K): string | null
   childrenOf(parentKey: K): readonly Row[] | null
   childrenStateOf(parentKey: K): NasTableStateArm | null
+  childrenTailOf(parentKey: K): NasTableTailArm | null
+  childrenTotalOf(parentKey: K): number | null
   clearSelection(): void
   constructor(options: NasTableOptions<Row, K, F>)
   forgetChildren(parentKey: K): void
@@ -1618,6 +1631,7 @@ class NasTableSource<Row, K = string, F = unknown>
   keyFor(row: Row): K
   loadChildren(parentKey: K): Promise<void>
   loadMore(): Promise<void>
+  loadMoreChildren(parentKey: K): Promise<void>
   lockOf(key: K): string | null
   pause(): void
   readonly deniedReason: Signal<string | null>
@@ -1667,7 +1681,11 @@ class NasTableSource<Row, K = string, F = unknown>
 type NasTableStateArm = 'denied' | 'empty' | 'error' | 'loading' | 'ready';
 type NasTableTailArm = 'end' | 'error' | 'idle' | 'loading';
 interface NasTableTargets<K> { readonly keys: readonly K[]; readonly matching: boolean; readonly except: readonly K[]; }
+interface NasTableView<F = unknown> { readonly value: Signal<NasTableViewValue<F>>; readonly changed: Signal<boolean>; set(view: Partial<NasTableViewValue<F>> | null | undefined): Promise<void>; reset(): Promise<void>; widthOf(key: string, otherwise?: number | null): number | null; setWidth(key: string, width: number | null): void; isHidden(key: string, otherwise?: boolean): boolean; setHidden(key: string, hidden: boolean): void; pinOf(key: string, otherwise?: 'end' | 'start' | null): 'end' | 'start' | null; setPin(key: string, pin: 'end' | 'start' | null): void; setOrder(keys: readonly string[] | null): void; shown<C extends { readonly key: string; }>(columns: readonly C[]): readonly C[]; }
+interface NasTableViewOptions { readonly storageKey?: string; }
+interface NasTableViewValue<F = unknown> extends NasTableQuestion<F> { readonly columns: Readonly<Record<string, NasColumnView>>; readonly order: readonly string[] | null; }
 function tableSource<Row, K = string, F = unknown>(options: NasTableOptions<Row, K, F>): NasTableSource<Row, K, F>;
+function tableView<F = unknown>(source: NasTableQuestions<F>, options?: NasTableViewOptions): NasTableView<F>;
 
 # @naswerks/ui-kit/table/state
 class NasTableState
@@ -1678,9 +1696,13 @@ class NasTableState
   slot [state-empty]
 
 # @naswerks/ui-kit/table/tree
-function groupRows<Row>(rows: () => readonly Row[], options: { readonly by: (row: Row) => readonly string[]; readonly key: (row: Row) => unknown; }): NasTreeRows<Row>;
-interface NasSourceTreeRows<Row> extends NasTreeRows<Row> { rowsOf(top: readonly Row[]): readonly NasTreeRow<Row>[]; }
-interface NasTreeRow<Row> { readonly kind: 'group' | 'row'; readonly key: string; readonly depth: number; readonly row: Row | null; readonly label: string | null; readonly count: number; readonly open: boolean; readonly opens: boolean; readonly parent: string | null; readonly children: NasTableStateArm | null; }
+function groupRows<Row, Totals>(rows: () => readonly Row[], options: NasGroupRowsOptions<Row> & { totals(rows: readonly Row[], group: NasRowGroup | null): Totals; }): NasTreeRows<Row> & NasGroupTotals<Totals>;
+function groupRows<Row>(rows: () => readonly Row[], options: NasGroupRowsOptions<Row>): NasTreeRows<Row>;
+interface NasGroupRowsOptions<Row> { by(row: Row): readonly string[]; key(row: Row): unknown; }
+interface NasGroupTotals<Totals> { totalsOf(key: string): Totals | undefined; readonly total: Signal<Totals>; }
+interface NasRowGroup { readonly key: string; readonly label: string; readonly depth: number; readonly path: readonly string[]; }
+interface NasSourceTreeRows<Row> extends NasTreeRows<Row> { rowsOf(top: readonly Row[]): readonly NasTreeRow<Row>[]; loadMore(key: string): void; }
+interface NasTreeRow<Row> { readonly kind: 'group' | 'more' | 'row'; readonly key: string; readonly depth: number; readonly row: Row | null; readonly label: string | null; readonly count: number; readonly open: boolean; readonly opens: boolean; readonly parent: string | null; readonly children: NasTableStateArm | null; }
 interface NasTreeRows<Row> { readonly rows: Signal<readonly NasTreeRow<Row>[]>; isOpen(key: string): boolean; toggle(key: string): void; }
 function treeRows<Row, K>(source: NasTableSource<Row, K, unknown>, options: { readonly hasChildren: (row: Row) => boolean; }): NasSourceTreeRows<Row>;
 
