@@ -1,5 +1,6 @@
 import { computed, signal, type Signal, type WritableSignal } from '@angular/core';
 import { NasRowExpansion } from '@naswerks/ui-kit/record-grid';
+import { placesOf, type Places } from './places';
 
 /** How a long list is shown: `pages`, `append` or `blocks`. */
 export type NasTableMode = 'pages' | 'append' | 'blocks';
@@ -303,12 +304,10 @@ export class NasTableSource<Row, K = string, F = unknown> {
   private readonly places = computed(() => {
     const rows = this.held();
     if (this.placesKept?.rows === rows) return this.placesKept.places;
-    const places = new Map<K, number>();
-    for (let at = 0; at < rows.length; at += 1) places.set(this.keyOf(rows[at]!), at);
-    return places;
+    return placesOf(rows, (row) => this.keyOf(row));
   });
   /** The places of the rows a row was put into: the same keys in the same order, so the same places. */
-  private placesKept: { readonly rows: readonly Row[]; readonly places: Map<K, number> } | null = null;
+  private placesKept: { readonly rows: readonly Row[]; readonly places: Places<K> } | null = null;
   /** The rows on screen as the source holds them. Read only for what a row put in place of another with its key leaves as it was. */
   private readonly held: Signal<readonly Row[]>;
   // A list of the page's rows that `swap` made and nothing outside has read yet is the source's alone: the next row is put into
