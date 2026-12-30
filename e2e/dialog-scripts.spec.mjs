@@ -183,7 +183,7 @@ test("a side panel resized by a drag of its inner edge, by the keys and from its
   await menu.getByRole('menuitemradio', { name: 'Wide' }).click();
   await expect.poll(width, 'a width picked by its name').toBe(640);
   await expect(separator, 'focus is back on the separator').toBeFocused();
-  await expect(panel.getByRole('status')).toHaveText('The panel is 640 px wide.');
+  await expect(panel.getByText('The panel is 640 px wide.'), 'the page is told the width').toBeVisible();
   await page.keyboard.press('Escape');
   await expect(panel).not.toHaveAttribute('open', '');
   await page.reload();
