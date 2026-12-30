@@ -203,6 +203,14 @@ export interface NasWords {
     /** In the menu a click on a divider between stacked panels opens: one step down. */
     readonly moveDown: string;
   };
+  readonly sidePanel: {
+    /** Names the separator at a resizable panel's inner edge. */
+    readonly resize: string;
+    /** In the menu a click on that separator opens: one step narrower. */
+    readonly narrower: string;
+    /** In the menu a click on that separator opens: one step wider. */
+    readonly wider: string;
+  };
   readonly fileDrop: {
     /** The area's words above its button. */
     readonly drop: (many: boolean) => string;

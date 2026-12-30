@@ -1,1 +1,1 @@
-export { NasSidePanel, type NasSidePanelWidth } from './side-panel';
+export { NasSidePanel, type NasSidePanelPreset, type NasSidePanelWidth } from './side-panel';

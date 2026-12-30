@@ -135,6 +135,79 @@ test("a side panel's header: a width the host sets, its buttons before the close
   expect(errors).toEqual([]);
 });
 
+/** Opens the resizable panel of the side panel's page and answers its box's width and its separator. */
+const resizablePanel = async (page) => {
+  await example(page, 'side-panel-resizable').getByRole('button', { name: 'Notes' }).click();
+  const panel = byId(page, 'notes');
+  await expect(panel).toHaveAttribute('open', '');
+  await settled(page);
+  const box = panel.locator('[data-part="side-panel"]');
+  return { panel, box, separator: byId(page, 'notes-resize'), width: async () => Math.round((await box.boundingBox()).width) };
+};
+
+test("a side panel resized by a drag of its inner edge, by the keys and from its menu: the width is the box's, is said, and is kept", async ({
+  page,
+}) => {
+  const errors = collectErrors(page);
+  // Storage is cleared once, on the first load: the reload below must find the width kept.
+  await page.addInitScript(() => {
+    if (window.sessionStorage.getItem('cleared')) return;
+    localStorage.clear();
+    window.sessionStorage.setItem('cleared', 'yes');
+  });
+  await openPart(page, 'side-panel');
+  const { panel, box, separator, width } = await resizablePanel(page);
+  const now = async () => Number(await separator.getAttribute('aria-valuenow'));
+  expect(await width(), 'its own width until somebody resizes it').toBe(384);
+  await expect.poll(now).toBe(384);
+  const edge = await separator.boundingBox();
+  expect(Math.abs(edge.x - (await box.boundingBox()).x), 'the separator is the edge that faces the page').toBeLessThan(1);
+  await page.mouse.move(edge.x + edge.width / 2, edge.y + edge.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(edge.x + edge.width / 2 - 120, edge.y + edge.height / 2, { steps: 6 });
+  await page.mouse.up();
+  await expect.poll(width, 'a drag toward the page widens it by as far as the pointer went').toBe(504);
+  await expect.poll(now).toBe(504);
+  await expect(byId(page, 'notes-resize-moves-panel'), 'the click that ends a drag opens no menu').toHaveCount(0);
+  await expect(panel, 'and the panel is still open').toHaveAttribute('open', '');
+  await separator.focus();
+  await page.keyboard.press('ArrowLeft');
+  await expect.poll(width, 'an arrow moves the edge the way it points').toBe(544);
+  await page.keyboard.press('Home');
+  await expect.poll(width, 'Home is the least width').toBe(280);
+  await page.keyboard.press('Enter');
+  const menu = byId(page, 'notes-resize-moves-panel');
+  await expect(menu).toBeVisible();
+  await settled(page);
+  expect(await axe(page), 'with the menu of widths open over the panel').toEqual([]);
+  await menu.getByRole('menuitemradio', { name: 'Wide' }).click();
+  await expect.poll(width, 'a width picked by its name').toBe(640);
+  await expect(separator, 'focus is back on the separator').toBeFocused();
+  await expect(panel.getByRole('status')).toHaveText('The panel is 640 px wide.');
+  await page.keyboard.press('Escape');
+  await expect(panel).not.toHaveAttribute('open', '');
+  await page.reload();
+  await page.locator('[data-demo-part="side-panel"]').waitFor();
+  const again = await resizablePanel(page);
+  await expect.poll(again.width, 'the width kept under its storage key').toBe(640);
+  expect(errors).toEqual([]);
+});
+
+test('a resizable side panel right to left: it stands at the left, its separator at its right, and the arrow toward the page widens it', async ({
+  page,
+}) => {
+  await page.addInitScript(() => localStorage.clear());
+  await openPart(page, 'side-panel');
+  await page.evaluate(() => document.documentElement.setAttribute('dir', 'rtl'));
+  const { box, separator, width } = await resizablePanel(page);
+  const [panel, edge] = [await box.boundingBox(), await separator.boundingBox()];
+  expect(panel.x, 'the end edge of the screen is its left').toBeLessThan(1);
+  expect(Math.abs(edge.x + edge.width - (panel.x + panel.width)), 'the separator is the edge that faces the page').toBeLessThan(1);
+  await separator.focus();
+  await page.keyboard.press('ArrowRight');
+  await expect.poll(width).toBe(424);
+});
+
 /** Waits for an open dialog whose first control holds focus, and says how far opening scrolled it. */
 const opensOnItsFirstControl = async (page, part) => {
   await expect

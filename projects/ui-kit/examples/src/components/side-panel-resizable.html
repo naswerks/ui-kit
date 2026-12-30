@@ -1,0 +1,5 @@
+<button type="button" class="btn btn-primary btn-sm" (click)="panel.show()">Notes</button>
+<nas-side-panel #panel heading="Notes" resizable storageKey="nas-example.notes" [presets]="widths" testId="notes" (resized)="width.set($event)">
+  <p class="m-0 text-sm">Drag the panel's inner edge, or click it and pick Narrow, Standard or Wide.</p>
+  <p class="m-0 mt-3 text-sm" role="status">{{ width() === null ? '' : 'The panel is ' + width() + ' px wide.' }}</p>
+</nas-side-panel>
