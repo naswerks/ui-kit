@@ -1,4 +1,4 @@
-import { DestroyRef, Directive, ElementRef, afterEveryRender, computed, inject, input, signal } from '@angular/core';
+import { DestroyRef, Directive, ElementRef, afterEveryRender, computed, effect, inject, input, signal } from '@angular/core';
 
 /** Which edge of the table's box a pinned column stays at. */
 export type NasColumnPinEdge = 'start' | 'end';
@@ -22,7 +22,7 @@ const END_OFFSETS = [
 ];
 
 /** A pinned cell's look: it stays in place over the cells that scroll under it, and is an ordinary cell in print. */
-const PINNED_CLASS = 'sticky z-[1] bg-[var(--nas-pin-ground,var(--color-base-100))] print:static';
+const PINNED_CLASSES = ['sticky', 'z-[1]', 'bg-[var(--nas-pin-ground,var(--color-base-100))]', 'print:static'];
 
 /**
  * Keeps a column in place while the table scrolls sideways. Add it to every cell in the column. Only works in the first five columns,
@@ -35,8 +35,9 @@ const PINNED_CLASS = 'sticky z-[1] bg-[var(--nas-pin-ground,var(--color-base-100
 @Directive({
   selector: '[nasColumnPin]',
   host: {
-    '[attr.data-pinned]': 'mark()',
-    '[class]': 'look()',
+    'data-pinned': '',
+    class: 'sticky z-[1] bg-[var(--nas-pin-ground,var(--color-base-100))] print:static',
+    '[attr.data-pinned]': "edge() === null ? null : edge() === 'end' ? 'end' : ''",
     '[style.inset-inline-start]': 'startOffset()',
     '[style.inset-inline-end]': 'endOffset()',
   },
@@ -48,15 +49,15 @@ export class NasColumnPin {
   private readonly cell = inject<ElementRef<HTMLTableCellElement>>(ElementRef).nativeElement;
   /** How many cells stand between this one and the edge it is pinned to. */
   private readonly at = signal<number | null>(null);
-  /** The edge the column is pinned to, or null for a column that is not pinned. */
-  private readonly edge = computed<NasColumnPinEdge | null>(() => {
+  /**
+   * The edge the column is pinned to, or null for a column that is not pinned. The cell says it in `data-pinned`: empty for the start
+   * edge, `end` for the end edge, and no attribute when it is not pinned.
+   */
+  protected readonly edge = computed<NasColumnPinEdge | null>(() => {
     const edge = this.nasColumnPin();
     return edge === null ? null : edge === 'end' ? 'end' : 'start';
   });
 
-  /** A start pin says so with an empty value, as it always has; an end pin says `end`. */
-  protected readonly mark = computed(() => (this.edge() === null ? null : this.edge() === 'end' ? 'end' : ''));
-  protected readonly look = computed(() => (this.edge() === null ? '' : PINNED_CLASS));
   protected readonly startOffset = computed(() => this.offsetAt('start', OFFSETS));
   protected readonly endOffset = computed(() => this.offsetAt('end', END_OFFSETS));
 
@@ -64,6 +65,14 @@ export class NasColumnPin {
     let observer: ResizeObserver | null = null;
     let measured: { readonly edge: NasColumnPinEdge; readonly cells: readonly HTMLElement[] } | null = null;
     inject(DestroyRef).onDestroy(() => observer?.disconnect());
+    // A pinned cell wears its look from the start. The look comes off a cell that is not pinned, and goes back on when it is again.
+    let worn = true;
+    effect(() => {
+      const pinned = this.edge() !== null;
+      if (pinned === worn) return;
+      worn = pinned;
+      for (const name of PINNED_CLASSES) this.cell.classList.toggle(name, pinned);
+    });
     // The column's place in its row, read after every render: the page may hide or show a column beside it at any time, and may
     // pin it to the other edge or to none.
     afterEveryRender(() => {

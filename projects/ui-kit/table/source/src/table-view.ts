@@ -64,6 +64,10 @@ export interface NasTableView<F = unknown> {
 
 const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null && !Array.isArray(value);
 
+/** A record less one of its keys. */
+const without = <V>(from: Readonly<Record<string, V>>, name: string): Record<string, V> =>
+  Object.fromEntries(Object.entries(from).filter(([key]) => key !== name));
+
 /** One column's part of a view as it may be kept: each property of the kind it is, and no other. */
 function columnOf(given: unknown): NasColumnView | null {
   if (!isRecord(given)) return null;
@@ -120,9 +124,9 @@ export function tableView<F = unknown>(source: NasTableQuestions<F>, options: Na
   /** Sets one property of one column. With `undefined` the property goes, and a column with none left goes with it. */
   const put = <P extends keyof NasColumnView>(key: string, property: P, to: NasColumnView[P] | undefined): void =>
     columns.update((now) => {
-      const { [property]: _dropped, ...kept } = now[key] ?? {};
-      const column: NasColumnView = to === undefined ? kept : { ...kept, [property]: to };
-      const { [key]: _old, ...others } = now;
+      const kept = without<unknown>((now[key] ?? {}) as Readonly<Record<string, unknown>>, property);
+      const column = (to === undefined ? kept : { ...kept, [property]: to }) as NasColumnView;
+      const others = without(now, key);
       return Object.keys(column).length > 0 ? { ...others, [key]: column } : others;
     });
 
@@ -182,8 +186,10 @@ export function tableView<F = unknown>(source: NasTableQuestions<F>, options: Na
     })();
     if (storage) {
       try {
-        const kept = storage.getItem(key);
-        if (kept !== null) void set(JSON.parse(kept) as Partial<NasTableViewValue<F>>);
+        const kept: unknown = JSON.parse(storage.getItem(key) ?? 'null');
+        // What is kept is a whole view, and written as text it has no filter where the list had none. So a view kept with no
+        // filter asks for none, whatever filter the table starts with.
+        if (isRecord(kept)) void set({ filter: undefined, ...kept } as Partial<NasTableViewValue<F>>);
       } catch {
         // A view that cannot be read is no view: the table starts with its own.
       }

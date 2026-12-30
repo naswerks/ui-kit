@@ -290,6 +290,12 @@ describe('matching the column filters', () => {
     expect(kept({ title: { from: 3 } }), 'a text that is no number lies in no range of numbers').toEqual([]);
   });
 
+  it('beside ends that are numbers, an empty text and a value that is neither number, date nor text have no size and lie in no range', () => {
+    const cells: readonly { readonly n: unknown }[] = [{ n: '' }, { n: '  ' }, { n: true }, { n: [] }, { n: '0' }, { n: 0 }, { n: ' 4 ' }];
+    const matches = matchColumnFilters<(typeof cells)[number]>();
+    expect(cells.filter((cell) => matches(cell, { n: { to: 5 } })).map((cell) => cell.n)).toEqual(['0', 0, ' 4 ']);
+  });
+
   it('a range of dates takes its ends as texts that sort as dates do, or as times, for a date and for its text alike', () => {
     const days = [
       { title: 'first', due: '2026-03-01' },

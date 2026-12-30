@@ -21,7 +21,7 @@ export type NasColumnFilters = Readonly<Record<string, unknown>>;
 
 /**
  * A column's filter as a range: the values from `from` up to `to`, both included. Leave one out for a range that is open at that
- * end. The ends are numbers, or texts that sort the way their values do, such as dates written `2026-03-31`.
+ * end. The ends are numbers, or texts that sort the way their values do, such as dates written with the year first.
  */
 export interface NasFilterRange {
   readonly from?: number | string | null;
@@ -70,10 +70,17 @@ export function setColumnFilter(source: NasTableSource<unknown, unknown, NasColu
   return source.setFilter(current);
 }
 
+/** A value's size beside an end that is a number: a number's own, a date's time, a text's where it reads as a number. Else none. */
+function sizeOf(cell: unknown): number {
+  if (cell instanceof Date) return cell.getTime();
+  if (typeof cell === 'number') return cell;
+  return typeof cell === 'string' && cell.trim() !== '' ? Number(cell) : Number.NaN;
+}
+
 /** Whether a value is at or past one end of a range: numbers by their size, a date by its time, anything else as texts sort. */
 function within(cell: unknown, end: number | string, past: -1 | 1): boolean {
   if (typeof end === 'number') {
-    const size = cell instanceof Date ? cell.getTime() : typeof cell === 'number' ? cell : Number(cell);
+    const size = sizeOf(cell);
     return !Number.isNaN(size) && (past === 1 ? size >= end : size <= end);
   }
   const text = cell instanceof Date ? cell.toISOString() : String(cell);

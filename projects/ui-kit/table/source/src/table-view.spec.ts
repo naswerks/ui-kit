@@ -193,6 +193,23 @@ describe('a table view', () => {
       expect([view.widthOf('name'), view.changed()]).toEqual([200, true]);
     });
 
+    it('a view kept while the list had no filter brings back no filter, though the table starts with one', async () => {
+      localStorage.setItem('spec.people', JSON.stringify({ sort: [], pageSize: 10, columns: {}, order: null }));
+      let held!: ReturnType<typeof memorySource<string | undefined>>;
+      @Component({ template: '' })
+      class Host {
+        constructor() {
+          held = memorySource<string | undefined>(testPeople(30), { filter: 'person 1' });
+          tableView(held.source, { storageKey: 'spec.people' });
+        }
+      }
+      TestBed.createComponent(Host).detectChanges();
+      await settle();
+      held.source.attach();
+      await settle();
+      expect(held.requests.map((request) => request.filter)).toEqual([undefined]);
+    });
+
     it('every change is kept under the key, as the one value', async () => {
       const { fixture, source, view } = await mount('spec.people');
       view.setWidth('name', 220);
