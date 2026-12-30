@@ -31,6 +31,8 @@ export interface NasBehavior {
   readonly suggestDelayMs: number;
   /** The corner or edge of the screen the toasts show at. */
   readonly toastPosition: NasToastPosition;
+  /** Whether a resizable column of a table takes the width of its content when its rows first draw. A column can say otherwise. */
+  readonly fitColumns: boolean;
 }
 
 /** The types of tooltip. */
@@ -174,6 +176,8 @@ export interface NasWords {
     readonly narrower: string;
     /** In the menu a click on a column's resize handle opens: one step wider. */
     readonly wider: string;
+    /** In that menu: the column as wide as its content. */
+    readonly fit: string;
     /** Names a cell's error mark when its message is not given. */
     readonly cellError: string;
   };
@@ -435,6 +439,7 @@ export function uiKitDefaults(locale: string, timezone?: string): NasUiKit {
       toastMinimumMs: 3000,
       suggestDelayMs: 250,
       toastPosition: 'bottom-end',
+      fitColumns: false,
     },
     words: {},
     formats: {
