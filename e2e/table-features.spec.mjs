@@ -164,7 +164,7 @@ test("a table's view is one value: a sort, a width and a hidden column are in it
   });
   await openPart(page, 'table');
   const saved = () => example(page, 'table-view-saved');
-  const value = async () => JSON.parse(await saved().locator('[aria-label="The view"]').textContent());
+  const value = async () => JSON.parse(await saved().locator('code').textContent());
   const headers = () =>
     saved()
       .locator('thead th')
