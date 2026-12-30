@@ -10,6 +10,8 @@ release with a **Breaking** line, an addition is a minor release, and a fix is a
 - **Number box, money box and bullet list:** a value your code sets after the user typed is no longer reported as the user's
   change. `committed` fires as the user leaves only for a change of theirs that still stands. A change typed after your code set
   the value is compared with that value.
+- **App shell:** on a phone, an app with a dock and no footer links or footer content no longer shows an empty strip at the foot
+  of the menu.
 
 ### Changed
 

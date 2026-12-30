@@ -876,6 +876,25 @@ describe("the shell on a phone, and the sidebar's rail", () => {
     expect(undocked.el.querySelector('[data-part="sheet-footer"]')).toBeNull();
   });
 
+  it("with a dock and nothing to show, the mobile menu draws no footer; with a link or the host's own line alone, it draws it", async () => {
+    const sheet = async (config: NasShellConfig<Access>) =>
+      (await mount(ShellHost, { config, shape: NAS_PHONE })).el.querySelector('[data-part="sheet-footer"]');
+    expect(
+      await sheet({ ...CONFIG, links: [], footerEnd: undefined }),
+      "no link and no line of the host's: no empty strip under a rule",
+    ).toBeNull();
+    const lineAlone = await sheet({ ...CONFIG, links: [], footerEnd: HostBuild });
+    expect([lineAlone?.querySelector('[data-part="footer-links"]'), lineAlone?.querySelector('[data-host-build]') !== null]).toEqual([
+      null,
+      true,
+    ]);
+    const linksAlone = await sheet({ ...CONFIG, footerEnd: undefined });
+    expect([
+      linksAlone?.querySelectorAll('[data-part="footer-links"] a').length ?? 0,
+      linksAlone?.querySelector('[data-part="footer-end"]'),
+    ]).toEqual([CONFIG.links!.length, null]);
+  });
+
   it('held sideways, the frame keeps its footer after the page in the column', async () => {
     const { el } = await mount(ShellHost, { shape: NAS_LANDSCAPE });
     expect(
