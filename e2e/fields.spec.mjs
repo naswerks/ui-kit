@@ -101,12 +101,13 @@ test('a submit goes to the first field that is wrong, and a box with a suffix we
   await weight.blur();
   await page.mouse.move(0, 0);
   await settled(page);
-  expect(await edge(), 'the edge of a bare invalid box').toBe(bare);
+  // A browser may end a transition a frame before the color it reads back is the last one: the edge is read until it is.
+  await expect.poll(edge, 'the edge of a bare invalid box').toBe(bare);
   expect(await edge()).not.toBe(rest);
   await weight.fill('2');
   await weight.blur();
   await settled(page);
-  expect(await edge(), 'right again, at rest again').toBe(rest);
+  await expect.poll(edge, 'right again, at rest again').toBe(rest);
 });
 
 test('radio buttons in a frame are one group: named by its label, described by its hint and its error', async ({ page }) => {

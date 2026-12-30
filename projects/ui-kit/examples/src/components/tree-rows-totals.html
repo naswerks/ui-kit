@@ -1,0 +1,35 @@
+<div class="card border border-base-300 bg-base-100">
+  <div class="overflow-x-auto">
+    <table class="table table-fixed w-full" [nasTable]="orders">
+      <thead>
+        <tr><th>Customer</th><th class="w-28 text-end">Amount</th></tr>
+      </thead>
+      <tbody>
+        @for (item of grouped.rows(); track item.key) {
+          @if (item.kind === 'group') {
+            <tr class="bg-base-200">
+              <th scope="rowgroup">
+                <button type="button" class="inline-flex items-center gap-1 font-semibold" [attr.aria-expanded]="item.open" (click)="grouped.toggle(item.key)">
+                  <nas-glyph name="next" class="h-4 w-4 transition-transform motion-reduce:transition-none" [class.rotate-90]="item.open" [class.rtl:-rotate-90]="item.open" />
+                  {{ item.label }} <span class="font-normal text-base-content/70">({{ grouped.totalsOf(item.key)?.orders }})</span>
+                </button>
+              </th>
+              <td class="text-end font-semibold tabular-nums">{{ grouped.totalsOf(item.key)?.amount }}</td>
+            </tr>
+          } @else {
+            <tr>
+              <td class="ps-8">{{ item.row?.customer }}</td>
+              <td class="text-end tabular-nums">{{ item.row?.amount }}</td>
+            </tr>
+          }
+        }
+      </tbody>
+      <tfoot>
+        <tr>
+          <th scope="row">All {{ grouped.total().orders }} orders</th>
+          <td class="text-end font-semibold tabular-nums">{{ grouped.total().amount }}</td>
+        </tr>
+      </tfoot>
+    </table>
+  </div>
+</div>

@@ -1,0 +1,19 @@
+<div class="flex flex-col gap-2">
+  <div class="overflow-x-auto rounded-box border border-base-300 bg-base-100" tabindex="0" aria-label="Trips">
+    <table class="table table-fixed w-full min-w-2xl" [nasTable]="trips">
+      <thead>
+        <tr>
+          <th nasColumnResize nasColumnResizeFit [nasColumnResizeMax]="480">Place</th>
+          <th class="w-48" nasColumnResize (resized)="width.set($event)">Guide</th>
+          <th>Notes</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (row of trips.rows(); track row.id) {
+          <tr><td class="truncate font-medium">{{ row.place }}</td><td class="truncate">{{ row.guide }}</td><td class="truncate">{{ row.notes }}</td></tr>
+        }
+      </tbody>
+    </table>
+  </div>
+  <p class="m-0 text-sm" role="status">{{ width() === null ? '' : 'Guide is ' + width() + ' px wide' }}</p>
+</div>

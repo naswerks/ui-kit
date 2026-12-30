@@ -129,6 +129,16 @@ describe('offset rows', () => {
     expect(await where({ active: false }), 'false is a value').toEqual({ active: { eq: false } });
   });
 
+  it('sends a range as `gte` and `lte`, an end that is left out as neither, and a range with no end as no filter', async () => {
+    const where = async (filter: Columns) => (await sent<Columns>({ filter })).where;
+    expect(await where({ age: { from: 18, to: 65 } })).toEqual({ age: { gte: 18, lte: 65 } });
+    expect(await where({ age: { from: 0 } }), 'zero is an end').toEqual({ age: { gte: 0 } });
+    expect(await where({ joined: { to: '2026-03-31' } }), 'a text that sorts as its date does').toEqual({ joined: { lte: '2026-03-31' } });
+    expect(await where({ age: { from: null, to: 65 } })).toEqual({ age: { lte: 65 } });
+    expect(await where({ age: { from: null, to: '  ' } }), 'no end set: the column is left out').toBeNull();
+    expect(await where({ name: 'ada', age: { from: 18 } })).toEqual({ and: [{ name: { contains: 'ada' } }, { age: { gte: 18 } }] });
+  });
+
   it('joins the filters of several columns with `and`, in the order of the filter', async () => {
     expect((await sent<Columns>({ filter: { name: 'ada', team: ['North'], active: true } })).where).toEqual({
       and: [{ name: { contains: 'ada' } }, { team: { in: ['North'] } }, { active: { eq: true } }],
@@ -151,7 +161,7 @@ describe('offset rows', () => {
   });
 
   it("fails the request, and sends nothing, for a column's value of another kind: a date, an object, a number that is none", async () => {
-    for (const value of [new Date(0), { from: 1, to: 2 }, Number.NaN, Number.POSITIVE_INFINITY]) {
+    for (const value of [new Date(0), { least: 1, most: 2 }, { from: 1, step: 2 }, Number.NaN, Number.POSITIVE_INFINITY]) {
       const run = vi.fn(async () => ({ items: [] as Person[] }));
       const load = offsetRows<Person, Columns>({ run });
       const failed = load(request<Columns>({ filter: { name: 'ada', joined: value } }));

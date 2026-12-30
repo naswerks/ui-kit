@@ -29,6 +29,7 @@ const EVERY_BROWSER = [
   'composite-scripts.spec.mjs',
   'table-scripts.spec.mjs',
   'table-anywhere.spec.mjs',
+  'table-features.spec.mjs',
   'pickers.spec.mjs',
   'fields.spec.mjs',
   'calendar.spec.mjs',

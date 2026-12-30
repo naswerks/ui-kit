@@ -365,6 +365,7 @@ export const words: NasWords = {
     resize: (column) => `Resize ${column}`,
     narrower: 'Narrower',
     wider: 'Wider',
+    fit: 'Fit to content',
     selectAll: 'Select every row shown',
     sorted: (dir, place, of) => {
       const way = dir === 'asc' ? 'ascending' : 'descending';

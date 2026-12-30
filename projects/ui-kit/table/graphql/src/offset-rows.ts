@@ -34,7 +34,7 @@ export interface NasOffsetRowsOptions<Row, F = unknown> {
   ): Promise<NasOffsetPage<Row> | { readonly denied: true; readonly reason?: string } | null | undefined>;
   /**
    * Returns the `where` variable for the filter. By default, a filter with one value per column is sent: a text as `contains`, a
-   * list as `in`, and a number or boolean as `eq`.
+   * list as `in`, a range as `gte` and `lte`, and a number or boolean as `eq`.
    */
   where?(filter: F): unknown;
   /** Returns the `order` variable for the sort. By default, each sort key is sent as `{ [key]: 'ASC' }` or `{ [key]: 'DESC' }`. */
@@ -53,7 +53,7 @@ export interface NasOffsetRowsOptions<Row, F = unknown> {
  * empty list.
  *
  * Without `where`, a filter with one value per column is sent as a HotChocolate filter: a text as `{ contains }`, a list as
- * `{ in }`, a number or boolean as `{ eq }`, joined by `and` when there are several. A column with any other kind of value fails
+ * `{ in }`, a range (`{ from, to }`) as `{ gte, lte }`, a number or boolean as `{ eq }`, joined by `and` when there are several. A column with any other kind of value fails
  * the request. A filter of any other shape, such as a search text, is sent as `null`, so pass `where` to map it. Without `order`,
  * the sort is sent as `[{ name: 'ASC' }]`, or `null` when there is none.
  *

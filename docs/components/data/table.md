@@ -29,6 +29,9 @@ keywords:
   - 'scroll anywhere'
   - 'saved view'
   - 'saved filter'
+  - 'table state'
+  - 'column state'
+  - 'hidden columns'
 api:
   - 'NasTable'
   - 'tableSource'
@@ -46,6 +49,12 @@ api:
   - 'NasTableState'
   - 'NasTableQuestion'
   - 'NasTableList'
+  - 'tableView'
+  - 'NasTableView'
+  - 'NasTableViewValue'
+  - 'NasTableViewOptions'
+  - 'NasTableQuestions'
+  - 'NasColumnView'
   - 'offsetRows'
   - 'cursorRows'
   - 'NasOffsetRowsOptions'
@@ -89,7 +98,7 @@ classnames:
       desc: 'A table with a clearer header.'
 kind: 'part'
 since: '0.3.0'
-changed: '0.12.0'
+changed: '0.14.0'
 card:
   example: 'table-plain'
   scale: 0.65
@@ -356,8 +365,63 @@ aren't loaded yet show as placeholder rows. While the user drags the scrollbar, 
 
 ### Saved views
 
-`question()` returns the sort, the filter and the page size as one object. Save it, and pass it to `setQuestion()` to load the list with
-all three in one request:
+`tableView(source)` is a table's whole view as one value: the sort, filter and page size, and the widths, pins, order and hidden columns
+a user set. `value()` is the value to save, and `set()` brings one back and loads the list once.
+
+```example
+table-view-saved
+```
+
+Bind your columns to the view, and tell it what the user did:
+
+| Read                                  | Tell                                    |
+| ------------------------------------- | --------------------------------------- |
+| `widthOf(key, otherwise)`             | `setWidth(key, width)`                  |
+| `isHidden(key)`                       | `setHidden(key, hidden)`                |
+| `pinOf(key, otherwise)`               | `setPin(key, 'start' \| 'end' \| null)` |
+| `shown(columns)`, the columns to draw | `setOrder(keys)`                        |
+| `changed()`, for a Reset button       | `reset()`                               |
+
+The view holds a column only once a user changed it, so `otherwise` is what your page draws by itself, and a saved view still applies
+after you add a column. It keeps nothing in a store of its own: save the value wherever your app keeps things. With `storageKey` the
+browser remembers it, and brings it back before the table first loads:
+
+<!-- code
+import { tableSource } from '@naswerks/ui-kit/table/source';
+
+const people = tableSource<{ id: string }>({ key: (row) => row.id, load: async () => ({ rows: [], total: 0 }) });
+-->
+
+```ts
+import { tableView } from '@naswerks/ui-kit/table/source';
+
+export class PeoplePage {
+  protected readonly view = tableView(people, { storageKey: 'people-view' });
+}
+```
+
+<!-- code
+import { NasTableView } from '@naswerks/ui-kit/table/source';
+
+  protected readonly view!: NasTableView;
+-->
+
+```html
+<th
+  nasColumnResize
+  [nasColumnPin]="view.pinOf('name', 'start')"
+  [style.width.px]="view.widthOf('name', 240)"
+  (resized)="view.setWidth('name', $event)"
+>
+  Name
+</th>
+```
+
+`set()` leaves alone whatever the value does not hold, so `set({ columns })` changes the columns and nothing else. Written as JSON, a
+filter that is `undefined` is not in the value. Make your empty filter `null` or `{}` if a saved view should clear the filter.
+
+Without the columns, `question()` returns the sort, the filter and the page size as one object. Save it, and pass it to
+`setQuestion()` to load the list with all three in one request:
 
 <!-- code
 import { inject } from '@angular/core';
@@ -377,7 +441,7 @@ const saved = localStorage.getItem('people-view');
 if (saved) void list.setQuestion(JSON.parse(saved));
 ```
 
-A store can hold it the same way. See [Keep the sort and filter in your store](../../guide/usage/tables.md#keep-the-sort-and-filter-in-your-store).
+A store can hold either the same way. See [Keep the view in your store](../../guide/usage/tables.md#keep-the-view-in-your-store).
 
 ### Refresh and save
 
@@ -484,6 +548,10 @@ await list.loadChildren('f-1'); // asks your load with parentKey: 'f-1'
 list.childrenStateOf('f-1'); // 'ready', or how else they stand
 list.childrenOf('f-1'); // the children, or null when there are none to show
 ```
+
+A row's children all load when it opens. For a row with many, set `childPageSize` on the source: its children then load that many at
+a time. `childrenTailOf(key)` is `'idle'` while the server holds more, `loadMoreChildren(key)` loads the next ones, and
+`childrenTotalOf(key)` is the number your server gave. See [groups from a server](table-rows.md#groups-from-a-server).
 
 ## Table state
 

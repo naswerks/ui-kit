@@ -88,6 +88,11 @@ export interface NasTableOptions<Row, K = string, F = unknown> {
   readonly loadDelay?: number;
   /** In `blocks` mode, the most pages of rows to keep. The ones shown longest ago are dropped first. By default, every page is kept. */
   readonly maxBlocks?: number;
+  // A row's children are read whole unless this is set: a group of a list grouped on a server may hold more rows than a page should
+  // read at once. With it, a row's children are read this many at a time, the first as the row opens and the next on each
+  // `loadMoreChildren`, and a refresh reads as many again as were on screen.
+  /** How many children of a row to load at a time. By default, a row's children are all loaded when it opens. */
+  readonly childPageSize?: number;
   // A new question (a sort, a filter) that fails keeps the rows on screen and the state they had, as a failed page does: the failure
   // is in `error()`, the state rows say it, and `retry()` asks it again. Off unless set: the list empties into its error state.
   /** Keeps the old rows on screen when a new sort or filter fails. */
@@ -129,6 +134,12 @@ interface Children<Row> {
   readonly rows: readonly Row[];
   readonly reason: string | null;
   readonly version: number;
+  /** Whether the server holds more of them than were read: `idle` when it does, `end` when it does not, and how the next read stands. */
+  readonly tail: NasTableTailArm;
+  /** The server's place of the first child not read yet. */
+  readonly next: number;
+  /** How many children the server says the row has, or null when it does not say. */
+  readonly total: number | null;
 }
 
 type Purpose = 'query' | 'page' | 'refresh' | 'more' | 'stale' | 'block';
@@ -635,7 +646,7 @@ export class NasTableSource<Row, K = string, F = unknown> {
     });
   }
 
-  /** Loads the children of a row. */
+  /** Loads the children of a row. With `childPageSize`, the first of them, or as many as were loaded before. */
   loadChildren(parentKey: K): Promise<void> {
     this.cancel((asked) => asked.what === 'children' && asked.key === parentKey);
     const held = this.childrenHeld().get(parentKey);
@@ -644,8 +655,22 @@ export class NasTableSource<Row, K = string, F = unknown> {
       rows: held?.rows ?? [],
       reason: held?.reason ?? null,
       version: this.version,
+      // A read of more that was on its way is cancelled with the rest: the row has more to read, as before it.
+      tail: held && held.tail !== 'loading' ? held.tail : 'idle',
+      next: held?.next ?? 0,
+      total: held?.total ?? null,
     });
-    return this.readChildren(parentKey);
+    const page = this.childPage();
+    return this.readChildren(parentKey, [], 0, this.version, undefined, page === null ? Infinity : Math.max(page, held?.rows.length ?? 0));
+  }
+
+  /** Loads the next children of a row, where `childPageSize` left some on the server. */
+  loadMoreChildren(parentKey: K): Promise<void> {
+    const held = this.childrenHeld().get(parentKey);
+    const page = this.childPage();
+    if (!held || page === null || held.state !== 'ready' || (held.tail !== 'idle' && held.tail !== 'error')) return Promise.resolve();
+    this.setChildren(parentKey, { ...held, tail: 'loading' });
+    return this.readChildren(parentKey, held.rows, held.next, held.version, undefined, held.rows.length + page);
   }
 
   /** Returns the children of a row, or null. */
@@ -657,6 +682,17 @@ export class NasTableSource<Row, K = string, F = unknown> {
   /** Returns the state of a row's children, or null. */
   childrenStateOf(parentKey: K): NasTableStateArm | null {
     return this.childrenHeld().get(parentKey)?.state ?? null;
+  }
+
+  // `idle`: the server holds more than were read; `loading` and `error`: how the read of the next ones stands; `end`: all are read.
+  /** Returns whether a row has more children to load: `idle` if it has, `loading`, `error`, or `end` once all are loaded. Null for a row with no children loaded. */
+  childrenTailOf(parentKey: K): NasTableTailArm | null {
+    return this.childrenHeld().get(parentKey)?.tail ?? null;
+  }
+
+  /** Returns how many children the server says a row has, or null if it didn't say. */
+  childrenTotalOf(parentKey: K): number | null {
+    return this.childrenHeld().get(parentKey)?.total ?? null;
   }
 
   /** Returns why the user can't see a row's children, or null. */
@@ -1435,9 +1471,26 @@ export class NasTableSource<Row, K = string, F = unknown> {
     this.tailHeld.set('end');
   }
 
-  /** Reads a row's children on from the ones `read` so far, the server's first `start`, and holds them once the last has come. */
-  private readChildren(parentKey: K, read: readonly Row[] = [], start = 0, version = this.version, sent?: number): Promise<void> {
-    const count = this.maxCount();
+  /** How many children are read at a time, or null where a row's children are read whole. */
+  private childPage(): number | null {
+    const size = this.options.childPageSize;
+    return size === undefined || !Number.isFinite(size) ? null : Math.max(1, Math.floor(size));
+  }
+
+  /**
+   * Reads a row's children on from the ones `read` so far, the server's first `start`, and holds them once the last has come, or
+   * once it holds `want` of them: the rest stay on the server until they are asked for.
+   */
+  private readChildren(
+    parentKey: K,
+    read: readonly Row[] = [],
+    start = 0,
+    version = this.version,
+    sent?: number,
+    want = Infinity,
+  ): Promise<void> {
+    // No more is asked for than is still wanted, and never more than one request may ask for.
+    const count = Math.min(this.maxCount(), Math.max(1, want - read.length));
     const again = (): Promise<void> => this.loadChildren(parentKey);
     return this.send<NasTableAnswer<Row>>(
       { what: 'children', key: parentKey, start, count, purpose: 'refresh', counted: false, sent, again },
@@ -1446,7 +1499,15 @@ export class NasTableSource<Row, K = string, F = unknown> {
         this.keepLocks();
         if ('denied' in answer) {
           this.forgive(asked);
-          return this.setChildren(parentKey, { state: 'denied', rows: [], reason: answer.reason ?? null, version });
+          return this.setChildren(parentKey, {
+            state: 'denied',
+            rows: [],
+            reason: answer.reason ?? null,
+            version,
+            tail: 'end',
+            next: 0,
+            total: null,
+          });
         }
         for (const row of answer.rows) this.childKeys.add(this.keyOf(row));
         // The ones read first may have changed, or gone, while the rest were on their way.
@@ -1456,10 +1517,18 @@ export class NasTableSource<Row, K = string, F = unknown> {
         const now = [...rows.filter((row) => row !== null), ...this.hearAll(fresh, asked)];
         const next = start + answer.rows.length;
         // An answer with nothing new ends the reading, whatever the total says: the server has no more to give.
-        if (fresh.length > 0 && (answer.total === null ? answer.rows.length >= count : next < answer.total))
-          return this.readChildren(parentKey, now, next, version, asked.sent);
+        const more = fresh.length > 0 && (answer.total === null ? answer.rows.length >= count : next < answer.total);
+        if (more && now.length < want) return this.readChildren(parentKey, now, next, version, asked.sent, want);
         this.forgive(asked, new Set(now.map((row) => this.keyOf(row))));
-        this.setChildren(parentKey, { state: now.length > 0 ? 'ready' : 'empty', rows: now, reason: null, version });
+        this.setChildren(parentKey, {
+          state: now.length > 0 ? 'ready' : 'empty',
+          rows: now,
+          reason: null,
+          version,
+          tail: more ? 'idle' : 'end',
+          next,
+          total: answer.total,
+        });
         // Their row landed in a newer version while they were on their way: they are read once more.
         if (version < this.version && this.onHand(parentKey)) return this.loadChildren(parentKey);
         return this.readChildrenAgain(now);
@@ -1502,7 +1571,13 @@ export class NasTableSource<Row, K = string, F = unknown> {
     if (asked.what === 'children') {
       const held = this.childrenHeld().get(asked.key!);
       // Read again with their row, whenever that is, as well as by a retry.
-      if (held) this.setChildren(asked.key!, { ...held, state: held.state === 'loading' ? 'error' : held.state, version: -1 });
+      if (held)
+        this.setChildren(asked.key!, {
+          ...held,
+          state: held.state === 'loading' ? 'error' : held.state,
+          tail: held.tail === 'loading' ? 'error' : held.tail,
+          version: -1,
+        });
     }
     if (asked.what !== 'rows') return;
     if (asked.purpose === 'more') this.tailHeld.set('error');

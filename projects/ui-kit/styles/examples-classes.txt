@@ -50,6 +50,8 @@ max-w-xl
 max-w-xs
 md:h-96
 md:w-48
+min-w-2xl
+min-w-xl
 mt-2
 mt-3
 no-underline
@@ -76,10 +78,12 @@ w-1/5
 w-12
 w-2/3
 w-24
+w-28
 w-3/5
 w-36
 w-40
 w-64
 w-[64rem]
 w-auto
+whitespace-pre
 whitespace-pre-wrap
