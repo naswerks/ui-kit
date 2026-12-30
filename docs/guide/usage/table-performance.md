@@ -69,22 +69,22 @@ less is better.
 
 | What was measured                                           | The kit            | The other grid     |
 | ----------------------------------------------------------- | ------------------ | ------------------ |
-| Scroll 100,000 rows: work per frame                         | 1.8 ms             | 7.1 ms             |
-| Scroll 1,000,000 rows: work per frame                       | 4.4 ms             | 6.2 ms             |
-| Scroll a table of 200 columns down: work per frame          | 2.9 ms             | 8.3 ms             |
-| Scroll a table of 200 columns sideways: work per frame      | 4.8 ms             | 10.7 ms            |
-| Scroll a table of 5,000 columns sideways: work per frame    | 5.1 ms             | 11.4 ms            |
-| Draw 1,000,000 rows for the first time                      | 34 ms              | 1,097 ms           |
-| Sort 1,000,000 rows by a number                             | 404 ms             | 3,734 ms           |
-| Sort 1,000,000 rows by text                                 | 1,388 ms           | 4,975 ms           |
-| Filter 1,000,000 rows by text                               | 347 ms             | 1,499 ms           |
-| Change 100 of 1,000,000 rows, one call each                 | 353 ms             | 10,882 ms          |
-| 10,000 changes a second in 100,000 rows: work per frame     | 1.8 ms             | 5.0 ms             |
-| 10,000 changes a second in 1,000,000 rows: work per frame   | 5.7 ms             | 33.3 ms            |
+| Scroll 100,000 rows: work per frame                         | 1.3 ms             | 4.4 ms             |
+| Scroll 1,000,000 rows: work per frame                       | 3.5 ms             | 5.3 ms             |
+| Scroll a table of 200 columns down: work per frame          | 2.2 ms             | 6.2 ms             |
+| Scroll a table of 200 columns sideways: work per frame      | 3.7 ms             | 8.3 ms             |
+| Scroll a table of 5,000 columns sideways: work per frame    | 3.7 ms             | 8.8 ms             |
+| Draw 1,000,000 rows for the first time                      | 31 ms              | 936 ms             |
+| Sort 1,000,000 rows by a number                             | 390 ms             | 3,206 ms           |
+| Sort 1,000,000 rows by text                                 | 1,148 ms           | 3,960 ms           |
+| Filter 1,000,000 rows by text                               | 265 ms             | 1,303 ms           |
+| Change 100 of 1,000,000 rows, one call each                 | 263 ms             | 9,628 ms           |
+| 10,000 changes a second in 100,000 rows: work per frame     | 1.0 ms             | 4.2 ms             |
+| 10,000 changes a second in 1,000,000 rows: work per frame   | 4.0 ms             | 30.6 ms            |
 | Memory for 1,000,000 rows, not counting the rows themselves | 23.8 MB            | 199.6 MB           |
 | JavaScript added to an application, gzipped                 | 55.8 kB            | 307.0 kB           |
-| 100,000 rows on a server: the first rows                    | 90 ms              | 225 ms             |
-| 100,000 rows on a server: jump to row 50,000                | 108 ms, 2 requests | 178 ms, 2 requests |
+| 100,000 rows on a server: the first rows                    | 74 ms              | 221 ms             |
+| 100,000 rows on a server: jump to row 50,000                | 101 ms, 2 requests | 181 ms, 2 requests |
 | 100,000 rows on a server: frames that show a placeholder    | 0%                 | 27%                |
 
 A browser has 16.7 milliseconds for a frame at 60 frames a second.
