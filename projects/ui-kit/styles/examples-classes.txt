@@ -62,7 +62,6 @@ select-sm
 self-start
 sm:grid-cols-2
 sm:grid-cols-5
-start-0
 stat
 stat-desc
 stat-title

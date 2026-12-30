@@ -338,6 +338,11 @@ export const words: NasWords = {
     closeMenu: 'Close menu',
     darkScheme: 'Dark scheme',
   },
+  sidePanel: {
+    resize: 'Resize the panel',
+    narrower: 'Narrower',
+    wider: 'Wider',
+  },
   splitter: {
     label: 'Resize the panes',
     moveLeft: 'Move left',

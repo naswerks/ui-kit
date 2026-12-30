@@ -5,8 +5,17 @@ release with a **Breaking** line, an addition is a minor release, and a fix is a
 
 ## Unreleased
 
+### Breaking
+
+- **`NasWords`:** it gains the `sidePanel` group (`resize`, `narrower`, `wider`). If you write the whole `NasWords` object, add it.
+
 ### Added
 
+- **Side panel:** `resizable` lets users change the panel's width: by dragging its inner edge, with the arrow keys, or from a menu
+  that a click on the edge, Enter or Space opens. `presets` adds widths with a name to that menu, `minWidth`, `maxWidth` and
+  `resizeStep` set the limits and the step, `storageKey` remembers the width, and `(resized)` emits it. The handle is
+  `data-part="side-panel-resize"`. A panel without `resizable` is unchanged.
+- **Splitter:** Enter or Space on the divider opens its menu, so a size with a name can be picked from the keyboard.
 - **Docs:** a Scaffold your app guide in Get started: the app shell on a route, the menu in a file of its own, adding a
   feature, an app without a footer or a sidebar, your own header, and replacing a layout an app already has.
 - **Docs:** a Check every page guide: a Playwright script to copy that opens each page in your menu at desktop and phone size, takes
@@ -17,6 +26,8 @@ release with a **Breaking** line, an addition is a minor release, and a fix is a
 - **Table:** a stream of row updates costs by what it changes, and no longer by the length of the list. Rows put in with `setRow`
   or `setRows` no longer make the table source copy the whole list for the rows it draws, and the rows on screen are measured only
   when other rows are drawn. The checkbox that selects every row reads the rows' keys once, not the whole list at every change.
+- **Table source:** in a list of 1,024 rows or more whose keys are whole numbers close together, such as ids, the first row put in
+  finds its place sooner. A list with any other keys works as before.
 
 ### Fixed
 
