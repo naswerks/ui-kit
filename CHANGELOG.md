@@ -3,7 +3,10 @@
 Every change a host can see is listed here, under the version that ships it. Under `0.x`, a removed or changed name is a minor
 release with a **Breaking** line, an addition is a minor release, and a fix is a patch.
 
-## Unreleased
+## 0.13.0 — 2026-12-29
+
+A side panel users can resize, a table whose streams of updates cost by what they change, and two fixes: one for pages that save
+as the user leaves a field, one for the phone's menu. Two new guides, Scaffold your app and Check every page.
 
 ### Breaking
 
