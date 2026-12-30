@@ -314,6 +314,38 @@ describe('nas-bullet-list', () => {
     done();
   });
 
+  it("texts the program sets after a person typed are the program's: leaving commits nothing, and a change typed after them is held against them", async () => {
+    const { fixture, host, boxes, type, done } = await render();
+    const leave = async (): Promise<void> => {
+      boxes()[0]!.focus();
+      boxes()[0]!.blur();
+      await settle(fixture);
+    };
+    await type(boxes()[0]!, 'Open the file');
+    host.items.set(['A', 'B']);
+    await settle(fixture);
+    await leave();
+    expect(host.told, 'the texts as they leave are the ones the program set').toEqual(['typing']);
+
+    host.told.length = 0;
+    await type(boxes()[0]!, 'A1');
+    host.items.set(['C', 'D']);
+    await settle(fixture);
+    await type(boxes()[0]!, 'C1');
+    await type(boxes()[0]!, 'C');
+    await leave();
+    expect(host.told, 'typed back to the texts the program set').toEqual(['typing', 'typing', 'typing']);
+
+    host.told.length = 0;
+    await type(boxes()[0]!, 'C2');
+    await leave();
+    expect([host.items(), host.told]).toEqual([
+      ['C2', 'D'],
+      ['typing', 'committed'],
+    ]);
+    done();
+  });
+
   it("an item keeps its id as it moves and as others go; a test id is its place's", async () => {
     const { fixture, host, boxes, done } = await render();
     host.items.set(['A', 'B', 'C']);

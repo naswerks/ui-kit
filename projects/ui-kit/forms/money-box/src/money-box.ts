@@ -91,8 +91,12 @@ export class NasMoneyBox extends NasControlState implements FormValueControl<num
   private readonly editing = signal(false);
   /** The text a person has typed, kept while they type so a half-typed amount (`12.`) stays as it is; a new value from outside replaces it. */
   private readonly typed = linkedSignal(() => typedText(this.value(), this.marks));
-  /** The amount before a person's first change since they entered: what `committed` compares with as they leave. */
-  private before: number | null | undefined = undefined;
+  /**
+   * What a person changed since they entered: the amount before their first change, and the amount of their last one. Leaving
+   * commits a change of theirs that still stands; a amount the program set in between is not theirs, and is where their next
+   * change starts from.
+   */
+  private edit: { readonly before: number | null; readonly last: number | null } | null = null;
 
   /** The text the box shows: as typed while focused; formatted once left. */
   protected readonly text = computed(() => (this.editing() ? this.typed() : this.displayText()));
@@ -148,7 +152,7 @@ export class NasMoneyBox extends NasControlState implements FormValueControl<num
     const now = this.value();
     const next = parseTyped(text, this.marks);
     if (next !== now) {
-      if (this.before === undefined) this.before = now;
+      this.edit = { before: this.edit?.last === now ? this.edit.before : now, last: next };
       this.value.set(next);
       this.noteChange(final);
     }
@@ -158,8 +162,9 @@ export class NasMoneyBox extends NasControlState implements FormValueControl<num
   protected onFocusOut(event: FocusEvent): void {
     if (!NasControlState.leaves(this.host, event)) return;
     this.editing.set(false);
-    const changed = this.before !== undefined && this.before !== this.value();
-    this.before = undefined;
+    const now = this.value();
+    const changed = this.edit !== null && this.edit.last === now && this.edit.before !== now;
+    this.edit = null;
     if (changed) this.committed.emit();
     this.noteLeft();
   }
@@ -177,7 +182,7 @@ export class NasMoneyBox extends NasControlState implements FormValueControl<num
     const plain = ungroupedText(text, this.marks);
     if (!this.changeable() || this.refusal(plain) !== null) return false;
     this.write(plain, true);
-    this.before = undefined;
+    this.edit = null;
     this.noteTouched();
     return true;
   }

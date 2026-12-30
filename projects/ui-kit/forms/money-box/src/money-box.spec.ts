@@ -293,6 +293,36 @@ describe('nas-money-box', () => {
     }
   });
 
+  it("an amount the program sets after a person typed is the program's: leaving commits nothing, and a change typed after it is held against it", async () => {
+    const { fixture, host, box, type, leave, done } = await render();
+    box.focus();
+    await type('12');
+    host.price.set(50);
+    await settle(fixture);
+    await leave();
+    expect(host.told, 'the amount as they leave is the one the program set').toEqual(['typing']);
+
+    host.told.length = 0;
+    box.focus();
+    await type('51');
+    host.price.set(60);
+    await settle(fixture);
+    await type('607');
+    await type('60');
+    await leave();
+    expect(host.told, 'typed back to the amount the program set').toEqual(['typing', 'typing', 'typing']);
+
+    host.told.length = 0;
+    box.focus();
+    await type('61');
+    host.price.set(70);
+    await settle(fixture);
+    await type('71');
+    await leave();
+    expect([host.price(), host.told]).toEqual([71, ['typing', 'typing', 'committed']]);
+    done();
+  });
+
   it('a value the program sets shows at once while a person is in the box, and is not theirs to commit', async () => {
     const { fixture, host, box, type, leave, done } = await render();
     box.focus();
