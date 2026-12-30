@@ -97,6 +97,12 @@ import { NasExampleAvatarSizes } from './components/avatar-sizes';
 import { NasExampleFileDropAttachments } from './components/file-drop-attachments';
 import { NasExampleSidePanelFilters } from './components/side-panel-filters';
 import { NasExampleSidePanelRecord } from './components/side-panel-record';
+import { NasExampleColumnPinEnds } from './components/column-pin-ends';
+import { NasExampleColumnResizeFit } from './components/column-resize-fit';
+import { NasExampleFilterChipsRange } from './components/filter-chips-range';
+import { NasExampleTableViewSaved } from './components/table-view-saved';
+import { NasExampleTreeRowsServer } from './components/tree-rows-server';
+import { NasExampleTreeRowsTotals } from './components/tree-rows-totals';
 import { NasExampleSidePanelResizable } from './components/side-panel-resizable';
 import { NasExampleToastKinds } from './components/toast-kinds';
 import { NasExampleDetailsMenu } from './components/details-menu';
@@ -1885,6 +1891,14 @@ export const NAS_EXAMPLES: readonly NasExampleEntry[] = [
         poster: { kind: 'frame', height: '23rem' },
         source: SOURCES['table-blocks']!,
       },
+      {
+        id: 'table-view-saved',
+        name: 'view-saved',
+        caption: 'Sort the list, resize a column, hide one. The value under the table is the whole view, and a reload brings it back.',
+        component: NasExampleTableViewSaved,
+        poster: { kind: 'frame', height: '30rem' },
+        source: SOURCES['table-view-saved']!,
+      },
     ],
   },
   {
@@ -2026,7 +2040,7 @@ export const NAS_EXAMPLES: readonly NasExampleEntry[] = [
   {
     id: 'column-pin',
     component: NasColumnPin,
-    description: 'The first one or two columns of a wide table held at its start edge.',
+    description: 'The first columns of a wide table held at its start edge, and the last at its end edge.',
     examples: [
       {
         id: 'column-pin-wide',
@@ -2035,6 +2049,14 @@ export const NAS_EXAMPLES: readonly NasExampleEntry[] = [
         component: NasExampleColumnPinWide,
         poster: { kind: 'frame', height: '15rem' },
         source: SOURCES['column-pin-wide']!,
+      },
+      {
+        id: 'column-pin-ends',
+        name: 'ends',
+        caption: 'Scroll sideways: the site stays at the start edge and the total at the end edge.',
+        component: NasExampleColumnPinEnds,
+        poster: { kind: 'frame', height: '15rem' },
+        source: SOURCES['column-pin-ends']!,
       },
     ],
   },
@@ -2051,6 +2073,15 @@ export const NAS_EXAMPLES: readonly NasExampleEntry[] = [
         poster: MARKUP,
         source: SOURCES['column-resize-widths']!,
       },
+      {
+        id: 'column-resize-fit',
+        name: 'fit',
+        caption:
+          'The Place column took the width of its longest place. Double-click the edge of Guide, or click it and pick Fit to content.',
+        component: NasExampleColumnResizeFit,
+        poster: { kind: 'frame', height: '13rem' },
+        source: SOURCES['column-resize-fit']!,
+      },
     ],
   },
   {
@@ -2065,6 +2096,14 @@ export const NAS_EXAMPLES: readonly NasExampleEntry[] = [
         component: NasExampleFilterChipsColumns,
         poster: MARKUP,
         source: SOURCES['filter-chips-columns']!,
+      },
+      {
+        id: 'filter-chips-range',
+        name: 'range',
+        caption: 'Amounts from 50 up. Type a second number to close the range, or pick a date the orders are due from.',
+        component: NasExampleFilterChipsRange,
+        poster: { kind: 'frame', height: '21rem' },
+        source: SOURCES['filter-chips-range']!,
       },
     ],
   },
@@ -2103,6 +2142,22 @@ export const NAS_EXAMPLES: readonly NasExampleEntry[] = [
         component: NasExampleTreeRowsFolders,
         poster: { kind: 'frame', height: '15.5rem' },
         source: SOURCES['tree-rows-folders']!,
+      },
+      {
+        id: 'tree-rows-totals',
+        name: 'totals',
+        caption: 'Each region says how many orders it holds and what they add up to, and the foot says it for all of them.',
+        component: NasExampleTreeRowsTotals,
+        poster: { kind: 'frame', height: '25rem' },
+        source: SOURCES['tree-rows-totals']!,
+      },
+      {
+        id: 'tree-rows-server',
+        name: 'server',
+        caption: 'Open West: its first three orders load, and Show more loads the next three.',
+        component: NasExampleTreeRowsServer,
+        poster: { kind: 'frame', height: '24rem' },
+        source: SOURCES['tree-rows-server']!,
       },
     ],
   },
