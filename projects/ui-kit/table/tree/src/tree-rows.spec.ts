@@ -153,4 +153,59 @@ describe('tree rows', () => {
     ]);
     expect(source.failed()).toBe(false);
   });
+
+  it('groups from a server, a page of a group at a time: a `more` row stands under the loaded rows while the server holds more', async () => {
+    interface Line {
+      readonly id: string;
+      readonly name: string;
+      readonly orders?: number;
+    }
+    const regions: Line[] = [
+      { id: 'West', name: 'West', orders: 5 },
+      { id: 'East', name: 'East', orders: 2 },
+    ];
+    const asked: string[] = [];
+    const source = tableSource<Line>({
+      key: (row) => row.id,
+      childPageSize: 2,
+      load: async (request): Promise<NasTableAnswer<Line>> => {
+        asked.push(`${request.parentKey ?? 'groups'} ${request.start}+${request.count}`);
+        if (!request.parentKey) return { rows: regions, total: regions.length };
+        const total = regions.find((region) => region.id === request.parentKey)!.orders!;
+        const rows = Array.from({ length: total }, (_, at) => ({ id: `${request.parentKey}-${at + 1}`, name: `Order ${at + 1}` }));
+        return { rows: rows.slice(request.start, request.start + request.count), total };
+      },
+    });
+    source.attach();
+    await settle();
+    const tree = treeRows(source, { hasChildren: (row) => row.orders !== undefined });
+    const shape = () =>
+      tree.rows().map((r) => `${'  '.repeat(r.depth)}${r.kind === 'more' ? `more (${r.count} left, ${r.children})` : r.key}`);
+    tree.toggle('West');
+    await settle();
+    expect(shape()).toEqual(['West', '  West-1', '  West-2', '  more (3 left, ready)', 'East']);
+    expect(tree.rows()[3]).toMatchObject({ kind: 'more', key: 'more:West', parent: 'West', row: null, opens: false });
+    tree.loadMore('West');
+    expect(shape()[3], 'while the next ones are on their way').toBe('  more (3 left, loading)');
+    await settle();
+    expect(shape()).toEqual(['West', '  West-1', '  West-2', '  West-3', '  West-4', '  more (1 left, ready)', 'East']);
+    tree.loadMore('West');
+    await settle();
+    expect(shape(), 'the last ones loaded: no more row').toEqual([
+      'West',
+      '  West-1',
+      '  West-2',
+      '  West-3',
+      '  West-4',
+      '  West-5',
+      'East',
+    ]);
+    tree.toggle('East');
+    await settle();
+    expect(shape().slice(6), 'a group that fits a page has none').toEqual(['East', '  East-1', '  East-2']);
+    expect(asked).toEqual(['groups 0+20', 'West 0+2', 'West 2+2', 'West 4+2', 'East 0+2']);
+    tree.toggle('more:West');
+    tree.loadMore('nobody');
+    expect(asked.length, 'a `more` row opens nothing, and a key of no row loads nothing').toBe(5);
+  });
 });

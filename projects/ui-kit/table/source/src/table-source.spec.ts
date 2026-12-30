@@ -1179,6 +1179,153 @@ describe('the table source', () => {
     expect([source.childrenOf('p1')!.map((c) => c.id), calls.length]).toEqual([['c6', 'c7'], 6]);
   });
 
+  it("with childPageSize a row's children are read a page at a time: the first as it opens, the next when asked for, to the last", async () => {
+    const child = (id: number): Person => ({ id: `c${id}`, name: `Child ${id}` });
+    const { source, calls } = make({ pageSize: 2, maxCount: 10, childPageSize: 3 });
+    source.attach();
+    calls[0]!.answer(people(0, 2), 2);
+    await settle();
+    expect([source.childrenTailOf('p0'), source.childrenTotalOf('p0')], 'a row never opened has neither').toEqual([null, null]);
+    void source.loadChildren('p0');
+    expect([asked(calls[1]!), calls[1]!.request.parentKey]).toEqual([{ start: 0, count: 3 }, 'p0']);
+    calls[1]!.answer([child(1), child(2), child(3)], 8);
+    await settle();
+    expect(calls.length, 'the rest stay on the server until they are asked for').toBe(2);
+    expect([
+      source.childrenOf('p0')!.map((c) => c.id),
+      source.childrenStateOf('p0'),
+      source.childrenTailOf('p0'),
+      source.childrenTotalOf('p0'),
+    ]).toEqual([['c1', 'c2', 'c3'], 'ready', 'idle', 8]);
+
+    void source.loadMoreChildren('p0');
+    expect(
+      [asked(calls[2]!), source.childrenTailOf('p0'), source.childrenStateOf('p0')],
+      'the ones shown stay while the next are read',
+    ).toEqual([{ start: 3, count: 3 }, 'loading', 'ready']);
+    void source.loadMoreChildren('p0');
+    expect(calls.length, 'asked for twice while on their way: read once').toBe(3);
+    calls[2]!.answer([child(4), child(5), child(6)], 8);
+    await settle();
+    expect([source.childrenOf('p0')!.length, source.childrenTailOf('p0')]).toEqual([6, 'idle']);
+    void source.loadMoreChildren('p0');
+    calls[3]!.answer([child(7), child(8)], 8);
+    await settle();
+    expect([
+      source
+        .childrenOf('p0')!
+        .map((c) => c.id)
+        .join(' '),
+      source.childrenTailOf('p0'),
+    ]).toEqual(['c1 c2 c3 c4 c5 c6 c7 c8', 'end']);
+    void source.loadMoreChildren('p0');
+    expect(calls.length, 'at the end there is no more to ask for').toBe(4);
+  });
+
+  it('a page of children larger than one request may ask for is read in as many requests as it takes, and no child past it', async () => {
+    const child = (id: number): Person => ({ id: `c${id}`, name: `Child ${id}` });
+    const { source, calls } = make({ pageSize: 2, childPageSize: 3 });
+    source.attach();
+    calls[0]!.answer(people(0, 2), 2);
+    await settle();
+    void source.loadChildren('p0');
+    expect(asked(calls[1]!), 'two at the most in a request').toEqual({ start: 0, count: 2 });
+    calls[1]!.answer([child(1), child(2)], 8);
+    await settle();
+    expect(asked(calls[2]!), 'then the one still wanted').toEqual({ start: 2, count: 1 });
+    calls[2]!.answer([child(3)], 8);
+    await settle();
+    expect([source.childrenOf('p0')!.length, source.childrenTailOf('p0'), calls.length]).toEqual([3, 'idle', 3]);
+  });
+
+  it('a server that gives no total has more while it fills a page; a row with fewer children than a page ends at once', async () => {
+    const child = (id: number): Person => ({ id: `c${id}`, name: `Child ${id}` });
+    const { source, calls } = make({ pageSize: 2, childPageSize: 2 });
+    source.attach();
+    calls[0]!.answer(people(0, 2), 2);
+    await settle();
+    void source.loadChildren('p0');
+    calls[1]!.answer([child(1), child(2)], null);
+    await settle();
+    expect([source.childrenTailOf('p0'), source.childrenTotalOf('p0')]).toEqual(['idle', null]);
+    void source.loadMoreChildren('p0');
+    calls[2]!.answer([child(3)], null);
+    await settle();
+    expect([source.childrenOf('p0')!.length, source.childrenTailOf('p0')]).toEqual([3, 'end']);
+    void source.loadChildren('p1');
+    calls[3]!.answer([child(9)], 1);
+    await settle();
+    expect([source.childrenOf('p1')!.length, source.childrenTailOf('p1'), calls.length]).toEqual([1, 'end', 4]);
+  });
+
+  it('a refresh reads as many children again as were on screen, from the first, and leaves the rest on the server', async () => {
+    const child = (id: number, tag = ''): Person => ({ id: `c${id}`, name: `Child ${id}${tag}` });
+    const { source, calls } = make({ pageSize: 2, childPageSize: 2 });
+    source.attach();
+    calls[0]!.answer(people(0, 2), 2);
+    await settle();
+    void source.loadChildren('p0');
+    calls[1]!.answer([child(1), child(2)], 6);
+    await settle();
+    void source.loadMoreChildren('p0');
+    calls[2]!.answer([child(3), child(4)], 6);
+    await settle();
+    void source.refresh();
+    calls[3]!.answer(people(0, 2), 2);
+    await settle();
+    expect([asked(calls[4]!), calls[4]!.request.parentKey]).toEqual([{ start: 0, count: 2 }, 'p0']);
+    calls[4]!.answer([child(1, ' again'), child(2, ' again')], 6);
+    await settle();
+    expect(asked(calls[5]!), 'on to the fourth, which was on screen').toEqual({ start: 2, count: 2 });
+    calls[5]!.answer([child(3, ' again'), child(4, ' again')], 6);
+    await settle();
+    expect([source.childrenOf('p0')!.map((c) => c.name), source.childrenTailOf('p0'), calls.length]).toEqual([
+      ['Child 1 again', 'Child 2 again', 'Child 3 again', 'Child 4 again'],
+      'idle',
+      6,
+    ]);
+  });
+
+  it('the next children that cannot be read leave the ones shown, say so, and are asked for again by another try', async () => {
+    const child = (id: number): Person => ({ id: `c${id}`, name: `Child ${id}` });
+    const { source, calls } = make({ pageSize: 2, childPageSize: 2 });
+    source.attach();
+    calls[0]!.answer(people(0, 2), 2);
+    await settle();
+    void source.loadChildren('p0');
+    calls[1]!.answer([child(1), child(2)], 4);
+    await settle();
+    void source.loadMoreChildren('p0');
+    calls[2]!.fail(new Error('offline'));
+    await settle();
+    expect([source.childrenOf('p0')!.map((c) => c.id), source.childrenStateOf('p0'), source.childrenTailOf('p0')]).toEqual([
+      ['c1', 'c2'],
+      'ready',
+      'error',
+    ]);
+    void source.loadMoreChildren('p0');
+    expect([asked(calls[3]!), source.childrenTailOf('p0')]).toEqual([{ start: 2, count: 2 }, 'loading']);
+    calls[3]!.answer([child(3), child(4)], 4);
+    await settle();
+    expect([source.childrenOf('p0')!.length, source.childrenTailOf('p0')]).toEqual([4, 'end']);
+  });
+
+  it("without childPageSize nothing changes: a row's children are read whole, their total is told, and there is no more to load", async () => {
+    const child = (id: number): Person => ({ id: `c${id}`, name: `Child ${id}` });
+    const { source, calls } = make({ pageSize: 2 });
+    source.attach();
+    calls[0]!.answer(people(0, 2), 2);
+    await settle();
+    void source.loadChildren('p0');
+    calls[1]!.answer([child(1), child(2)], 3);
+    await settle();
+    calls[2]!.answer([child(3)], 3);
+    await settle();
+    expect([source.childrenOf('p0')!.length, source.childrenTailOf('p0'), source.childrenTotalOf('p0')]).toEqual([3, 'end', 3]);
+    void source.loadMoreChildren('p0');
+    expect(calls.length).toBe(3);
+  });
+
   it('a locked row under another is never picked: not by itself, its parent, the rows shown or all matching, and the count says so', async () => {
     const child = (id: string): Person => ({ id, name: id });
     const { source, calls } = make({ locked: (row) => (row.id === 'c1' || row.id === 'g1' ? 'Locked' : null) });
