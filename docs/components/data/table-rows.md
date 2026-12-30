@@ -16,6 +16,11 @@ keywords:
   - 'tree'
   - 'tree table'
   - 'nested rows'
+  - 'group totals'
+  - 'subtotal'
+  - 'grand total'
+  - 'server-side grouping'
+  - 'show more'
   - 'expand'
   - 'rows'
   - 'flash'
@@ -38,6 +43,9 @@ api:
   - 'NasSourceTreeRows'
   - 'NasTreeRow'
   - 'NasTreeRows'
+  - 'NasGroupRowsOptions'
+  - 'NasGroupTotals'
+  - 'NasRowGroup'
   - 'NasRowExpansion'
   - 'NasRowTabs'
   - 'NasRowFlash'
@@ -61,7 +69,7 @@ testIds:
     desc: 'Cell error: the button with the icon.'
 kind: 'part'
 since: '0.1.0'
-changed: '0.12.0'
+changed: '0.14.0'
 card:
   example: 'table-row-open'
   scale: 0.6
@@ -136,6 +144,19 @@ is opened. Both return a flat list, so you can draw it with one `@for`.
 tree-rows-groups
 ```
 
+### Totals
+
+Pass `totals` to `groupRows` to add up each group. It's your own function of a group's rows, so a total can be a sum, an average, a
+count, or several of them. `totalsOf(key)` returns a group's totals, and `total()` returns them for every row, such as for a row in
+the table's `<tfoot>`.
+
+```example
+tree-rows-totals
+```
+
+A closed group keeps its totals. The totals are of the rows that are loaded, so they're right for a list that holds all its rows. For a
+list on a server, `totals` gets the group as its second argument: return what your server counted for it.
+
 ### Folders
 
 These folders show what can happen when one is opened: it has files, it's empty, it fails the first time, or the user has no access.
@@ -149,6 +170,22 @@ empty. To try again, call `loadChildren(key)` on the source.
 
 If your tree is long, combine it with [virtual rows](table-scrolling.md#virtual-rows): loop over `tree.rowsOf(shown.rows())`. If your
 grouped list is long, bind the groups to virtual rows: `[nasVirtualRows]="groups"`.
+
+### Groups from a server
+
+`groupRows` groups the rows the browser holds. When the list is too long for that, let your server group it: the groups are the top
+rows of a tree, each with the count and totals your server worked out, and a group's rows load when it opens.
+
+Set `childPageSize` on the source, so a group loads that many rows at a time. While the server holds more, the tree has a row with
+`kind: 'more'` under the loaded ones. Draw a button in it that calls `tree.loadMore(row.parent)`.
+
+```example
+tree-rows-server
+```
+
+Your `load` function answers both: the groups when the request has no `parentKey`, and one group's rows from `start` when it has.
+A `more` row has the number of rows still on the server in `count`, and `loading` or `error` in `children` while the next ones
+load. The sort and the filter go to your server with every request, so it sorts the groups and their rows.
 
 ## Row expansion helpers
 

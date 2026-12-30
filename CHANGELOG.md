@@ -3,6 +3,40 @@
 Every change a host can see is listed here, under the version that ships it. Under `0.x`, a removed or changed name is a minor
 release with a **Breaking** line, an addition is a minor release, and a fix is a patch.
 
+## Unreleased
+
+Six additions to the table, each a setting or a helper you add: totals for groups, a table's whole view as one value, a range in
+a column's filter, columns sized to their content, columns pinned at the end, and groups read from a server. A table that uses
+none of them is unchanged.
+
+### Breaking
+
+- **`NasTreeRow`:** `kind` gains `more`. A tree draws such a row only over a source with `childPageSize`. If you switch over the
+  kind, add a case.
+- **`NasSourceTreeRows`:** it gains `loadMore`. If you write your own, add it.
+- **`NasWords`:** the `table` group gains `fit`. If you write the whole `NasWords` object, add it.
+- **`NasBehavior`:** it gains `fitColumns`. If you write the whole object, add it.
+
+### Added
+
+- **Group totals:** `groupRows` takes `totals`, your own function of a group's rows. `totalsOf(key)` returns a group's totals and
+  `total()` the whole list's. The function gets the group, so a list on a server can return what the server counted.
+- **Table view:** `tableView(source)`, from `@naswerks/ui-kit/table/source`, is a table's sort, filter and page size with the
+  widths, pins, order and hidden columns a user set, as one value. `value()` is the view to save and `set()` brings one back with
+  one request. `storageKey` remembers it in the browser. It uses no store: save the value wherever your app keeps things.
+- **Filter ranges:** a column's filter can be a range, `{ from, to }`, with either end left open. `nasColumnFilterBound` gives a
+  control one end of it, the filter chips show it as `10 – 50`, and `offsetRows` and `cursorRows` send it as `gte` and `lte`.
+  `matchColumnFilters` takes `columns`, a rule of your own for a column, and `value`, how a row's value is read.
+- **Column resize:** every resizable column has Fit to content in its handle's menu, and a double-click on its edge does the same.
+  `fit()` does it from your code, and `columnFitWidth(headerCell)` returns the width without changing anything.
+  `nasColumnResizeFit` sizes a column to its content when its rows first draw, and `fitColumns` in `provideUiKit` does that for
+  every resizable column of your app. Enter or Space on the handle opens its menu.
+- **Column pin:** `nasColumnPin="end"` keeps a column at the end edge, for the last five columns. `[nasColumnPin]="null"` leaves a
+  column unpinned, so users can pin and unpin one.
+- **Groups from a server:** `childPageSize` on a table source loads a row's children that many at a time. `loadMoreChildren(key)`
+  loads the next ones, and `childrenTailOf(key)` and `childrenTotalOf(key)` say whether the server holds more and how many it has.
+  A tree over such a source has a `more` row under the loaded children, and `loadMore(key)` loads the next.
+
 ## 0.13.0 — 2026-12-30
 
 A side panel users can resize, a table whose streams of updates cost by what they change, and two fixes: one for pages that save

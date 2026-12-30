@@ -23,7 +23,13 @@ keywords:
   - 'column sort'
   - 'filters'
   - 'column pin'
+  - 'pin right'
   - 'column resize'
+  - 'auto size'
+  - 'fit to content'
+  - 'filter range'
+  - 'date range'
+  - 'number range'
   - 'columnsof'
 api:
   - 'NasColumnSort'
@@ -32,8 +38,13 @@ api:
   - 'setColumnFilter'
   - 'matchColumnFilters'
   - 'NasColumnFilters'
+  - 'NasFilterRange'
+  - 'NasFilterBound'
+  - 'NasMatchColumnFiltersOptions'
   - 'NasColumnPin'
+  - 'NasColumnPinEdge'
   - 'NasColumnResize'
+  - 'columnFitWidth'
   - 'columnsOf'
   - 'NasColumn'
   - 'NasColumnsOptions'
@@ -65,6 +76,8 @@ parts:
     desc: 'The handle, to drag or to click.'
   - name: 'column-resize-moves'
     desc: 'The menu that the handle opens.'
+  - name: 'column-fit'
+    desc: 'Column resize: a hidden copy of one column, in the page only while the column is measured.'
 testIds:
   - name: '{id}-remove-{key}'
     desc: 'Filters: the button that removes a filter.'
@@ -72,7 +85,7 @@ testIds:
     desc: 'Filters: the Clear all button.'
 kind: 'part'
 since: '0.3.0'
-changed: '0.12.0'
+changed: '0.14.0'
 card:
   example: 'column-sort-names'
   scale: 0.65
@@ -106,8 +119,24 @@ function gets that list. Its chip shows the values joined.
 filter-chips-columns
 ```
 
-If your rows are in an array, `matchColumnFilters` filters them by the header filters. Text matches the rows that contain it, and a list
-matches the rows with one of its values:
+### A range
+
+A filter's value can be a range, such as amounts from 50 to 200 or orders due from a date. Add `nasColumnFilterBound="from"` to one
+control and `nasColumnFilterBound="to"` to another, both with the same `nasColumnFilter`. Use one of them alone for a range that is open
+at the other end.
+
+```example
+filter-chips-range
+```
+
+The filter is then `{ from, to }`. A number input writes a number. Any other control writes its text. A date input's text is the
+date with the year first, which sorts the way dates do. Your `load` function gets the range as it is, and [`offsetRows` and
+`cursorRows`](table.md#from-a-graphql-server) send it as `gte` and `lte`.
+
+### Rows in an array
+
+If your rows are in an array, `matchColumnFilters` filters them by the header filters. Text matches the rows that contain it, a list
+matches the rows with one of its values, and a range matches the rows from `from` up to `to`:
 
 ```ts
 import { matchColumnFilters, type NasColumnFilters } from '@naswerks/ui-kit/table/filters';
@@ -131,6 +160,25 @@ export const books = tableSource<Book, string, NasColumnFilters>({
 });
 ```
 
+To match a column your own way, pass a rule for it in `columns`. It gets the row's value and the column's filter, and the other columns
+keep the kit's rules. `value` says how a row's value is read, for a column that isn't a property of the row:
+
+<!-- code
+interface Book {
+  readonly title: string;
+  readonly author: { readonly name: string };
+}
+-->
+
+```ts
+import { matchColumnFilters } from '@naswerks/ui-kit/table/filters';
+
+export const matches = matchColumnFilters<Book>({
+  columns: { title: (value, filter) => String(value).startsWith(String(filter)) },
+  value: (book, key) => (key === 'author' ? book.author.name : book[key as keyof Book]),
+});
+```
+
 ## Column pin
 
 Keeps columns in place while the rest of the table scrolls sideways.
@@ -143,6 +191,17 @@ Scroll sideways to see the first two columns stay in place.
 column-pin-wide
 ```
 
+### At the end
+
+`nasColumnPin="end"` keeps a column at the end edge, such as a total or a row's buttons. You can pin the last five columns.
+
+```example
+column-pin-ends
+```
+
+To let users pin and unpin a column, bind the edge: `[nasColumnPin]="edge"` takes `'start'`, `'end'`, or `null` for a column that
+isn't pinned. Pinned columns belong next to the edge they're pinned to.
+
 ## Column resize
 
 Lets users drag a column to change its width.
@@ -154,6 +213,28 @@ Drag the edge of the Title column. Or click the edge, without dragging: a menu m
 ```example
 column-resize-widths
 ```
+
+### Fit to content
+
+Every resizable column can take the width of its content: its header and the rows on screen. Users double-click the column's edge, or
+click it and pick Fit to content. From your own code, call `fit()` on the directive.
+
+Add `nasColumnResizeFit` to a column to fit it once, when its rows first draw. A column you give a width in its `style` keeps that
+width.
+
+```example
+column-resize-fit
+```
+
+To fit every resizable column of your app this way, set it once. A column with `[nasColumnResizeFit]="false"` keeps its own width:
+
+```ts
+import { provideUiKit } from '@naswerks/ui-kit';
+
+export const appConfig = { providers: [provideUiKit({ behavior: { fitColumns: true } })] };
+```
+
+`columnFitWidth(headerCell)` returns that width in pixels without changing anything, for a table whose widths you set yourself.
 
 ## columnsOf
 
@@ -174,7 +255,7 @@ columns-readings
 
 **Filters.** Tab moves through the filters, then the chips. Enter or Space removes a filter.
 
-**Column resize.** Tab moves to the handle. The arrow keys change the width.
+**Column resize.** Tab moves to the handle. The arrow keys change the width. Enter or Space opens the menu, with Fit to content first.
 
 ## Accessibility
 
@@ -185,4 +266,4 @@ columns-readings
 **Column pin.** Pinning only changes how the table looks. Screen readers read the columns in the same order.
 
 **Column resize.** The handle is named after its column, and screen readers hear the width. Users can resize a column by dragging, by
-clicking the handle and with the keyboard.
+clicking the handle and with the keyboard. Fit to content is in the handle's menu, so it doesn't need a double-click.

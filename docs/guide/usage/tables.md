@@ -216,11 +216,11 @@ Use `setPageSize()` to let the user pick how many rows they see. A page can't be
 guide-tables-page-size
 ```
 
-## Keep the sort and filter in your store
+## Keep the view in your store
 
-A table source doesn't need a store, but a store can drive it. `question()` is the sort, the filter and the page size as one object, and
-`setQuestion()` sets all three with one request. Save the object in your store, and call `setQuestion()` from an action, such as when
-the user picks a saved filter:
+A table doesn't need a store, but a store can drive it. [`tableView`](../../components/data/table.md#saved-views) is the sort, the
+filter, the page size and the columns as one value, and `set()` brings a saved one back with one request. Save the value in your store,
+and call `set()` from an action, such as when the user picks a saved view:
 
 <!-- code
 // in '@ngxs/store'
@@ -231,22 +231,23 @@ export interface StateContext<T> {
 export declare function Action(action: unknown): MethodDecorator;
 export declare function State<T>(options: { name: string; defaults: T }): ClassDecorator;
 // in './people'
-import type { NasTableSource } from '@naswerks/ui-kit/table/source';
+import type { NasTableSource, NasTableView } from '@naswerks/ui-kit/table/source';
 export interface PeopleFilter {
   readonly name?: string;
 }
 export declare class People {
   readonly list: NasTableSource<{ id: string }, string, PeopleFilter>;
+  readonly view: NasTableView<PeopleFilter>;
 }
 -->
 
 ```ts
 import { Injectable, inject } from '@angular/core';
-import type { NasTableQuestion } from '@naswerks/ui-kit/table/source';
+import type { NasTableViewValue } from '@naswerks/ui-kit/table/source';
 import { Action, State, type StateContext } from '@ngxs/store';
 import { People, type PeopleFilter } from './people';
 
-type View = NasTableQuestion<PeopleFilter>;
+type View = NasTableViewValue<PeopleFilter>;
 
 export class SaveView {
   static readonly type = '[People] Save view';
@@ -265,18 +266,19 @@ export class PeopleState {
 
   @Action(SaveView)
   save(context: StateContext<{ views: Record<string, View> }>, { name }: SaveView) {
-    context.patchState({ views: { ...context.getState().views, [name]: this.people.list.question() } });
+    context.patchState({ views: { ...context.getState().views, [name]: this.people.view.value() } });
   }
 
   @Action(ApplyView)
   apply(_context: StateContext<{ views: Record<string, View> }>, { view }: ApplyView) {
-    return this.people.list.setQuestion(view);
+    return this.people.view.set(view);
   }
 }
 ```
 
 Keep the rows in the table source and not in the store. The source already ignores late results, keeps the selection through a refresh
-and puts a saved row in place.
+and puts a saved row in place. To save only the sort, the filter and the page size, use the source's `question()` and `setQuestion()`
+the same way.
 
 ## Show and hide columns
 

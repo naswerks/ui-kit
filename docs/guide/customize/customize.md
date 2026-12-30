@@ -49,15 +49,16 @@ If you need `inject()`, pass a function that returns the options.
 
 ### Behavior
 
-| Setting             | What it does                                                                        | Default        |
-| ------------------- | ----------------------------------------------------------------------------------- | -------------- |
-| `tooltip`           | Use the kit's tooltip (`'bubble'`) or the browser's own on hover (`'title'`).       | `'bubble'`     |
-| `tooltipDelayMs`    | How long to hover before a tooltip opens.                                           | 500            |
-| `copiedMs`          | How long a copy button says "Copied".                                               | 1,500          |
-| `toastCloseAfterMs` | How long a toast stays open. Errors stay until they are closed.                     | 5,000          |
-| `toastPosition`     | Where [toasts](../../components/feedback/toast.md#position) show.                   | `'bottom-end'` |
-| `toastMinimumMs`    | The shortest time a `waiting` toast stays on screen.                                | 3,000          |
-| `suggestDelayMs`    | How long a search waits after the last key before it calls your `suggest` function. | 250            |
+| Setting             | What it does                                                                                                                   | Default        |
+| ------------------- | ------------------------------------------------------------------------------------------------------------------------------ | -------------- |
+| `tooltip`           | Use the kit's tooltip (`'bubble'`) or the browser's own on hover (`'title'`).                                                  | `'bubble'`     |
+| `tooltipDelayMs`    | How long to hover before a tooltip opens.                                                                                      | 500            |
+| `copiedMs`          | How long a copy button says "Copied".                                                                                          | 1,500          |
+| `toastCloseAfterMs` | How long a toast stays open. Errors stay until they are closed.                                                                | 5,000          |
+| `toastPosition`     | Where [toasts](../../components/feedback/toast.md#position) show.                                                              | `'bottom-end'` |
+| `toastMinimumMs`    | The shortest time a `waiting` toast stays on screen.                                                                           | 3,000          |
+| `suggestDelayMs`    | How long a search waits after the last key before it calls your `suggest` function.                                            | 250            |
+| `fitColumns`        | Sizes every [resizable column](../../components/data/table-columns.md#fit-to-content) to its content when its rows first draw. | `false`        |
 
 ## CSS variables
 
