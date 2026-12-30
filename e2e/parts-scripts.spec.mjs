@@ -502,7 +502,7 @@ test.describe('a click in place of a drag', () => {
     const before = await width();
     await handle.click();
     const menu = page.locator('[data-part="column-resize-moves"]');
-    await expect(menu.getByRole('menuitem')).toHaveText(['Narrower', 'Wider']);
+    await expect(menu.getByRole('menuitem')).toHaveText(['Fit to content', 'Narrower', 'Wider']);
     expect(await axe(page), 'with the menu open').toEqual([]);
     await menu.getByRole('menuitem', { name: 'Wider' }).click();
     await menu.getByRole('menuitem', { name: 'Wider' }).click();
