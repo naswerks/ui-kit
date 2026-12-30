@@ -322,3 +322,4 @@ Then move over in this order:
 - [Page layouts](../../components/layout/page-layouts.md) has a layout for each kind of page.
 - [Your design system](../customize/design-system.md) matches the colors, shapes and rules your team already has.
 - [Customization](../customize/customize.md) changes text, formats, icons and behavior.
+- [Check every page](../usage/check-every-page.md) opens each page in your menu at desktop and phone size.

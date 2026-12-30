@@ -49,4 +49,4 @@ What the kit doesn't have yet. An item leaves the list in the release that adds 
 - **Test harnesses on the CDK's `ComponentHarness`,** alongside the functions of the
   [testing entry](docs/components/utilities/testing.md). Under consideration.
 - **Helpers for end-to-end tests,** alongside the ones for unit tests. Today [Testing](docs/guide/usage/testing.md) says what to
-  find and what to wait for.
+  find and what to wait for, and [Check every page](docs/guide/usage/check-every-page.md) has a script to copy.

@@ -60,6 +60,8 @@ export async function ordersLoaded(page: Page): Promise<void> {
 }
 ```
 
+To open every page of your app at desktop and phone size, see [Check every page](check-every-page.md).
+
 ## Unit tests
 
 jsdom doesn't support dialogs, popovers or layout. Call `installJsdomStandIns()` once in your test setup to fill them in. The

@@ -9,6 +9,8 @@ release with a **Breaking** line, an addition is a minor release, and a fix is a
 
 - **Docs:** a Scaffold your app guide in Get started: the app shell on a route, the menu in a file of its own, adding a
   feature, an app without a footer or a sidebar, your own header, and replacing a layout an app already has.
+- **Docs:** a Check every page guide: a Playwright script to copy that opens each page in your menu at desktop and phone size, takes
+  a screenshot of it and catches common problems, with more checks to pick from and the setup for a coding agent.
 
 ### Changed
 
