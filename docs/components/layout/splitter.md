@@ -32,7 +32,7 @@ testIds:
     desc: 'The menu that the divider opens. The menu is `{id}-moves-panel` and an item is `{id}-moves-option-{item}`.'
 kind: 'part'
 since: '0.4.0'
-changed: '0.10.0'
+changed: '0.13.0'
 card:
   example: 'splitter-panes'
   scale: 0.7
@@ -65,10 +65,11 @@ the panel shows again. [Recipes](../../guide/usage/recipes.md#a-panel-beside-the
 
 ## Keyboard
 
-| Key          | What it does                 |
-| ------------ | ---------------------------- |
-| Arrow keys   | Move the divider by `step`.  |
-| Home and End | Move it as far as it can go. |
+| Key            | What it does                 |
+| -------------- | ---------------------------- |
+| Arrow keys     | Move the divider by `step`.  |
+| Home and End   | Move it as far as it can go. |
+| Enter or Space | Open the menu of sizes.      |
 
 ## Accessibility
 
