@@ -23,8 +23,8 @@ menu item.
 shell-frame
 ```
 
-This page builds an app named Atlas, in a project set up as [Installation](install.md) shows. A code block with a file name is the whole
-file.
+The examples below build an app named Atlas, in a project set up as [Installation](install.md) shows. A code block with a file name is
+the whole file.
 
 ## Put the shell on a route
 

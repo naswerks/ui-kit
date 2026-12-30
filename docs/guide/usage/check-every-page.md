@@ -28,7 +28,7 @@ Treat it as a starting point. Copy it, keep the checks you like and change the r
 
 ## Set it up
 
-This page uses the app from [Scaffold your app](../get-started/scaffold.md). Install Playwright and its browser:
+The script checks the app from [Scaffold your app](../get-started/scaffold.md). Install Playwright and its browser:
 
 ```sh
 npm install -D @playwright/test
