@@ -3,7 +3,7 @@
 Every change a host can see is listed here, under the version that ships it. Under `0.x`, a removed or changed name is a minor
 release with a **Breaking** line, an addition is a minor release, and a fix is a patch.
 
-## Unreleased
+## 0.14.0 — 2026-12-30
 
 Six additions to the table, each a setting or a helper you add: totals for groups, a table's whole view as one value, a range in
 a column's filter, columns sized to their content, columns pinned at the end, and groups read from a server. A table that uses
