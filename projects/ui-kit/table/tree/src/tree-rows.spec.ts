@@ -39,6 +39,61 @@ describe('tree rows', () => {
     expect(grouped.isOpen('group:South')).toBe(false);
   });
 
+  it("totals of the page's own making: one for each group over every row under it, one for the whole list, and none worked out until read", () => {
+    const orders = signal([
+      { id: 'a', region: 'West', kind: 'Parts', amount: 10 },
+      { id: 'b', region: 'West', kind: 'Labor', amount: 25 },
+      { id: 'c', region: 'East', kind: 'Parts', amount: 40 },
+      { id: 'd', region: 'West', kind: 'Parts', amount: 5 },
+    ]);
+    const asked: (string | null)[] = [];
+    const grouped = groupRows(orders, {
+      by: (order) => [order.region, order.kind],
+      key: (order) => order.id,
+      totals: (rows, group) => {
+        asked.push(group ? group.path.join(' > ') : null);
+        return { amount: rows.reduce((sum, order) => sum + order.amount, 0), orders: rows.length };
+      },
+    });
+    expect(grouped.rows().length, 'the rows are drawn as without totals').toBe(9);
+    expect(asked, 'nothing is totalled until a total is read').toEqual([]);
+    expect(grouped.totalsOf('group:West')).toEqual({ amount: 40, orders: 3 });
+    expect(grouped.totalsOf('group:West/Parts')).toEqual({ amount: 15, orders: 2 });
+    expect(grouped.totalsOf('group:East')).toEqual({ amount: 40, orders: 1 });
+    expect(grouped.total()).toEqual({ amount: 80, orders: 4 });
+    expect(asked, 'each group once, by its path, and the whole list with no group').toEqual([
+      'West',
+      'West > Parts',
+      'West > Labor',
+      'East',
+      'East > Parts',
+      null,
+    ]);
+    expect(grouped.totalsOf('group:North'), 'a key that is no group has none').toBeUndefined();
+    expect(grouped.totalsOf('a'), 'nor has a row').toBeUndefined();
+
+    grouped.toggle('group:West');
+    expect(grouped.totalsOf('group:West'), 'a closed group keeps its totals').toEqual({ amount: 40, orders: 3 });
+    orders.update((now) => [...now, { id: 'e', region: 'East', kind: 'Labor', amount: 1 }]);
+    expect([grouped.totalsOf('group:East'), grouped.total()], 'and they follow the rows').toEqual([
+      { amount: 41, orders: 2 },
+      { amount: 81, orders: 5 },
+    ]);
+  });
+
+  it('a group can answer what a server said for it: the function gets the group, and its rows are whatever is loaded', () => {
+    const loaded = signal([{ id: 'a', region: 'West', amount: 10 }]);
+    const said: Record<string, number> = { 'group:West': 5300 };
+    const grouped = groupRows(loaded, {
+      by: (order) => [order.region],
+      key: (order) => order.id,
+      totals: (rows, group) => (group ? (said[group.key] ?? null) : rows.length),
+    });
+    expect([grouped.totalsOf('group:West'), grouped.total()]).toEqual([5300, 1]);
+    const plain = groupRows(loaded, { by: (order) => [order.region], key: (order) => order.id });
+    expect('totalsOf' in plain || 'total' in plain, 'with no totals asked for, the groups have no totals to read').toBe(false);
+  });
+
   it("a tree over a source: a row opened reads its children with its key as parentKey, its open state the source's", async () => {
     const asked: (string | undefined)[] = [];
     const source = tableSource<TestPerson>({

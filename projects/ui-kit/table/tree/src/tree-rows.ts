@@ -36,6 +36,34 @@ export interface NasTreeRows<Row> {
   toggle(key: string): void;
 }
 
+/** A group, as its totals are asked for. */
+export interface NasRowGroup {
+  /** The key of the group's heading row. */
+  readonly key: string;
+  /** The text of its heading. */
+  readonly label: string;
+  /** How deep it is, starting at 0. */
+  readonly depth: number;
+  /** The headings from the top down to this group. */
+  readonly path: readonly string[];
+}
+
+/** The totals of grouped rows: one for each group, and one for every row. */
+export interface NasGroupTotals<Totals> {
+  /** Returns the totals of a group, by the key of its heading row. A closed group has them too. */
+  totalsOf(key: string): Totals | undefined;
+  /** The totals of every row. */
+  readonly total: Signal<Totals>;
+}
+
+/** The options for `groupRows`. */
+export interface NasGroupRowsOptions<Row> {
+  /** Returns the headings a row stands under: one, or two for a group in a group. */
+  by(row: Row): readonly string[];
+  /** Returns the key of a row. */
+  key(row: Row): unknown;
+}
+
 /** A tree of rows from a table source. */
 export interface NasSourceTreeRows<Row> extends NasTreeRows<Row> {
   /** Returns these top-level rows with their open children, for use with virtual rows. */
@@ -45,22 +73,36 @@ export interface NasSourceTreeRows<Row> extends NasTreeRows<Row> {
 // Rows grouped under headings, one or two levels (`by` answers a row's path: `['Billing']`, or `['Billing', 'Invoices']`), in the
 // order the groups first appear. Every group starts open; the groups a person closed stay closed by key as the rows change (a
 // refresh, a search), and a group with no rows left drops out with its heading.
-/** Groups rows under headings, up to two levels deep. */
-export function groupRows<Row>(
+//
+// `totals` is the page's own function of a group's rows: a sum, an average, a count, whatever its headings show. It is asked once
+// for each group, with every row under it, the rows of the groups inside it too, and once for all the rows with no group. Nothing is
+// asked until a total is read, and a closed group has its totals as an open one does. A list that holds a part of its rows totals
+// that part: for a list on a server, `totals` gets the group, so it can answer what the server said for it.
+/** Groups rows under headings, up to two levels deep. With `totals`, each group and the whole list have totals of your own making. */
+export function groupRows<Row, Totals>(
   rows: () => readonly Row[],
-  options: { readonly by: (row: Row) => readonly string[]; readonly key: (row: Row) => unknown },
-): NasTreeRows<Row> {
+  options: NasGroupRowsOptions<Row> & {
+    /** Returns the totals of these rows: those of one group, or with `null` those of the whole list. */
+    totals(rows: readonly Row[], group: NasRowGroup | null): Totals;
+  },
+): NasTreeRows<Row> & NasGroupTotals<Totals>;
+export function groupRows<Row>(rows: () => readonly Row[], options: NasGroupRowsOptions<Row>): NasTreeRows<Row>;
+export function groupRows<Row, Totals>(
+  rows: () => readonly Row[],
+  options: NasGroupRowsOptions<Row> & { totals?(rows: readonly Row[], group: NasRowGroup | null): Totals },
+): NasTreeRows<Row> & Partial<NasGroupTotals<Totals>> {
   const closed = signal<ReadonlySet<string>>(new Set());
   interface Group {
     readonly key: string;
     readonly label: string;
     readonly depth: number;
     readonly parent: string | null;
+    readonly path: readonly string[];
     readonly groups: Map<string, Group>;
     readonly rows: Row[];
   }
   const tree = computed(() => {
-    const top: Group = { key: '', label: '', depth: -1, parent: null, groups: new Map(), rows: [] };
+    const top: Group = { key: '', label: '', depth: -1, parent: null, path: [], groups: new Map(), rows: [] };
     for (const row of rows()) {
       let at = top;
       const path = options.by(row).slice(0, 2);
@@ -68,7 +110,7 @@ export function groupRows<Row>(
         const key = `group:${path.slice(0, i + 1).join('/')}`;
         let next = at.groups.get(key);
         if (!next) {
-          next = { key, label, depth: i, parent: at.key || null, groups: new Map(), rows: [] };
+          next = { key, label, depth: i, parent: at.key || null, path: path.slice(0, i + 1), groups: new Map(), rows: [] };
           at.groups.set(key, next);
         }
         at = next;
@@ -115,7 +157,7 @@ export function groupRows<Row>(
     walk(tree());
     return out;
   });
-  return {
+  const grouped: NasTreeRows<Row> = {
     rows: flat,
     isOpen: (key) => !closed().has(key),
     toggle: (key) =>
@@ -126,6 +168,22 @@ export function groupRows<Row>(
         return next;
       }),
   };
+  const totals = options.totals;
+  if (!totals) return grouped;
+  /** Every row under a group: its own, and those of the groups inside it, in the order the list has them drawn. */
+  const under = (group: Group): Row[] => [...[...group.groups.values()].flatMap(under), ...group.rows];
+  const byGroup = computed(() => {
+    const out = new Map<string, Totals>();
+    const walk = (group: Group): void => {
+      for (const child of group.groups.values()) {
+        out.set(child.key, totals(under(child), { key: child.key, label: child.label, depth: child.depth, path: child.path }));
+        walk(child);
+      }
+    };
+    walk(tree());
+    return out;
+  });
+  return { ...grouped, totalsOf: (key) => byGroup().get(key), total: computed(() => totals(rows(), null)) };
 }
 
 // A tree over a table's source: its rows at the top, each row `hasChildren` says has children opening on them, read through the
