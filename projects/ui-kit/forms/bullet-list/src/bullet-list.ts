@@ -139,8 +139,12 @@ export class NasBulletList extends NasControlState implements FormValueControl<r
   /** What the list last said aloud: an item's new place. */
   protected readonly said = signal('');
   protected readonly addId = computed(() => testIdOf(this.testId(), 'add'));
-  /** The texts before a person's first change since they entered: what `committed` compares with as they leave. */
-  private before: readonly string[] | null = null;
+  /**
+   * What a person changed since they entered: the texts before their first change, and the texts of their last one. Leaving
+   * commits a change of theirs that still stands; texts the program set in between are not theirs, and are where their next change
+   * starts from.
+   */
+  private edit: { readonly before: readonly string[]; readonly last: readonly string[] } | null = null;
 
   constructor() {
     super();
@@ -218,7 +222,7 @@ export class NasBulletList extends NasControlState implements FormValueControl<r
     const texts = this.texts();
     const now = this.value() ?? [];
     if (same(texts, now)) return;
-    this.before ??= now;
+    this.edit = { before: this.edit !== null && same(this.edit.last, now) ? this.edit.before : now, last: texts };
     this.value.set(texts);
     this.noteChange(final);
   }
@@ -379,8 +383,9 @@ export class NasBulletList extends NasControlState implements FormValueControl<r
   protected onFocusOut(event: FocusEvent): void {
     if (!NasControlState.leaves(this.host, event)) return;
     this.current.set(null);
-    const changed = this.before !== null && !same(this.before, this.value() ?? []);
-    this.before = null;
+    const now = this.value() ?? [];
+    const changed = this.edit !== null && same(this.edit.last, now) && !same(this.edit.before, now);
+    this.edit = null;
     if (changed) this.committed.emit();
     this.noteLeft();
   }
@@ -401,7 +406,7 @@ export class NasBulletList extends NasControlState implements FormValueControl<r
       (lines.length > 0 ? lines : ['']).map((line) => this.row(line)),
       true,
     );
-    this.before = null;
+    this.edit = null;
     this.noteTouched();
     return true;
   }

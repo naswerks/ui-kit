@@ -30,8 +30,10 @@ export class NasFooter {
   /** The test ID. Each link is `{id}-link-{label}`. @default null */
   readonly testId = input<string | null>(null);
   private readonly hasDock = computed(() => dockItems(this.menu(), this.shell.canShow ?? showEveryItem).length > 0);
-  /** Under the page every application has it; in the mobile menu only one with a dock. */
-  protected readonly shown = computed(() => !this.inSheet() || this.hasDock());
+  /** Whether there is anything to draw in it: a link, or the host's own line. */
+  private readonly filled = this.links.length > 0 || this.end !== null;
+  /** Under the page every application has it; in the mobile menu only one with a dock, and only when it holds something. */
+  protected readonly shown = computed(() => !this.inSheet() || (this.hasDock() && this.filled));
   protected linkId(link: NasShellLink): string | null {
     return testIdOf(this.testId(), `link-${testIdKey(link.label)}`);
   }

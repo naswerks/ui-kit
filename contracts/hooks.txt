@@ -184,6 +184,7 @@ side-panel
 side-panel-actions
 side-panel-backdrop
 side-panel-body
+side-panel-resize
 sidebar-toggle
 skip-link
 split-end
@@ -560,6 +561,8 @@ preset-{key}
 previous
 refused
 remove-{key}
+resize
+resize-moves
 retry
 save
 scheme

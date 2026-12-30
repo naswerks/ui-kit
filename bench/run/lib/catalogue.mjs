@@ -93,6 +93,7 @@ export const RESULTS = [
     size: sized(rows),
     measures: [M.cpu, M.script, M.layout, M.rate, M.late],
   })),
+  { id: 'L14', name: 'Four selects in every row', size: sized(10_000), measures: [M.cpu] },
   { id: 'S1', name: 'First rows', size: count(SERVER_ROWS), measures: [M.ms], needs: 'blocks', uses: 'graphql' },
   {
     id: 'S2',
@@ -238,6 +239,11 @@ export const PAGES = [
     title: 'component cells',
     query: { rows: 10_000, cells: 'components' },
     steps: [{ step: 'scroll', row: keyOf('L7', 'Cells', sized(10_000)), axis: 'y', px: 96 }],
+  },
+  {
+    title: 'select cells',
+    query: { rows: 10_000, cells: 'selects' },
+    steps: [{ step: 'scroll', row: keyOf('L14', 'Four selects', sized(10_000)), axis: 'y', px: 96 }],
   },
   {
     title: "a server's list",

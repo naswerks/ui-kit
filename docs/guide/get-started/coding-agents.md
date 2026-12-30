@@ -1,7 +1,7 @@
 ---
 title: 'Coding agents'
 description: 'Give a coding agent the documentation of the version you installed.'
-order: 3
+order: 4
 keywords:
   - 'coding agent'
   - 'AI'

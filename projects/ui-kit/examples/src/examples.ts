@@ -97,6 +97,7 @@ import { NasExampleAvatarSizes } from './components/avatar-sizes';
 import { NasExampleFileDropAttachments } from './components/file-drop-attachments';
 import { NasExampleSidePanelFilters } from './components/side-panel-filters';
 import { NasExampleSidePanelRecord } from './components/side-panel-record';
+import { NasExampleSidePanelResizable } from './components/side-panel-resizable';
 import { NasExampleToastKinds } from './components/toast-kinds';
 import { NasExampleDetailsMenu } from './components/details-menu';
 import { NasExampleFollowLog } from './components/follow-log';
@@ -294,6 +295,14 @@ export const NAS_EXAMPLES: readonly NasExampleEntry[] = [
         component: NasExampleSidePanelRecord,
         poster: MARKUP,
         source: SOURCES['side-panel-record']!,
+      },
+      {
+        id: 'side-panel-resizable',
+        name: 'resizable',
+        caption: "Drag the panel's inner edge, or click it for a menu of three widths. The width is remembered.",
+        component: NasExampleSidePanelResizable,
+        poster: MARKUP,
+        source: SOURCES['side-panel-resizable']!,
       },
     ],
   },

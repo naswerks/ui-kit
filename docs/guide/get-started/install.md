@@ -71,6 +71,8 @@ export class App {
 
 Run `npx ng serve` and open the app. You should see a select with three plans.
 
+Next, [scaffold your app](scaffold.md): a sidebar, a navbar and a footer around your pages.
+
 ## Optional styles
 
 The kit has a few more stylesheets you can add after `ui-kit.css`:

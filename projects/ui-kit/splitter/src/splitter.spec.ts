@@ -173,6 +173,25 @@ describe('nas-splitter', () => {
     expect(document.activeElement).toBe(separator);
   });
 
+  it('Enter and Space open the menu at the separator, so a size by name is picked from the keyboard too', async () => {
+    const { fixture, host, separator } = await render();
+    host.presets.set([{ label: 'Wide', size: 70 }]);
+    await settle(fixture);
+    for (const name of ['Enter', ' ']) {
+      const event = new KeyboardEvent('keydown', { key: name, bubbles: true, cancelable: true });
+      separator.dispatchEvent(event);
+      await settle(fixture);
+      expect([event.defaultPrevented, labels()], JSON.stringify(name)).toEqual([true, ['Wide', 'Move left', 'Move right']]);
+      key(document.activeElement!, 'Escape');
+      await settle(fixture);
+    }
+    key(separator, 'Enter');
+    await settle(fixture);
+    by('panes-moves-option-preset-0')!.click();
+    await settle(fixture);
+    expect([separator.getAttribute('aria-valuenow'), host.told]).toEqual(['70', [70]]);
+  });
+
   it('at a least size the step past it is off; right to left the two steps trade their words', async () => {
     const { fixture, host, separator } = await render();
     host.dir.set('rtl');

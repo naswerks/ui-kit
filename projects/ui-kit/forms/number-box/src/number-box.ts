@@ -107,8 +107,12 @@ export class NasNumberBox extends NasControlState implements FormValueControl<nu
   private readonly editing = signal(false);
   /** The text a person has typed, kept while they type so a half-typed number (`12.`) stays as it is; a new value from outside replaces it. */
   private readonly typed = linkedSignal(() => typedText(this.value(), this.marks));
-  /** The number before a person's first change since they entered: what `committed` compares with as they leave. */
-  private before: number | null | undefined = undefined;
+  /**
+   * What a person changed since they entered: the number before their first change, and the number of their last one. Leaving
+   * commits a change of theirs that still stands; a number the program set in between is not theirs, and is where their next
+   * change starts from.
+   */
+  private edit: { readonly before: number | null; readonly last: number | null } | null = null;
 
   /** The text the box shows: as typed while focused; in the host's format, where it gives one, once left. */
   protected readonly text = computed(() => (this.editing() ? this.typed() : this.displayText()));
@@ -216,7 +220,7 @@ export class NasNumberBox extends NasControlState implements FormValueControl<nu
     }
     const changed = next !== this.value();
     this.write(text, true);
-    this.before = undefined;
+    this.edit = null;
     if (changed) this.noteTouched();
   }
 
@@ -225,7 +229,7 @@ export class NasNumberBox extends NasControlState implements FormValueControl<nu
     const now = this.value();
     const next = parseTyped(text, this.marks);
     if (next !== now) {
-      if (this.before === undefined) this.before = now;
+      this.edit = { before: this.edit?.last === now ? this.edit.before : now, last: next };
       this.value.set(next);
       this.noteChange(final);
     }
@@ -235,8 +239,9 @@ export class NasNumberBox extends NasControlState implements FormValueControl<nu
   protected onFocusOut(event: FocusEvent): void {
     if (!NasControlState.leaves(this.host, event)) return;
     this.editing.set(false);
-    const changed = this.before !== undefined && this.before !== this.value();
-    this.before = undefined;
+    const now = this.value();
+    const changed = this.edit !== null && this.edit.last === now && this.edit.before !== now;
+    this.edit = null;
     if (changed) this.committed.emit();
     this.noteLeft();
   }
@@ -254,7 +259,7 @@ export class NasNumberBox extends NasControlState implements FormValueControl<nu
     const plain = ungroupedText(text, this.marks);
     if (!this.changeable() || this.refusal(plain) !== null) return false;
     this.write(plain, true);
-    this.before = undefined;
+    this.edit = null;
     this.noteTouched();
     return true;
   }

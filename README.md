@@ -74,6 +74,7 @@ page only loads the components it uses.
 
 - [Introduction](docs/guide/get-started/introduction.md)
 - [Installation](docs/guide/get-started/install.md)
+- [Scaffold your app](docs/guide/get-started/scaffold.md)
 - [Forms](docs/guide/usage/forms.md) and [Tables](docs/guide/usage/tables.md)
 - [Customization](docs/guide/customize/customize.md) and [Themes](docs/guide/customize/themes.md)
 - [Changelog](CHANGELOG.md)

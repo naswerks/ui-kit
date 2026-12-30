@@ -45,8 +45,8 @@ export interface NasSplitterPreset {
  *
  * The separator is a focusable `separator` naming the start pane (`aria-controls`), with its place in `aria-valuenow` (percent):
  * the arrows move it by `step` (toward the line's start and end in the reading direction, or up and down), Home and End to the least
- * sizes. A click on it, with no drag, opens a menu: the host's `presets` by name, then one `step` each way, which stays open so
- * several steps are several clicks. Its panes are the host's: `[split-start]` and `[split-end]`, each scrolling inside its own box.
+ * sizes. A click on it, with no drag, or Enter or Space, opens a menu: the host's `presets` by name, then one `step` each way, which
+ * stays open so several steps are several clicks. Its panes are the host's: `[split-start]` and `[split-end]`, each scrolling inside its own box.
  * With `collapsed`, one pane and the separator are not drawn and the other pane has the whole box; what the hidden pane holds stays
  * in the page.
  */
@@ -176,8 +176,13 @@ export class NasSplitter {
     return this.view?.getComputedStyle(this.host).direction === 'rtl';
   }
 
-  /** The arrows by `step` (in the reading direction across, or up and down), Home and End to the least sizes. */
+  /** The arrows by `step` (in the reading direction across, or up and down), Home and End to the least sizes; Enter and Space open the menu. */
   protected onKeydown(event: KeyboardEvent): void {
+    if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault();
+      this.showMenu(event.currentTarget as HTMLElement, undefined);
+      return;
+    }
     const forward = this.horizontal() ? (this.rtl() ? 'ArrowLeft' : 'ArrowRight') : 'ArrowDown';
     const back = this.horizontal() ? (this.rtl() ? 'ArrowRight' : 'ArrowLeft') : 'ArrowUp';
     let share: number;
@@ -239,7 +244,12 @@ export class NasSplitter {
       this.dragged = false;
       return;
     }
-    const separator = event.currentTarget as HTMLElement;
+    const at = event.clientX === 0 && event.clientY === 0 ? undefined : { x: event.clientX, y: event.clientY };
+    this.showMenu(event.currentTarget as HTMLElement, at);
+  }
+
+  /** The menu of sizes: the host's presets by name, then one step each way. A step leaves it open; a preset closes it. */
+  private showMenu(separator: HTMLElement, at: { readonly x: number; readonly y: number } | undefined): void {
     const pick = (id: string): void => {
       const preset = /^preset-(\d+)$/.exec(id);
       if (preset) {
@@ -254,7 +264,7 @@ export class NasSplitter {
     };
     this.moves.show({
       host: separator,
-      at: event.clientX === 0 && event.clientY === 0 ? undefined : { x: event.clientX, y: event.clientY },
+      at,
       moves: this.menuItems(),
       label: this.name(),
       part: 'split-moves',

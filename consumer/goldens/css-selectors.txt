@@ -393,6 +393,7 @@
 @layer utilities | .size-2\.5
 @layer utilities | .size-full
 @layer utilities | .sr-only
+@layer utilities | .start-0
 @layer utilities | .start-2
 @layer utilities | .start-4
 @layer utilities | .sticky

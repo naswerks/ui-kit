@@ -218,6 +218,34 @@ describe('nas-number-box', () => {
     done();
   });
 
+  it("a number the program sets after a person typed is the program's: leaving commits nothing, and a change typed after it is held against it", async () => {
+    const { host, box, type, set, leave, done } = await render();
+    box.focus();
+    await type('15');
+    await set((h) => h.count.set(40));
+    expect([box.value, host.count()]).toEqual(['40', 40]);
+    await leave();
+    expect(host.told, 'the number as they leave is the one the program set').toEqual(['typing', 'touch']);
+
+    host.told.length = 0;
+    box.focus();
+    await type('41');
+    await set((h) => h.count.set(50));
+    await type('506');
+    await type('50');
+    await leave();
+    expect(host.told, 'typed back to the number the program set').toEqual(['typing', 'typing', 'typing', 'touch']);
+
+    host.told.length = 0;
+    box.focus();
+    await type('51');
+    await set((h) => h.count.set(60));
+    await type('61');
+    await leave();
+    expect([host.count(), host.told]).toEqual([61, ['typing', 'typing', 'committed', 'touch']]);
+    done();
+  });
+
   it('a paste may be grouped', async () => {
     const { host, box, paste, set, done } = await render();
     await set((h) => h.decimals.set(1));

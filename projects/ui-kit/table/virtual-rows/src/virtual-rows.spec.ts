@@ -265,6 +265,27 @@ describe('virtual rows', () => {
     expect(spacers[0]!.querySelector('td')?.getAttribute('colspan')).toBe('2');
   });
 
+  it('a stream of rows put in redraws the row on screen that changed, and the source copies no list for it', async () => {
+    const fixture = TestBed.createComponent(Host);
+    await settleTable(fixture);
+    const el = fixture.nativeElement as HTMLElement;
+    const source = fixture.componentInstance.source;
+    const [first, far] = [source.rowAt(0)!, source.rowAt(4000)!];
+    const shown = (): string | null | undefined => el.querySelector('tbody tr[data-part="table-row"] td')?.textContent;
+    source.setRow({ ...far, name: 'Far away' });
+    await settleTable(fixture);
+    const own = source.ɵheld();
+    for (let turn = 1; turn <= 3; turn += 1) {
+      source.setRow({ ...far, name: `Far away ${turn}` });
+      source.setRow({ ...first, name: `First ${turn}` });
+      await settleTable(fixture);
+      expect(shown(), `turn ${turn}`).toBe(`First ${turn}`);
+      expect(source.ɵheld(), `turn ${turn}: drawing the rows did not make the list the page's, so no row went into a copy`).toBe(own);
+    }
+    expect(source.rowAt(4000)!.name).toBe('Far away 3');
+    expect(el.querySelectorAll('tbody tr[data-part="table-row"]').length).toBeLessThan(200);
+  });
+
   it('the source hears which rows are near the screen', async () => {
     const fixture = TestBed.createComponent(Host);
     const source = fixture.componentInstance.source;

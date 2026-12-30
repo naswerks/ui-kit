@@ -3,6 +3,43 @@
 Every change a host can see is listed here, under the version that ships it. Under `0.x`, a removed or changed name is a minor
 release with a **Breaking** line, an addition is a minor release, and a fix is a patch.
 
+## 0.13.0 — 2026-12-29
+
+A side panel users can resize, a table whose streams of updates cost by what they change, and two fixes: one for pages that save
+as the user leaves a field, one for the phone's menu. Two new guides, Scaffold your app and Check every page.
+
+### Breaking
+
+- **`NasWords`:** it gains the `sidePanel` group (`resize`, `narrower`, `wider`). If you write the whole `NasWords` object, add it.
+
+### Added
+
+- **Side panel:** `resizable` lets users change the panel's width: by dragging its inner edge, with the arrow keys, or from a menu
+  that a click on the edge, Enter or Space opens. `presets` adds widths with a name to that menu, `minWidth`, `maxWidth` and
+  `resizeStep` set the limits and the step, `storageKey` remembers the width, and `(resized)` emits it. The handle is
+  `data-part="side-panel-resize"`. A panel without `resizable` is unchanged.
+- **Splitter:** Enter or Space on the divider opens its menu, so a size with a name can be picked from the keyboard.
+- **Docs:** a Scaffold your app guide in Get started: the app shell on a route, the menu in a file of its own, adding a
+  feature, an app without a footer or a sidebar, your own header, and replacing a layout an app already has.
+- **Docs:** a Check every page guide: a Playwright script to copy that opens each page in your menu at desktop and phone size, takes
+  a screenshot of it and catches common problems, with more checks to pick from and the setup for a coding agent.
+
+### Changed
+
+- **Table:** a stream of row updates costs by what it changes, and no longer by the length of the list. Rows put in with `setRow`
+  or `setRows` no longer make the table source copy the whole list for the rows it draws, and the rows on screen are measured only
+  when other rows are drawn. The checkbox that selects every row reads the rows' keys once, not the whole list at every change.
+- **Table source:** in a list of 1,024 rows or more whose keys are whole numbers close together, such as ids, the first row put in
+  finds its place sooner. A list with any other keys works as before.
+
+### Fixed
+
+- **Number box, money box and bullet list:** a value your code sets after the user typed is no longer reported as the user's
+  change. `committed` fires as the user leaves only for a change of theirs that still stands. A change typed after your code set
+  the value is compared with that value.
+- **App shell:** on a phone, an app with a dock and no footer links or footer content no longer shows an empty strip at the foot
+  of the menu.
+
 ## 0.12.1 — 2026-12-29
 
 A correction of the Table performance guide's numbers. No component changes.

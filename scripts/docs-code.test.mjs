@@ -91,6 +91,18 @@ const PAGES = [
     'const wrong: number = TABS[0].label;',
     FENCE,
   ),
+  page(
+    'folder-above.md',
+    '<!-- code',
+    "// in '../src/menu'",
+    'export declare const MENU: string[];',
+    '-->',
+    `${FENCE}ts`,
+    "import { MENU } from '../src/menu';",
+    'const first: string = MENU[0];',
+    'const wrong: number = MENU[0];',
+    FENCE,
+  ),
   page('no-member.md', `${FENCE}html`, '<planted-tabs [tabs]="rows" />', FENCE),
   page('other.md', `${FENCE}sh`, 'npm install', FENCE),
 ];
@@ -98,10 +110,11 @@ const PAGES = [
 describe("the pages' code", () => {
   it('refuses each block that does not compile, on its line of its page, and passes the rest', () => {
     const fences = PAGES.flatMap((each) => codeFences(each).fences);
-    assert.equal(fences.length, 10, 'every ts and html fence, and no other');
+    assert.equal(fences.length, 11, 'every ts and html fence, and no other');
     const found = compileFences(fences, { root, entries: { '@planted/kit': typings }, parts: [['@planted/kit', ['PlantedTabs']]] });
     const at = Object.fromEntries(found.map(({ path, line, message }) => [`${path}:${line}`, message]));
     assert.deepEqual(Object.keys(at).sort(), [
+      'folder-above.md:8',
       'itself.md:3',
       'missing-input.md:2',
       'misspelled.md:2',

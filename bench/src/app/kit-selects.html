@@ -1,0 +1,23 @@
+<div class="h-[600px] w-[1200px] bg-base-100" nasTableScroll [nasTableScrollFill]="false" tabindex="0" aria-label="Rows">
+  <table class="table table-fixed" [style.width.px]="width" [nasTable]="list">
+    <thead nasStickyHeader>
+      <tr>
+        @for (column of columns; track column.key) {
+          <th [style.width.px]="column.width" [nasColumnSort]="column.key">{{ column.label }}</th>
+        }
+      </tr>
+    </thead>
+    <tbody [nasVirtualRows]="list" #shown="nasVirtualRows">
+      @for (row of shown.rows(); track row.id) {
+        <tr class="h-12" [nasTableRow]="row.id" [attr.data-n]="row.n">
+          <td class="truncate">{{ row.n }}</td>
+          <td class="truncate">{{ row.name }}</td>
+          <td><nas-select label="Status" [options]="statuses" [value]="row.status" /></td>
+          <td><nas-select label="Owner" [options]="owners" [value]="row.owner" /></td>
+          <td><nas-select label="Next status" [options]="statuses" [value]="row.status" /></td>
+          <td><nas-select label="Reviewer" [options]="owners" [value]="row.owner" /></td>
+        </tr>
+      }
+    </tbody>
+  </table>
+</div>

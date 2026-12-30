@@ -12,8 +12,8 @@ export interface Case {
   /** How many rows the page holds. */
   readonly rows: number;
   readonly columns: number;
-  /** Plain values in the cells, or an Angular component in two of the columns. */
-  readonly cells: 'text' | 'components';
+  /** Plain values in the cells, an Angular component in two of the columns, or a select of the kit in four of them. */
+  readonly cells: 'text' | 'components' | 'selects';
   /** Every row 48 px tall, or rows of three heights. */
   readonly heights: 1 | 3;
   /** The kit's table with its virtual rows, or with every row drawn. */
@@ -41,7 +41,7 @@ export const CASE: Case = {
   list: asked.get('list') === 'server' ? 'server' : 'rows',
   rows: count('rows', 5000),
   columns: Math.max(1, count('columns', 6)),
-  cells: asked.get('cells') === 'components' ? 'components' : 'text',
+  cells: asked.get('cells') === 'components' ? 'components' : asked.get('cells') === 'selects' ? 'selects' : 'text',
   heights: asked.get('heights') === '3' ? 3 : 1,
   windowed: asked.get('window') !== 'off',
   api: asked.get('api') ?? '',

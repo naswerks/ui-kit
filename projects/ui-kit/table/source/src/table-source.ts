@@ -1,5 +1,6 @@
 import { computed, signal, type Signal, type WritableSignal } from '@angular/core';
 import { NasRowExpansion } from '@naswerks/ui-kit/record-grid';
+import { placesOf, type Places } from './places';
 
 /** How a long list is shown: `pages`, `append` or `blocks`. */
 export type NasTableMode = 'pages' | 'append' | 'blocks';
@@ -235,6 +236,11 @@ export class NasTableSource<Row, K = string, F = unknown> {
   readonly rows: Signal<readonly Row[]>;
   /** How many places the list has: one for each row in `rows`, or in `blocks` mode one for each row of the whole list. */
   readonly placeCount: Signal<number>;
+  // What `rows` gives is a page's to keep, so a row put in afterwards goes into a copy of it. This list is the source's own: a row
+  // put in place of another with its key is written into it as long as no page has read `rows` since, so a reader here reads a
+  // length, a row or the rows of a window and lets go. It tells its readers of every row put in, where `rows` gives a new list.
+  /** The rows as the source holds them, for the kit's own parts: never kept from one change to the next. */
+  readonly ɵheld: Signal<readonly Row[]>;
   /** The position of the first row on screen, counted from 0. */
   readonly start = this.startHeld.asReadonly();
   /** The number of rows in the whole list, or null if it's unknown. */
@@ -259,7 +265,7 @@ export class NasTableSource<Row, K = string, F = unknown> {
   readonly selection = computed<NasTableSelection<K>>(() => {
     const held = this.selectionHeld();
     if (!this.options.locked) return held;
-    const onHand = [...this.rows(), ...this.childRows().values()];
+    const onHand = [...this.ɵheld(), ...this.childRows().values()];
     const locked = new Set(onHand.filter((row) => this.lockReason(row) !== null).map((row) => this.keyOf(row)));
     if (locked.size === 0) return held;
     return held.matching
@@ -298,18 +304,30 @@ export class NasTableSource<Row, K = string, F = unknown> {
   private readonly places = computed(() => {
     const rows = this.held();
     if (this.placesKept?.rows === rows) return this.placesKept.places;
-    const places = new Map<K, number>();
-    for (let at = 0; at < rows.length; at += 1) places.set(this.keyOf(rows[at]!), at);
-    return places;
+    return placesOf(rows, (row) => this.keyOf(row));
   });
   /** The places of the rows a row was put into: the same keys in the same order, so the same places. */
-  private placesKept: { readonly rows: readonly Row[]; readonly places: Map<K, number> } | null = null;
+  private placesKept: { readonly rows: readonly Row[]; readonly places: Places<K> } | null = null;
   /** The rows on screen as the source holds them. Read only for what a row put in place of another with its key leaves as it was. */
   private readonly held: Signal<readonly Row[]>;
   // A list of the page's rows that `swap` made and nothing outside has read yet is the source's alone: the next row is put into
   // it, so a burst of changed rows copies the list once and not once for each.
   /** The page's rows as `swap` last made them, until `rows` is read. */
   private own: Row[] | null = null;
+  /** The keys of the rows on screen, in their order: the same for as long as rows are only put in place of others with their keys. */
+  private readonly heldKeys = computed(() => this.held().map((row) => this.keyOf(row)));
+  // Read by the box that picks every row. Without a rule for locks it is the keys alone, so a row put in costs it nothing.
+  /** The keys of the rows on screen that can be picked: every one, less the locked ones where the list has a rule for locks. */
+  readonly ɵpickable = computed<readonly K[]>(() => {
+    const keys = this.heldKeys();
+    if (!this.options.locked) return keys;
+    const rows = this.ɵheld();
+    return keys.filter((_, at) => this.lockReason(rows[at]!) === null);
+  });
+  /** Counts the times rows were written into `own` where it stood, which makes no new list: `ɵheld` tells its readers by it. */
+  private readonly puts = signal(0);
+  /** Whether `ɵheld`'s readers were told of a row written into `own` and have not read it since. */
+  private told = false;
   /** Blocks mode: each row's place in the whole list, by key. A row two pages hold stands where the page read last has it. */
   private readonly spots = computed(() => {
     const spots = new Map<K, number>();
@@ -382,7 +400,16 @@ export class NasTableSource<Row, K = string, F = unknown> {
       if (rows === this.own) this.own = null;
       return rows;
     });
-    this.placeCount = computed(() => (this.mode === 'blocks' ? this.extent() : this.rows().length));
+    this.ɵheld = computed(
+      () => {
+        this.puts();
+        this.told = false;
+        return this.held();
+      },
+      // The same list holds another row after a put: every reading is a new one.
+      { equal: () => false },
+    );
+    this.placeCount = computed(() => (this.mode === 'blocks' ? this.extent() : this.held().length));
   }
 
   // ── Asking ─────────────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -731,12 +758,12 @@ export class NasTableSource<Row, K = string, F = unknown> {
   /** Returns the row with this key, if it's in `rows`. */
   rowOf(key: K): Row | undefined {
     const at = this.places().get(key);
-    return at === undefined ? undefined : this.rows()[at];
+    return at === undefined ? undefined : this.ɵheld()[at];
   }
 
   /** Returns the row at a place in the list, or undefined if it isn't loaded. */
   rowAt(index: number): Row | undefined {
-    if (this.mode !== 'blocks') return this.rows()[index];
+    if (this.mode !== 'blocks') return this.ɵheld()[index];
     const size = this.laid || this.sizeHeld();
     const start = Math.floor(index / size) * size;
     const row = this.blocks().get(start)?.rows[index - start];
@@ -790,7 +817,7 @@ export class NasTableSource<Row, K = string, F = unknown> {
     }
     const keys = new Set(selection.keys);
     const except = new Set(selection.except);
-    for (const row of this.rows()) {
+    for (const row of this.held()) {
       if (this.lockReason(row) !== null) continue;
       const key = this.keyOf(row);
       except.delete(key);
@@ -873,10 +900,16 @@ export class NasTableSource<Row, K = string, F = unknown> {
         rows ??= [...shown];
         rows[at] = row;
       }
-      if (rows) {
-        this.placesKept = { rows, places };
-        this.own = rows;
-        if (rows !== shown) this.pageRows.set(rows);
+      if (rows !== shown) {
+        if (rows) {
+          this.placesKept = { rows, places };
+          this.own = rows;
+          this.pageRows.set(rows);
+        }
+      } else if (!this.told) {
+        // One telling for all the rows put in until a reader has read them.
+        this.told = true;
+        this.puts.update((count) => count + 1);
       }
     } else if (this.mode === 'append') {
       this.slots.update((slots) => slots.map((slot) => (slot && put.has(this.keyOf(slot.row)) ? { ...slot, row: now(slot.row) } : slot)));
@@ -938,7 +971,7 @@ export class NasTableSource<Row, K = string, F = unknown> {
     if (total !== null && at > this.listAt && (onScreen || told)) this.totalHeld.set(Math.max(0, total - 1));
     if (place >= 0) for (const asked of this.listAsks()) if (asked.start > place && asked.sent < at) asked.shift += 1;
     if (!this.sure(onScreen, slot?.at) || this.listAsks().length > 0) void this.readAgain();
-    if (onScreen && this.rows().length === 0) this.refill();
+    if (onScreen && this.held().length === 0) this.refill();
   }
 
   /** Whether the list is known to be as the server has it, less the row just taken out. */
@@ -985,7 +1018,8 @@ export class NasTableSource<Row, K = string, F = unknown> {
 
   /** Rows are about to leave, or to change: the locks they have now stay in the selection, so none of them comes back into the pick. */
   private keepLocks(): void {
-    this.selectionHeld.set(this.selection());
+    // With no rule for locks the selection is what is held already.
+    if (this.options.locked) this.selectionHeld.set(this.selection());
   }
 
   /** A page size a host or a person asks for, as a whole number from 1 to the `maxCount` option. */
@@ -1148,7 +1182,7 @@ export class NasTableSource<Row, K = string, F = unknown> {
    * it, and fails as it would.
    */
   private turnTo(start: number): Promise<void> {
-    const question = this.rows().length === 0 || this.outdated();
+    const question = this.held().length === 0 || this.outdated();
     this.cancel((asked) => asked.what === 'rows');
     return this.ask(start, this.sizeHeld(), question ? 'query' : 'page');
   }
@@ -1190,7 +1224,7 @@ export class NasTableSource<Row, K = string, F = unknown> {
 
   private ask(start: number, count: number, purpose: Purpose): Promise<void> {
     this.started = true;
-    const drawn = this.rows().length > 0;
+    const drawn = this.held().length > 0;
     // The whole of what is shown is asked for now: what waited to be read once more is.
     if (this.again && (purpose === 'query' || purpose === 'page' || purpose === 'refresh')) {
       this.again.end();
@@ -1289,11 +1323,13 @@ export class NasTableSource<Row, K = string, F = unknown> {
       this.totalHeld.set(total);
     }
     if (this.mode === 'pages') {
+      // Made here from the answer's rows and read by nothing yet: the first row put in is written into it, with no copy.
+      this.own = rows as Row[];
       this.pageRows.set(rows);
       this.startHeld.set(rows.length > 0 ? asked.start : 0);
     } else if (this.mode === 'blocks') this.placeBlocks(asked, heard);
     else this.place(asked, rows, answer.rows.length);
-    this.stateHeld.set(this.rows().length > 0 ? 'ready' : 'empty');
+    this.stateHeld.set(this.held().length > 0 ? 'ready' : 'empty');
     if (this.failures().length > 0) this.forgive(asked, new Set(rows.map((row) => this.keyOf(row))));
     // The rows shown may stand where this answer brought none.
     if (this.mode === 'blocks') this.readBlocks();
@@ -1470,7 +1506,7 @@ export class NasTableSource<Row, K = string, F = unknown> {
     }
     if (asked.what !== 'rows') return;
     if (asked.purpose === 'more') this.tailHeld.set('error');
-    if (asked.purpose === 'query' && !(this.options.keepRowsOnError && this.rows().length > 0)) {
+    if (asked.purpose === 'query' && !(this.options.keepRowsOnError && this.held().length > 0)) {
       this.keepLocks();
       this.pageRows.set([]);
       this.slots.set([]);

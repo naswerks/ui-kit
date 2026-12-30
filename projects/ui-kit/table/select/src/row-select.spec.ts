@@ -1,7 +1,9 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { NasTableRow } from '@naswerks/ui-kit/table/row';
 import { NasTable, tableSource } from '@naswerks/ui-kit/table/source';
 import { treeRows } from '@naswerks/ui-kit/table/tree';
+import { NasVirtualRows } from '@naswerks/ui-kit/table/virtual-rows';
 import { memorySource, settleTable, testPeople, type TestPerson } from '../../../test-support/table';
 import { NasRowSelect, NasRowSelectAll } from './row-select';
 
@@ -29,6 +31,33 @@ import { NasRowSelect, NasRowSelectAll } from './row-select';
 })
 class Host {
   readonly source = memorySource(testPeople(25), { locked: (row) => (row.id === 'p1' ? 'The owner stays' : null) }).source;
+}
+
+@Component({
+  imports: [NasTable, NasTableRow, NasVirtualRows, NasRowSelect, NasRowSelectAll],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  template: `
+    <table class="table" [nasTable]="source">
+      <thead>
+        <tr>
+          <th><input type="checkbox" class="checkbox" nasRowSelectAll /></th>
+          <th>Name</th>
+        </tr>
+      </thead>
+      <tbody [nasVirtualRows]="source" #shown="nasVirtualRows">
+        @for (row of shown.rows(); track row.id) {
+          <tr [nasTableRow]="row.id">
+            <td><input type="checkbox" class="checkbox" [nasRowSelect]="row.id" [attr.aria-label]="'Select ' + row.name" /></td>
+            <td>{{ row.name }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  `,
+})
+class StreamHost {
+  readonly source = memorySource(testPeople(500), { pageSize: 500, locked: (row) => (row.team === 'Held' ? 'Held by its team' : null) })
+    .source;
 }
 
 @Component({
@@ -137,5 +166,30 @@ describe('row select', () => {
     source.selectMatching();
     await settleTable(fixture);
     expect([ticked(), source.selectedCount()], 'all matching').toEqual([['Select p0', 'Select p8', 'Select p1'], 2]);
+  });
+
+  it('under rows put in one after another, the box for every row reads their keys once and copies no list; a row a put locks is no longer one to pick', async () => {
+    const fixture = TestBed.createComponent(StreamHost);
+    await settleTable(fixture);
+    const el = fixture.nativeElement as HTMLElement;
+    const source = fixture.componentInstance.source;
+    const far = source.rowAt(400)!;
+    source.setRow({ ...far, name: 'Far' });
+    await settleTable(fixture);
+    const own = source.ɵheld();
+    for (let turn = 1; turn <= 3; turn += 1) {
+      source.setRow({ ...far, name: `Far ${turn}` });
+      await settleTable(fixture);
+      expect(source.ɵheld(), `turn ${turn}: the box read no list of the page's`).toBe(own);
+    }
+    all(el).click();
+    await settleTable(fixture);
+    expect([source.selectedCount(), all(el).checked, all(el).indeterminate]).toEqual([500, true, false]);
+
+    source.setRow({ ...far, team: 'Held' });
+    await settleTable(fixture);
+    expect(source.lockOf(far.id)).toBe('Held by its team');
+    expect([all(el).checked, all(el).indeterminate], 'every row that can still be picked is').toEqual([true, false]);
+    expect(source.ɵheld(), 'and that put copied no list either').toBe(own);
   });
 });

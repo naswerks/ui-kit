@@ -1,7 +1,8 @@
 <dialog #dialog class="modal" [class.modal-start]="side() === 'start'" [class.modal-end]="side() === 'end'"
         [class.pointer-events-none]="!modal()" [class.bg-transparent]="!modal()" [nasTestId]="testId()" [nasLabelledBy]="band.headingId"
         [attr.data-side]="side()" (close)="onClosed()">
-  <div class="modal-box pointer-events-auto flex max-w-full flex-col overflow-hidden p-0 shadow-xl" [class]="widthClass()" data-part="side-panel">
+  <div #box class="modal-box pointer-events-auto flex max-w-full flex-col overflow-hidden p-0 shadow-xl" [class]="widthClass()" [class.relative]="resizable()"
+       [attr.id]="resizable() ? band.headingId + '-panel' : null" [style.--nas-side-panel-width]="ownWidth()" data-part="side-panel">
     <nas-modal-band #band [heading]="heading()" [context]="context()" [level]="level()" [testId]="testId()" (dismiss)="close()">
       <ng-container ngProjectAs="[band-icon]"><ng-content select="[panel-icon]" /></ng-container>
       <ng-container ngProjectAs="[band-badges]"><ng-content select="[panel-badges]" /></ng-container>
@@ -11,6 +12,33 @@
       <ng-content />
     </div>
     <div class="modal-action mt-0 px-6 pb-4 empty:hidden max-md:px-4" data-part="side-panel-actions"><ng-content select="[panel-actions]" /></div>
+    @if (resizable()) {
+      <!-- The inner edge, the one that faces the page: a separator a person moves, its value the panel's width in pixels. After
+           the panel's own content, so it is the last Tab stop. Below md the panel is as wide as the screen, and there is none -->
+      <div
+        role="separator"
+        tabindex="0"
+        class="group absolute inset-y-0 flex w-2 cursor-col-resize touch-none select-none justify-center focus-visible:outline-none max-md:hidden"
+        [class.start-0]="side() === 'end'"
+        [class.end-0]="side() === 'start'"
+        aria-orientation="vertical"
+        [attr.aria-valuenow]="now()"
+        [attr.aria-valuemin]="least()"
+        [attr.aria-valuemax]="mostSaid()"
+        [nasControls]="band.headingId + '-panel'"
+        [attr.aria-label]="resizeName"
+        [nasTestId]="resizeId()"
+        data-part="side-panel-resize"
+        (keydown)="onResizeKeydown($event)"
+        (click)="onResizeClick($event)"
+        (pointerdown)="onResizeDown($event)"
+        (pointermove)="onResizeMove($event)"
+        (pointerup)="onResizeUp($event)"
+        (pointercancel)="onResizeUp($event)"
+      >
+        <div class="h-full w-0.5 rounded-full group-hover:bg-primary group-focus-visible:bg-primary"></div>
+      </div>
+    }
   </div>
   @if (modal()) {
     <!-- The backdrop is the pointer's way out; the keyboard has the close mark and Escape, so it is no Tab stop and no second Close -->

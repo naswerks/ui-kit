@@ -1,3 +1,4 @@
+import { computed } from '@angular/core';
 import { tableSource, type NasTableAnswer, type NasTableOptions, type NasTableRequest } from './table-source';
 
 interface Person {
@@ -440,6 +441,56 @@ describe('the table source', () => {
         .map((row) => row.name)
         .slice(0, 5),
     ).toEqual(['Person 0', 'First again', 'Third', 'Fourth', 'Fifth']);
+  });
+
+  it("the kit's own readers are told of each row put in, and no list is copied for them while no page reads it", async () => {
+    const { source, calls } = make();
+    source.attach();
+    const brought = people(0, 10);
+    calls[0]!.answer(brought, 30);
+    await settle();
+    let read = 0;
+    const second = computed(() => {
+      read += 1;
+      return source.ɵheld()[1]!.name;
+    });
+    expect([second(), read]).toEqual(['Person 1', 1]);
+    const own = source.ɵheld();
+    expect(own, "the list is the source's own, made from the rows the answer brought").not.toBe(brought);
+    source.setRow({ id: 'p1', name: 'First' });
+    expect(source.ɵheld(), 'the first row put in goes into it').toBe(own);
+    expect([second(), read]).toEqual(['First', 2]);
+    source.setRow({ id: 'p1', name: 'First again' });
+    source.setRow({ id: 'p2', name: 'Second' });
+    expect(source.ɵheld(), 'and so does every further row').toBe(own);
+    expect([second(), read], 'a reader is told, and reads once for the two').toEqual(['First again', 3]);
+    expect([source.rowAt(2)!.name, source.rowOf('p2')!.name, source.placeCount(), source.indexOf('p2')]).toEqual([
+      'Second',
+      'Second',
+      10,
+      2,
+    ]);
+    expect(brought[1]!.name, 'the rows the answer brought are as they were').toBe('Person 1');
+
+    // A page reads the list: it is the page's from then on, and the next row put in goes into another.
+    const kept = source.rows();
+    expect(kept).toBe(own);
+    source.setRow({ id: 'p3', name: 'Third' });
+    expect(source.ɵheld()).not.toBe(kept);
+    expect([kept[3]!.name, source.ɵheld()[3]!.name, source.rows()[3]!.name, second()]).toEqual([
+      'Person 3',
+      'Third',
+      'Third',
+      'First again',
+    ]);
+
+    // The list a refresh brings is the source's own again.
+    void source.refresh();
+    calls[1]!.answer(people(0, 10, ' read again'), 30);
+    await settle();
+    const again = source.ɵheld();
+    source.setRow({ id: 'p4', name: 'Fourth' });
+    expect([source.ɵheld() === again, source.rowOf('p4')!.name, source.rowOf('p3')!.name]).toEqual([true, 'Fourth', 'Person 3 read again']);
   });
 
   it('a list read after a row was put in shows the row as the server has it, and one read before it keeps the row put in', async () => {

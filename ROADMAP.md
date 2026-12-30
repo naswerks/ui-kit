@@ -15,7 +15,6 @@ What the kit doesn't have yet. An item leaves the list in the release that adds 
 - **Breadcrumbs that collapse in the middle** when they are longer than the line.
 - **Tables that fold on a phone.** Today a wide table scrolls sideways in its box.
 - **A limit on how many toasts show at once.**
-- **A side panel that users can resize.** Today it has four fixed widths.
 - **A time picker, and a date picker that takes a time.** Today a time is the browser's own input, which looks different in each
   browser.
 - **An action at the end of a select's or a combobox's list,** such as "Create new".
@@ -49,4 +48,4 @@ What the kit doesn't have yet. An item leaves the list in the release that adds 
 - **Test harnesses on the CDK's `ComponentHarness`,** alongside the functions of the
   [testing entry](docs/components/utilities/testing.md). Under consideration.
 - **Helpers for end-to-end tests,** alongside the ones for unit tests. Today [Testing](docs/guide/usage/testing.md) says what to
-  find and what to wait for.
+  find and what to wait for, and [Check every page](docs/guide/usage/check-every-page.md) has a script to copy.

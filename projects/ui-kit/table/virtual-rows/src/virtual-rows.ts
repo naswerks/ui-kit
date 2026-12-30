@@ -70,8 +70,16 @@ function sameWindow(a: NasVirtualWindow, b: NasVirtualWindow): boolean {
 
 /** Whether two lists hold rows of the same keys in the same order: a row put in place of another with its key moves nothing. */
 function sameOrder<Row>(a: readonly Row[], b: readonly Row[], keyOf: (row: Row) => string): boolean {
+  if (a === b) return true;
   if (a.length !== b.length) return false;
   for (let at = 0; at < a.length; at += 1) if (a[at] !== b[at] && keyOf(a[at]!) !== keyOf(b[at]!)) return false;
+  return true;
+}
+
+/** Whether two maps hold the same keys at the same places. */
+function samePlaces(a: ReadonlyMap<string, number>, b: ReadonlyMap<string, number>): boolean {
+  if (a.size !== b.size) return false;
+  for (const [key, at] of a) if (b.get(key) !== at) return false;
   return true;
 }
 
@@ -158,7 +166,9 @@ export class NasVirtualRows<Row = unknown, K = unknown, F = unknown> {
     const given = this.nasVirtualRows();
     if (given instanceof NasTableSource) {
       const source = given as NasTableSource<Row, K, F>;
-      const rows = source.rows();
+      // The source's own list, read anew at every change and never kept: reading `rows` would have the source copy the whole
+      // list for the next row put in, so a stream of changed rows would cost by the length of the list.
+      const rows = source.ɵheld();
       const blocks = source.mode === 'blocks';
       const from = source.mode === 'pages' ? source.start() : 0;
       const keyOf = (row: Row): string => String(source.keyFor(row));
@@ -282,6 +292,14 @@ export class NasVirtualRows<Row = unknown, K = unknown, F = unknown> {
     return held!.at < first ? [row, ...shown] : [...shown, row];
   });
 
+  /** The keys of the rows drawn, in their order: the same for as long as rows are only put in place of others with their keys. */
+  private readonly drawnKeys = computed(() => {
+    const list = this.list();
+    return this.rows()
+      .map((row) => list.keyOf(row))
+      .join('\n');
+  });
+
   /** The places near the screen whose rows are not on hand: drawn as placeholder rows, before and after the rows that are. */
   protected readonly waiting = computed(() => {
     if (this.printing()) return { before: [], after: [] };
@@ -291,22 +309,26 @@ export class NasVirtualRows<Row = unknown, K = unknown, F = unknown> {
   });
 
   /** The place of each row drawn, by its key as text. */
-  private readonly shown = computed(() => {
-    const list = this.list();
-    const places = new Map<string, number>();
-    if (this.printing()) {
-      list.each((row, at) => places.set(list.keyOf(row), at));
+  private readonly shown = computed(
+    () => {
+      const list = this.list();
+      const places = new Map<string, number>();
+      if (this.printing()) {
+        list.each((row, at) => places.set(list.keyOf(row), at));
+        return places;
+      }
+      const { first, last, held } = this.window();
+      const put = (at: number): void => {
+        const row = list.at(at);
+        if (row !== undefined) places.set(list.keyOf(row), at);
+      };
+      for (let at = first; at < last; at += 1) put(at);
+      if (held) put(held.at);
       return places;
-    }
-    const { first, last, held } = this.window();
-    const put = (at: number): void => {
-      const row = list.at(at);
-      if (row !== undefined) places.set(list.keyOf(row), at);
-    };
-    for (let at = first; at < last; at += 1) put(at);
-    if (held) put(held.at);
-    return places;
-  });
+      // The same rows at the same places are one answer: what reads it is not told of a row put in place of another with its key.
+    },
+    { equal: samePlaces },
+  );
 
   constructor() {
     const destroyRef = inject(DestroyRef);
@@ -334,9 +356,11 @@ export class NasVirtualRows<Row = unknown, K = unknown, F = unknown> {
       const columns = [...(head?.rows[0]?.cells ?? [])].reduce((sum, cell) => sum + cell.colSpan, 0);
       this.columnsHeld.set(Math.max(1, columns));
     });
-    // Each drawn row's height, from its top to the next row's top, so an open row below it counts in its height.
+    // Each drawn row's height, from its top to the next row's top, so an open row below it counts in its height. Measured when
+    // other rows are drawn, never for a row put in place of another with its key: that draws the same rows, and a row it makes
+    // taller resizes the part, which the observer below hears.
     afterRenderEffect(() => {
-      this.rows();
+      this.drawnKeys();
       this.drawn();
       this.placeHeld();
       this.measure();

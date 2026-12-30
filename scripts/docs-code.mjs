@@ -134,7 +134,8 @@ export function compileFences(fences, { root, entries, parts }) {
   const folder = join(root, 'docs-code').split('\\').join('/');
   const files = new Map();
   fences.forEach((fence, i) => {
-    for (const [name, lines] of Object.entries(filesOf(fence, parts))) files.set(`${folder}/${i}/${name}`, { fence, lines });
+    for (const [name, lines] of Object.entries(filesOf(fence, parts)))
+      files.set(posix.join(folder, `${i}`, 'page', name), { fence, lines });
   });
   const folders = new Set([...files.keys()].flatMap((file) => file.split('/').map((_, i, all) => all.slice(0, i).join('/'))));
   const textOf = (file) =>

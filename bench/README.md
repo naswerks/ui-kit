@@ -99,6 +99,7 @@ Local rows: an array in the browser.
 | L11 | Memory, the rows left out                               | 100,000 and 1,000,000 rows                                                  | MB the grid adds to the JavaScript heap and the buffers of its arrays, after a forced collection     |
 | L12 | JavaScript added to an app, gzipped                     | every table entry; AG Grid's needed modules                                 | kB over an empty Angular application                                                                 |
 | L13 | A stream of updates: 1,000, 10,000 and 100,000 a second | 100,000 rows; 10,000 a second into 1,000,000 rows                           | processor ms a frame, script and layout apart; the rows put in a second; ms until the last one shows |
+| L14 | Four selects in every row                               | 10,000 rows, the kit's select in four cells of each                         | processor ms a frame                                                                                 |
 
 Server rows: a GraphQL server in this folder (`run/lib/server.mjs`), 50 ms away, with 100,000 rows and at most 200 rows a request.
 It serves the list the way a HotChocolate server does, in both paging shapes, each with `where` and `order`: by offset
