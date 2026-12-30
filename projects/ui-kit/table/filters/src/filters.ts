@@ -19,16 +19,48 @@ import { NasTable, type NasTableSource } from '@naswerks/ui-kit/table/source';
 /** The filters of a table, one value per column. */
 export type NasColumnFilters = Readonly<Record<string, unknown>>;
 
-/** Whether a filter value filters anything: an empty text, an empty list, `null` and `undefined` do not. */
+/**
+ * A column's filter as a range: the values from `from` up to `to`, both included. Leave one out for a range that is open at that
+ * end. The ends are numbers, or texts that sort the way their values do, such as dates written `2026-03-31`.
+ */
+export interface NasFilterRange {
+  readonly from?: number | string | null;
+  readonly to?: number | string | null;
+}
+
+/** The end of a range a control holds. */
+export type NasFilterBound = 'from' | 'to';
+
+const isEnd = (end: unknown): end is number | string =>
+  (typeof end === 'number' && !Number.isNaN(end)) || (typeof end === 'string' && end.trim() !== '');
+
+/** Whether a filter value is a range: an object written as one, holding nothing but `from` and `to`. */
+function isRange(value: unknown): value is NasFilterRange {
+  if (typeof value !== 'object' || value === null || Array.isArray(value)) return false;
+  const made: unknown = Object.getPrototypeOf(value);
+  return (made === Object.prototype || made === null) && Object.keys(value).every((key) => key === 'from' || key === 'to');
+}
+
+/** Whether a filter value filters anything: an empty text, an empty list, a range with no end, `null` and `undefined` do not. */
 function isSet(value: unknown): boolean {
   if (value === null || value === undefined) return false;
   if (typeof value === 'string') return value.trim().length > 0;
   if (Array.isArray(value)) return value.length > 0;
+  if (isRange(value)) return isEnd(value.from) || isEnd(value.to);
   return true;
 }
 
-/** A filter value as its slot shows it: nothing for one that filters nothing. */
-const shownAs = (value: unknown): string => (isSet(value) ? String(value) : '');
+/** A range in signs every language reads: `10 – 50`, `≥ 10`, `≤ 50`. */
+function rangeWords(range: NasFilterRange): string {
+  if (isEnd(range.from) && isEnd(range.to)) return `${range.from} – ${range.to}`;
+  return isEnd(range.from) ? `≥ ${range.from}` : `≤ ${range.to}`;
+}
+
+/** A filter value as a control shows it: nothing for one that filters nothing, and of a range the end the control holds. */
+function shownAs(value: unknown, bound: NasFilterBound | null = null): string {
+  if (bound) return isRange(value) && isEnd(value[bound]) ? String(value[bound]) : '';
+  return isSet(value) && !isRange(value) ? String(value) : '';
+}
 
 /** Sets one filter and keeps the others. An empty value removes the filter. */
 export function setColumnFilter(source: NasTableSource<unknown, unknown, NasColumnFilters>, key: string, value: unknown): Promise<void> {
@@ -38,27 +70,58 @@ export function setColumnFilter(source: NasTableSource<unknown, unknown, NasColu
   return source.setFilter(current);
 }
 
-/** Whether a row's value passes one column's filter: a text it contains, a list it is in, any other value it equals. No value passes none. */
+/** Whether a value is at or past one end of a range: numbers by their size, a date by its time, anything else as texts sort. */
+function within(cell: unknown, end: number | string, past: -1 | 1): boolean {
+  if (typeof end === 'number') {
+    const size = cell instanceof Date ? cell.getTime() : typeof cell === 'number' ? cell : Number(cell);
+    return !Number.isNaN(size) && (past === 1 ? size >= end : size <= end);
+  }
+  const text = cell instanceof Date ? cell.toISOString() : String(cell);
+  return past === 1 ? text >= end : text <= end;
+}
+
+/**
+ * Whether a row's value passes one column's filter: a text it contains, a list it is in, a range it lies in, any other value it
+ * equals. No value passes none.
+ */
 function passes(cell: unknown, value: unknown): boolean {
   if (cell === null || cell === undefined) return false;
   if (typeof value === 'string') return String(cell).toLowerCase().includes(value.trim().toLowerCase());
   if (Array.isArray(value)) return (value as readonly unknown[]).some((item) => String(item) === String(cell));
+  if (isRange(value)) return (!isEnd(value.from) || within(cell, value.from, 1)) && (!isEnd(value.to) || within(cell, value.to, -1));
   return cell === value;
 }
 
+/** The options for `matchColumnFilters`. */
+export interface NasMatchColumnFiltersOptions<Row> {
+  /** Returns a row's value for a column. By default, the row's property under the column's key. */
+  value?(row: Row, key: string): unknown;
+  /**
+   * Your own rule for a column, by its key: return whether the row passes the column's filter. It is asked only when the column
+   * has a filter, and takes the place of the kit's rule for that column.
+   */
+  readonly columns?: Readonly<Record<string, (cell: unknown, filter: unknown, row: Row) => boolean>>;
+}
+
 // The filter function of `localRows` for the filter a column's slot and `setColumnFilter` write, so that header filters work over an
-// array with no code of the page's. A column's value is the row's property under the column's key.
+// array with no code of the page's. A column's value is the row's property under the column's key, unless the page says how to read it.
 /**
  * Returns a `filter` for `localRows` that keeps the rows matching every column filter.
  *
  * A text matches a value that contains it, ignoring case and the spaces around the text. A list matches a value that is one of its
- * items. A number or boolean matches a value equal to it. A row with no value in a filtered column doesn't match.
+ * items. A range (`{ from, to }`) matches a value from `from` up to `to`. A number or boolean matches a value equal to it. A row
+ * with no value in a filtered column doesn't match. `columns` gives a column a rule of your own, and `value` says how a row's value
+ * is read.
  */
-export function matchColumnFilters<Row>(): (row: Row, filter: NasColumnFilters) => boolean {
+export function matchColumnFilters<Row>(options: NasMatchColumnFiltersOptions<Row> = {}): (row: Row, filter: NasColumnFilters) => boolean {
+  const read = options.value ?? ((row: Row, key: string): unknown => (row as Record<string, unknown> | null | undefined)?.[key]);
   return (row, filter) =>
-    Object.entries(filter).every(
-      ([key, value]) => !isSet(value) || passes((row as Record<string, unknown> | null | undefined)?.[key], value),
-    );
+    Object.entries(filter).every(([key, value]) => {
+      if (!isSet(value)) return true;
+      const cell = read(row, key);
+      const own = options.columns?.[key];
+      return own ? own(cell, value, row) : passes(cell, value);
+    });
 }
 
 /**
@@ -66,6 +129,8 @@ export function matchColumnFilters<Row>(): (row: Row, filter: NasColumnFilters) 
  *
  * Typing waits
  * for a pause before the list is asked again; a pick asks at once. Outside the table, name the source with `nasColumnFilterOf`.
+ * With `nasColumnFilterBound` the control holds one end of a range, so two controls on one key filter from a value up to another:
+ * a number input writes a number, any other control its text.
  */
 @Directive({
   selector: 'input[nasColumnFilter], select[nasColumnFilter]',
@@ -78,6 +143,8 @@ export class NasColumnFilter {
   readonly nasColumnFilterOf = input<NasTableSource<unknown, unknown, NasColumnFilters> | null>(null);
   /** How long to wait after the last key before the table reloads, in milliseconds. @default 300 */
   readonly nasColumnFilterDelay = input(300);
+  /** The end of a range this control holds: `from` or `to`. With `null`, the control holds the whole filter. @default null */
+  readonly nasColumnFilterBound = input<NasFilterBound | null>(null);
 
   private readonly control = inject<ElementRef<HTMLInputElement | HTMLSelectElement>>(ElementRef).nativeElement;
   private readonly table = inject(NasTable, { optional: true });
@@ -92,8 +159,9 @@ export class NasColumnFilter {
     // The control shows the column's value, set from the filter (a chip removed, Clear all) as well as typed.
     effect(() => {
       const value = this.source()?.filter()?.[this.nasColumnFilter()];
+      const bound = this.nasColumnFilterBound();
       untracked(() => {
-        const shown = shownAs(value);
+        const shown = shownAs(value, bound);
         if (this.control.value !== shown && this.control.ownerDocument.activeElement !== this.control) this.control.value = shown;
       });
     });
@@ -119,7 +187,19 @@ export class NasColumnFilter {
     const source = this.source();
     if (!source) return;
     const key = this.nasColumnFilter();
-    if (shownAs(source.filter()?.[key]) !== shownAs(this.control.value)) void setColumnFilter(source, key, this.control.value);
+    const bound = this.nasColumnFilterBound();
+    const held = source.filter()?.[key];
+    if (!bound) {
+      if (shownAs(held) !== shownAs(this.control.value)) void setColumnFilter(source, key, this.control.value);
+      return;
+    }
+    const typed = this.control.value.trim();
+    if (shownAs(held, bound) === typed) return;
+    // A number input writes a number, so the range compares sizes; any other control writes its text.
+    const numeric = this.control instanceof HTMLInputElement && (this.control.type === 'number' || this.control.type === 'range');
+    const end = typed === '' ? null : numeric ? Number(typed) : typed;
+    const range: NasFilterRange = { ...(isRange(held) ? held : {}), [bound]: end };
+    void setColumnFilter(source, key, range);
   }
 }
 
@@ -176,7 +256,13 @@ export class NasFilterChips {
       .filter(([, value]) => isSet(value))
       .map(([key, value]) => {
         const label = this.labels()[key] ?? key;
-        const shown = format ? format(key, value) : Array.isArray(value) ? value.map(String).join(', ') : String(value);
+        const shown = format
+          ? format(key, value)
+          : Array.isArray(value)
+            ? value.map(String).join(', ')
+            : isRange(value)
+              ? rangeWords(value)
+              : String(value);
         return { key, words: `${label}: ${shown}` };
       });
   });

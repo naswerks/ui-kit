@@ -1,10 +1,19 @@
 import type { NasTableSortKey } from '@naswerks/ui-kit/table/source';
 
-/** Whether a column's value filters anything: an empty text, an empty list, `null` and `undefined` do not. */
+const isEnd = (end: unknown): end is number | string =>
+  (typeof end === 'number' && Number.isFinite(end)) || (typeof end === 'string' && end.trim() !== '');
+
+/** Whether a column's value is a range: an object written as one, holding nothing but `from` and `to`. */
+function isRange(value: unknown): value is { readonly from?: unknown; readonly to?: unknown } {
+  return isRecord(value) && Object.keys(value).every((key) => key === 'from' || key === 'to');
+}
+
+/** Whether a column's value filters anything: an empty text, an empty list, a range with no end, `null` and `undefined` do not. */
 function isSet(value: unknown): boolean {
   if (value === null || value === undefined) return false;
   if (typeof value === 'string') return value.trim().length > 0;
   if (Array.isArray(value)) return value.length > 0;
+  if (isRange(value)) return isEnd(value.from) || isEnd(value.to);
   return true;
 }
 
@@ -16,14 +25,16 @@ function isRecord(value: unknown): value is Readonly<Record<string, unknown>> {
 }
 
 /**
- * One column's value as a server filters by it: a text is contained, a list holds the value, a number or a boolean equals it. A
- * value of another kind is refused, and so is a number JSON writes as `null`: the page says what they mean in its own `where`.
+ * One column's value as a server filters by it: a text is contained, a list holds the value, a range holds it between its ends, a
+ * number or a boolean equals it. A value of another kind is refused, and so is a number JSON writes as `null`: the page says what
+ * they mean in its own `where`.
  */
 function conditionOf(key: string, value: unknown): unknown {
   if (typeof value === 'string') return { contains: value.trim() };
   if (Array.isArray(value)) return { in: [...(value as readonly unknown[])] };
+  if (isRange(value)) return { ...(isEnd(value.from) ? { gte: value.from } : {}), ...(isEnd(value.to) ? { lte: value.to } : {}) };
   if (typeof value === 'boolean' || (typeof value === 'number' && Number.isFinite(value))) return { eq: value };
-  throw new TypeError(`The filter of "${key}" is not a text, a list, a number or a boolean: pass \`where\` to send it.`);
+  throw new TypeError(`The filter of "${key}" is not a text, a list, a range, a number or a boolean: pass \`where\` to send it.`);
 }
 
 // The `where` of a page that passes none. It reads the filter the kit's column filters write, one value per column, and nothing
