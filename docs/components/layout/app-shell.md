@@ -96,7 +96,7 @@ parts:
   - name: 'page-footer'
     desc: 'The footer under the page.'
   - name: 'sheet-footer'
-    desc: 'Footer: the footer in the mobile menu. Mobile menu: the footer, if your app has a dock.'
+    desc: 'Footer: the footer in the mobile menu. Mobile menu: the footer, if your app has a dock and the footer has content.'
   - name: 'footer-links'
     desc: 'Your links.'
   - name: 'footer-end'
@@ -149,6 +149,9 @@ Click the button at the top of the sidebar to collapse it.
 ```example
 shell-frame
 ```
+
+[Scaffold your app](../../guide/get-started/scaffold.md) builds a whole app around the shell: its routes, its menu file and its first
+pages.
 
 ### Scrolling
 
@@ -335,7 +338,8 @@ Links open in a new tab and can have an icon.
 footer-links
 ```
 
-On phones, the links stack above your own text. If your app has a [dock](../navigation/sidebar.md), the footer moves into the mobile menu.
+On phones, the links stack above your own text. If your app has a [dock](../navigation/sidebar.md), the footer moves into the mobile menu. An
+empty footer isn't shown there.
 
 <!-- code
 import type { NasNavGroup } from '@naswerks/ui-kit/shell';

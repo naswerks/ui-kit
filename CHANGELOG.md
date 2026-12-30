@@ -5,6 +5,17 @@ release with a **Breaking** line, an addition is a minor release, and a fix is a
 
 ## Unreleased
 
+### Added
+
+- **Docs:** a Scaffold your app guide in Get started: the app shell on a route, the menu in a file of its own, adding a
+  feature, an app without a footer or a sidebar, your own header, and replacing a layout an app already has.
+
+### Changed
+
+- **Table:** a stream of row updates costs by what it changes, and no longer by the length of the list. Rows put in with `setRow`
+  or `setRows` no longer make the table source copy the whole list for the rows it draws, and the rows on screen are measured only
+  when other rows are drawn. The checkbox that selects every row reads the rows' keys once, not the whole list at every change.
+
 ### Fixed
 
 - **Number box, money box and bullet list:** a value your code sets after the user typed is no longer reported as the user's
@@ -12,12 +23,6 @@ release with a **Breaking** line, an addition is a minor release, and a fix is a
   the value is compared with that value.
 - **App shell:** on a phone, an app with a dock and no footer links or footer content no longer shows an empty strip at the foot
   of the menu.
-
-### Changed
-
-- **Table:** a stream of row updates costs by what it changes, and no longer by the length of the list. Rows put in with `setRow`
-  or `setRows` no longer make the table source copy the whole list for the rows it draws, and the rows on screen are measured only
-  when other rows are drawn. The checkbox that selects every row reads the rows' keys once, not the whole list at every change.
 
 ## 0.12.1 — 2026-12-29
 
