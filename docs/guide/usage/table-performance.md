@@ -67,29 +67,29 @@ The kit's repository has a script that draws the same rows in the kit's table an
 application, and measures both in Chrome. These are its results with that grid's free edition, on an 8-core server. In every row,
 less is better.
 
-| What was measured                                           | The kit           | The other grid     |
-| ----------------------------------------------------------- | ----------------- | ------------------ |
-| Scroll 100,000 rows: work per frame                         | 1.3 ms            | 4.7 ms             |
-| Scroll 1,000,000 rows: work per frame                       | 3.5 ms            | 5.2 ms             |
-| Scroll a table of 200 columns down: work per frame          | 1.9 ms            | 5.6 ms             |
-| Scroll a table of 200 columns sideways: work per frame      | 3.4 ms            | 7.2 ms             |
-| Scroll a table of 5,000 columns sideways: work per frame    | 3.4 ms            | 7.8 ms             |
-| Draw 1,000,000 rows for the first time                      | 28 ms             | 899 ms             |
-| Sort 1,000,000 rows by a number                             | 362 ms            | 3,192 ms           |
-| Sort 1,000,000 rows by text                                 | 1,130 ms          | 3,886 ms           |
-| Filter 1,000,000 rows by text                               | 254 ms            | 1,224 ms           |
-| Change 100 of 1,000,000 rows, one call each                 | 281 ms            | 9,241 ms           |
-| 10,000 changes a second in 100,000 rows: work per frame     | 1.8 ms            | 3.8 ms             |
-| 10,000 changes a second in 1,000,000 rows: work per frame   | 9.2 ms            | 28.5 ms            |
-| Memory for 1,000,000 rows, not counting the rows themselves | 23.8 MB           | 199.6 MB           |
-| JavaScript added to an application, gzipped                 | 55.4 kB           | 307.0 kB           |
-| 100,000 rows on a server: the first rows                    | 76 ms             | 218 ms             |
-| 100,000 rows on a server: jump to row 50,000                | 98 ms, 2 requests | 174 ms, 2 requests |
-| 100,000 rows on a server: frames that show a placeholder    | 0%                | 27%                |
+| What was measured                                           | The kit            | The other grid     |
+| ----------------------------------------------------------- | ------------------ | ------------------ |
+| Scroll 100,000 rows: work per frame                         | 1.8 ms             | 7.1 ms             |
+| Scroll 1,000,000 rows: work per frame                       | 4.4 ms             | 6.2 ms             |
+| Scroll a table of 200 columns down: work per frame          | 2.9 ms             | 8.3 ms             |
+| Scroll a table of 200 columns sideways: work per frame      | 4.8 ms             | 10.7 ms            |
+| Scroll a table of 5,000 columns sideways: work per frame    | 5.1 ms             | 11.4 ms            |
+| Draw 1,000,000 rows for the first time                      | 34 ms              | 1,097 ms           |
+| Sort 1,000,000 rows by a number                             | 404 ms             | 3,734 ms           |
+| Sort 1,000,000 rows by text                                 | 1,388 ms           | 4,975 ms           |
+| Filter 1,000,000 rows by text                               | 347 ms             | 1,499 ms           |
+| Change 100 of 1,000,000 rows, one call each                 | 353 ms             | 10,882 ms          |
+| 10,000 changes a second in 100,000 rows: work per frame     | 1.8 ms             | 5.0 ms             |
+| 10,000 changes a second in 1,000,000 rows: work per frame   | 5.7 ms             | 33.3 ms            |
+| Memory for 1,000,000 rows, not counting the rows themselves | 23.8 MB            | 199.6 MB           |
+| JavaScript added to an application, gzipped                 | 55.8 kB            | 307.0 kB           |
+| 100,000 rows on a server: the first rows                    | 90 ms              | 225 ms             |
+| 100,000 rows on a server: jump to row 50,000                | 108 ms, 2 requests | 178 ms, 2 requests |
+| 100,000 rows on a server: frames that show a placeholder    | 0%                 | 27%                |
 
 A browser has 16.7 milliseconds for a frame at 60 frames a second.
 
-The script measures 50 scenarios. In 41 the kit's number is under 90% of the other grid's. In the other 9 the two are within 15% of each other.
+The script measures 51 scenarios. In 43 the kit's number is under 90% of the other grid's. In the other 8 the two are within 15% of each other.
 Those are scenarios where both need one frame, the same requests or the same memory: jumping to a row, changing 1,000 rows in one call,
 dragging the scrollbar of a list on a server, the memory such a list keeps, and reading a list page after page with a cursor.
 `bench/RESULTS.md` in the kit's repository names the grid and its version, and has every scenario with the lowest and the highest
