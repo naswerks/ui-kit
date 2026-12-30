@@ -73,7 +73,7 @@ export class NasTableScroll {
     const source = this.table()?.nasTable();
     if (!source || this.restored) return;
     const kept = source.keptScroll();
-    const drawn = source.rows().length > 0;
+    const drawn = source.ɵheld().length > 0;
     if (kept === null) {
       if (drawn) this.restored = true;
       return;
