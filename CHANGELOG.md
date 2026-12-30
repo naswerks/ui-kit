@@ -15,7 +15,7 @@ release with a **Breaking** line, an addition is a minor release, and a fix is a
 
 - **Table:** a stream of row updates costs by what it changes, and no longer by the length of the list. Rows put in with `setRow`
   or `setRows` no longer make the table source copy the whole list for the rows it draws, and the rows on screen are measured only
-  when other rows are drawn.
+  when other rows are drawn. The checkbox that selects every row reads the rows' keys once, not the whole list at every change.
 
 ## 0.12.1 — 2026-12-29
 

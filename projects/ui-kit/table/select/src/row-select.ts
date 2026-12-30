@@ -64,13 +64,7 @@ export class NasRowSelectAll {
     inject(new HostAttributeToken('aria-label'), { optional: true }) ??
     injectWords('table', { selectAll: 'Select every row shown' }).selectAll;
 
-  private readonly pickable = computed(() => {
-    const source = this.table.nasTable();
-    return source
-      .rows()
-      .map((row) => source.keyFor(row))
-      .filter((key) => source.lockOf(key) === null);
-  });
+  private readonly pickable = computed(() => this.table.nasTable().ɵpickable());
   private readonly picked = computed(() => {
     const source = this.table.nasTable();
     source.selection();

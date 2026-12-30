@@ -315,6 +315,16 @@ export class NasTableSource<Row, K = string, F = unknown> {
   // it, so a burst of changed rows copies the list once and not once for each.
   /** The page's rows as `swap` last made them, until `rows` is read. */
   private own: Row[] | null = null;
+  /** The keys of the rows on screen, in their order: the same for as long as rows are only put in place of others with their keys. */
+  private readonly heldKeys = computed(() => this.held().map((row) => this.keyOf(row)));
+  // Read by the box that picks every row. Without a rule for locks it is the keys alone, so a row put in costs it nothing.
+  /** The keys of the rows on screen that can be picked: every one, less the locked ones where the list has a rule for locks. */
+  readonly ɵpickable = computed<readonly K[]>(() => {
+    const keys = this.heldKeys();
+    if (!this.options.locked) return keys;
+    const rows = this.ɵheld();
+    return keys.filter((_, at) => this.lockReason(rows[at]!) === null);
+  });
   /** Counts the times rows were written into `own` where it stood, which makes no new list: `ɵheld` tells its readers by it. */
   private readonly puts = signal(0);
   /** Whether `ɵheld`'s readers were told of a row written into `own` and have not read it since. */
