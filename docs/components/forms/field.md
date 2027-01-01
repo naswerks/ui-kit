@@ -82,6 +82,25 @@ field-order
 
 [Forms](../../guide/usage/forms.md) has the code for radio buttons, checkboxes and suffixes, and explains when errors show.
 
+## Several errors
+
+A field shows the first error of its control. Set `allErrors` to show each of them on its own line, for example for the rules of a password.
+
+<!-- code
+import { signal } from '@angular/core';
+import { form, minLength, pattern } from '@angular/forms/signals';
+  readonly signUp = form(signal({ password: '' }), (path) => {
+    minLength(path.password, 8);
+    pattern(path.password, /\d/);
+  });
+-->
+
+```html
+<nas-field label="Password" allErrors>
+  <input nasFieldInput type="password" class="input w-full" [formField]="signUp.password" />
+</nas-field>
+```
+
 ## Label beside the control
 
 Set `orientation` to `horizontal` to put the label beside the control. The labels of a form line up: each takes the width of

@@ -321,11 +321,11 @@ export const words: NasWords = {
   },
   select: {
     stale: 'No longer available',
+    fix: 'Fix',
     placeholder: 'Choose',
     empty: 'No options',
     search: 'Search',
     clear: 'Clear',
-    fix: 'Fix',
   },
   shell: {
     skip: 'Skip to content',

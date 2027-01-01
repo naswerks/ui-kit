@@ -94,6 +94,78 @@ test('a dialog that is not closable stays open on Escape and on a click outside 
   expect(errors).toEqual([]);
 });
 
+test('a dialog with closeOnOutsideClick off keeps what was typed on a click outside it, and still closes on Escape and its close button', async ({
+  page,
+}) => {
+  const errors = collectErrors(page);
+  await page.goto(`${DEMO}/layers-lab`);
+  const dialog = byId(page, 'typed');
+  const box = byId(page, 'typed-box');
+  for (const door of ['Escape', 'close']) {
+    await byId(page, 'open-typed').click();
+    await expect(dialog).toHaveAttribute('open', '');
+    await box.fill('Ring twice');
+    // The backdrop, clear of the box in the middle of the screen.
+    await page.mouse.click(8, 8);
+    await settled(page);
+    await expect(dialog).toHaveAttribute('open', '');
+    await expect(box).toHaveValue('Ring twice');
+    if (door === 'Escape') await page.keyboard.press('Escape');
+    else await byId(page, 'typed-close').click();
+    await expect(dialog, door).not.toHaveAttribute('open', '');
+  }
+  expect(errors).toEqual([]);
+});
+
+test('a resizable side panel beside the page: a width is picked from its menu with the mouse, and the page behind stays usable', async ({
+  page,
+}) => {
+  const errors = collectErrors(page);
+  await page.goto(`${DEMO}/layers-lab`);
+  await byId(page, 'open-sized').click();
+  const panel = byId(page, 'sized');
+  await expect(panel).toHaveAttribute('open', '');
+  await settled(page);
+  const box = panel.locator('[data-part="side-panel"]');
+  const width = async () => Math.round((await box.boundingBox()).width);
+  for (const [name, wanted] of [
+    ['Wide', 640],
+    ['Narrow', 320],
+  ]) {
+    await byId(page, 'sized-resize').click();
+    await byId(page, 'sized-resize-moves-panel').getByRole('menuitemradio', { name }).click();
+    await expect.poll(width, name).toBe(wanted);
+  }
+  await byId(page, 'open-typed').click();
+  await expect(byId(page, 'typed'), 'a button of the page').toHaveAttribute('open', '');
+  expect(errors).toEqual([]);
+});
+
+test('a list of another library, marked as an overlay, is used from a popover without closing it', async ({ page }) => {
+  await page.goto(`${DEMO}/layers-lab`);
+  await byId(page, 'open-foreign').click();
+  await byId(page, 'foreign-open').click();
+  await byId(page, 'foreign-list').getByRole('button', { name: 'Blue' }).click();
+  await expect(byId(page, 'foreign-list'), 'the list took the click').toHaveCount(0);
+  await expect(byId(page, 'foreign')).toBeVisible();
+  await page.mouse.click(8, 8);
+  await expect(byId(page, 'foreign'), 'a click on the page closes it as before').toBeHidden();
+});
+
+test('a multi-select with a value that is no longer an option: Fix opens the list, and clearing the value takes Fix away', async ({
+  page,
+}) => {
+  await page.goto(`${DEMO}/layers-lab`);
+  const fix = byId(page, 'stale-plans-fix');
+  await expect(fix).toBeVisible();
+  expect(await axe(page), 'with Fix beside the control').toEqual([]);
+  await fix.click();
+  await expect(byId(page, 'stale-plans')).toBeFocused();
+  await byId(page, 'stale-plans-option-legacy').click();
+  await expect(fix).toHaveCount(0);
+  await expect(byId(page, 'stale-plans')).toContainText('Plus');
+});
+
 test("a side panel's header: a width the host sets, its buttons before the close button, and a back button before the heading", async ({
   page,
 }) => {

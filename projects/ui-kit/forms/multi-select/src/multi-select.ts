@@ -79,7 +79,8 @@ const ALL = '\u0000all';
  * row, never toggled, so it stays in `value`. `value` is two-way, in the options' order, each found by its key.
  *
  * A picked value the list does not hold is never dropped by a tick elsewhere: it keeps its chip, before the others, and a ticked row
- * at the top of the list, which a press clears. Once every option is here, it is marked as no longer an option.
+ * at the top of the list, which a press clears. Once every option is here, it is marked as no longer an option, and a Fix beside the
+ * trigger opens the list.
  *
  * **Options from a server.** `suggest` asks the host for the options to a text, as the list opens and a moment after the last
  * keystroke in its search box, and shows the answers as given; `pickedOptions` gives picked values their words before any answer
@@ -156,7 +157,10 @@ export class NasMultiSelect extends NasPickerInputs<string> implements FormValue
     selected: (count) => `${count} selected`,
     remove: (label) => `Remove ${label}`,
   });
-  protected readonly staleWords = injectWords('select', { stale: 'No longer available' }).stale;
+  /** The words of a pick that is no longer an option are the select's: its note, and its Fix. */
+  private readonly selectWords = injectWords('select', { stale: 'No longer available', fix: 'Fix' });
+  protected readonly staleWords = this.selectWords.stale;
+  protected readonly fixWords = this.selectWords.fix;
   protected readonly rowTemplate = contentChild(NasRow);
   protected readonly triggerClass = computed(() =>
     this.variant() === 'pill' ? `${this.kit.looks.pillTrigger[this.size()]} ${TRIGGER.pill[this.size()]}` : TRIGGER.field[this.size()],
@@ -236,6 +240,9 @@ export class NasMultiSelect extends NasPickerInputs<string> implements FormValue
     const count = this.chips().length;
     return after !== null && count > after ? this.words.selected(count) : null;
   });
+  /** A pick a person can clear is no longer one of the options: the Fix shows. */
+  protected readonly fixable = computed(() => this.changeable() && this.chips().some((chip) => !chip.disabled && this.isStale(chip)));
+  protected readonly fixId = computed(() => testIdOf(this.testId(), 'fix'));
   protected readonly searchId = computed(() => testIdOf(this.testId(), 'search'));
   /** The row the keyboard is on, which the search box points at while focus is in it. */
   protected readonly activeRow = computed(() => (this.open() ? (this.panel()?.activeId() ?? null) : null));
@@ -318,6 +325,12 @@ export class NasMultiSelect extends NasPickerInputs<string> implements FormValue
     if (!pick || !this.removes(pick)) return;
     this.trigger().nativeElement.focus();
     this.apply(this.picked().filter((k) => k !== key));
+  }
+
+  /** Fix: opens the list, whose first rows are the picks that are no longer options, for a person to clear. */
+  protected fix(): void {
+    this.trigger().nativeElement.focus();
+    this.show();
   }
 
   /** Moves focus to the button. */

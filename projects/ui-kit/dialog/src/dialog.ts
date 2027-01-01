@@ -25,7 +25,8 @@ const SIZE_CLASS: Readonly<Record<NasDialogSize, string>> = {
  *
  * While `busy` (its act runs, and closing would leave it half done) it refuses all three doors: Escape, the backdrop and the close
  * mark, whose tooltip says why (`busyReason`). With `closable` off it refuses the same three for as long as it is open and draws
- * no close mark: the buttons the page puts in it are the only way out. It sets nothing on the page's `body`. It carries its own
+ * no close mark: the buttons the page puts in it are the only way out. With `closeOnOutsideClick` off it refuses the backdrop
+ * alone. It sets nothing on the page's `body`. It carries its own
  * live region, so words the kit says while it is open are read aloud.
  *
  * It opens one way: `open` (read-only), `show()` and `close()`, with the `opened` and `closed` outputs.
@@ -55,6 +56,8 @@ export class NasDialog {
   readonly busyReason = input<string | null>(null);
   /** Whether Escape, a click outside and the close button close the dialog. Turn it off for a dialog the user has to answer: it has no close button, and only your own buttons close it. @default true */
   readonly closable = input(true, { transform: booleanAttribute });
+  /** Whether a click outside closes the dialog. Turn it off to keep what the user typed: Escape and the close button still close it. @default true */
+  readonly closeOnOutsideClick = input(true, { transform: booleanAttribute });
   /** The test ID. The heading is `{id}-title` and the close button is `{id}-close`. @default null */
   readonly testId = input<string | null>(null);
   /** The dialog opened. */
@@ -73,6 +76,9 @@ export class NasDialog {
   /** Whether Escape, the backdrop and the close mark are refused now: while busy, and always when it is not closable. */
   protected readonly held = computed(() => this.busy() || !this.closable());
 
+  /** Whether the backdrop is refused now: with the other two, and always when a click outside does not close it. */
+  protected readonly backdropHeld = computed(() => this.held() || !this.closeOnOutsideClick());
+
   /** Opens the dialog. */
   show(): void {
     this.state.show(this.dialog().nativeElement);
@@ -88,9 +94,9 @@ export class NasDialog {
     if (this.held()) event.preventDefault();
   }
 
-  /** The backdrop's press: refused while held. */
+  /** The backdrop's press: refused while the backdrop is held. */
   protected onBackdrop(event: Event): void {
-    if (this.held()) event.preventDefault();
+    if (this.backdropHeld()) event.preventDefault();
   }
 
   /** The close mark: held while busy by its own disabled state, and not drawn when the dialog is not closable. */

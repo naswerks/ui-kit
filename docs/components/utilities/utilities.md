@@ -83,6 +83,19 @@ Use it for panels you build yourself. The kit's own dropdowns and popovers alrea
 click-outside-panel
 ```
 
+## Overlays from another library
+
+The kit's dropdowns and popovers close when the user clicks outside them. A list that another library draws at the end of the page counts as
+outside, even when it was opened from inside a popover. Add `data-nas-overlay` to that list. A click in it then leaves the popover open, and
+Escape goes to the list first.
+
+```html
+<div class="other-library-list" data-nas-overlay>…</div>
+```
+
+Put it on the element the other library draws while the list is open. If the element stays on the page, set `hidden` on it while the list is
+closed.
+
 ## Auto close
 
 Closes a details menu when the user clicks outside it or presses Escape.

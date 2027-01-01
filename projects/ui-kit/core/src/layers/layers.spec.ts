@@ -330,6 +330,32 @@ describe('the open layers', () => {
     expect(ends).toEqual(['press']);
   });
 
+  it('a panel of another library, marked as an overlay, is the page’s own: it has the presses on it and the Escape first', () => {
+    const mark = (id: string) =>
+      document.body.insertAdjacentHTML('beforeend', `<div data-nas-overlay id="${id}-box"><p id="${id}">Words</p></div>`);
+    mark('before');
+    const { ends } = part('panel');
+    mark('after');
+    press(at('after'));
+    expect(ends, 'a press on what opened over it').toEqual([]);
+    const told = vi.fn((event: Event) => event.preventDefault());
+    const stop = new AbortController();
+    document.body.addEventListener('keydown', told, { signal: stop.signal });
+    escape(at('panel-act'));
+    expect([told.mock.calls.length, ends], 'the key goes on to it').toEqual([1, []]);
+    stop.abort();
+    at('after-box').hidden = true;
+    escape(at('panel-act'));
+    expect(ends, 'hidden, it has none').toEqual(['escape']);
+  });
+
+  it('a press on a marked overlay that was open before the layer closes the layer, as one on the page does', () => {
+    document.body.insertAdjacentHTML('beforeend', '<div data-nas-overlay><p id="before">Words</p></div>');
+    const { ends } = part('panel');
+    press(at('before'));
+    expect(ends).toEqual(['press']);
+  });
+
   it('a press on a toast or a tooltip closes nothing, wherever they were first', () => {
     document.body.insertAdjacentHTML('beforeend', '<nas-toast-host><p id="toast">Saved</p></nas-toast-host>');
     const { ends } = part('panel');

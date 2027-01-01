@@ -63,6 +63,9 @@ happens, also with a reactive form.
 The message comes from the error's own `message`. If it doesn't have one, the kit uses a default for that type of error, such as
 "Required". You can change the defaults with `provideUiKit({ words: { field: { error } } })`.
 
+If a control has several errors, the field shows the first. Set [`allErrors`](../../components/forms/field.md#several-errors) on the field
+to show them all.
+
 ## Focus the first error
 
 When a submit fails, it helps to move the user to the first field that needs fixing. Signal forms can do this with `errorSummary()` and

@@ -25,6 +25,6 @@
     <p class="m-0" [class]="look().hint" [id]="reasonsId" data-part="field-reasons">{{ words.disabledBecause }} {{ because }}</p>
   }
   @if (error(); as message) {
-    <p class="m-0 nas-text-error" [class]="look().error" [id]="errorId" [nasTestId]="errorTestId()" data-part="field-error">{{ message }}</p>
+    <p class="m-0 nas-text-error" [class]="look().error" [class.whitespace-pre-line]="allErrors()" [id]="errorId" [nasTestId]="errorTestId()" data-part="field-error">{{ message }}</p>
   }
 </div>

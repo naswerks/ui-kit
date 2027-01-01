@@ -81,6 +81,16 @@ describe('the menu of moves', () => {
     done();
   });
 
+  it('takes the pointer wherever it is drawn: a dialog beside the page lets presses through, and what stands in it takes its own', () => {
+    const { host, done } = render();
+    host.show(host.inside().nativeElement);
+    const menu = by('team-moves-panel')!;
+    expect(menu.closest('dialog')).not.toBeNull();
+    expect(menu.classList.contains('pointer-events-auto')).toBe(true);
+    host.menu.close();
+    done();
+  });
+
   it('the arrows move along the rows and around the ends; Home and End go to the first and the last', () => {
     const { host, done } = render();
     host.show();

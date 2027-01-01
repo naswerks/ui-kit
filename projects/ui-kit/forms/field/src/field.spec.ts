@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, signal, type Type } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormControl, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
-import { FormField, disabled, form, readonly, required } from '@angular/forms/signals';
+import { FormField, disabled, form, minLength, pattern, readonly, required } from '@angular/forms/signals';
 import { NAS_FIELD_CONTROL, type NasFieldControl, type NasFieldStatus } from '@naswerks/ui-kit/core';
 import { NasBulletList } from '@naswerks/ui-kit/forms/bullet-list';
 import { NasDateRange } from '@naswerks/ui-kit/forms/date-range';
@@ -115,6 +115,25 @@ class HostStars implements NasFieldControl {
   template: `<nas-field label="Rating" data-testid="stars"><host-stars /></nas-field>`,
 })
 class OwnControl {}
+
+/** A password with several things wrong at once, in a field that shows the first and in one that shows them all. */
+@Component({
+  imports: [NasField, NasFieldInput, FormField],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `
+    <nas-field label="Password" submitted data-testid="first"><input nasFieldInput [formField]="f.password" /></nas-field>
+    <nas-field label="Password" submitted allErrors testId="password" data-testid="all">
+      <input nasFieldInput [formField]="f.password" />
+    </nas-field>
+  `,
+})
+class SeveralErrors {
+  readonly model = signal({ password: 'abc' });
+  readonly f = form(this.model, (p) => {
+    minLength(p.password, 8, { message: 'Use at least 8 characters' });
+    pattern(p.password, /\d/);
+  });
+}
 
 /** A host's own control of several checkboxes: the element around them is its group, and what its label names. */
 @Component({
@@ -307,6 +326,27 @@ describe('nas-field', () => {
       const trigger = box.querySelector<HTMLElement>('[data-part="select-trigger"]')!;
       expect(trigger.getAttribute('aria-describedby')?.split(' '), binding).toContain(error!.id);
     }
+    done();
+  });
+
+  it('with allErrors every error has a line of its own, in one element that describes the control; without it, the first alone', async () => {
+    const { fixture, frame, done } = await render(SeveralErrors);
+    const error = (id: string) => frame(id).querySelector<HTMLElement>('[data-part="field-error"]');
+    expect(error('first')!.textContent?.trim()).toBe('Use at least 8 characters');
+    const lines = () => error('all')!.textContent?.split('\n');
+    expect(lines()).toEqual(['Use at least 8 characters', 'Invalid format']);
+    expect(
+      ['all', 'first'].map((id) => error(id)!.classList.contains('whitespace-pre-line')),
+      'its lines are drawn as lines',
+    ).toEqual([true, false]);
+    expect(error('all')!.getAttribute('data-testid')).toBe('password-error');
+    expect(frame('all').querySelector('input')!.getAttribute('aria-describedby')?.split(' ')).toContain(error('all')!.id);
+    fixture.componentInstance.model.set({ password: 'abc1' });
+    await settle(fixture);
+    expect(lines(), 'one is put right').toEqual(['Use at least 8 characters']);
+    fixture.componentInstance.model.set({ password: 'abcdefg1' });
+    await settle(fixture);
+    expect(error('all')).toBeNull();
     done();
   });
 
