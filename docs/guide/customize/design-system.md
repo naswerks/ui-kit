@@ -142,14 +142,16 @@ single rule to change:
 
 ## Behavior
 
-| Rule in your design system             | Where it goes                                                                        |
-| -------------------------------------- | ------------------------------------------------------------------------------------ |
-| Messages show in another corner        | [`toastPosition`](../../components/feedback/toast.md#position)                       |
-| A panel has sizes with a name          | A splitter's [`presets`](../../components/layout/splitter.md#sizes-with-a-name)      |
-| A step-by-step page has its own footer | The wizard's [`[frame-moves]`](../../components/layout/page-layouts.md#wizard-frame) |
-| Your own wording, or another language  | [`words`](translate.md)                                                              |
-| Your own icons                         | [`glyphs`](../usage/recipes.md#use-your-own-icons)                                   |
-| A class on everything that floats      | [`looks.floating`](customize.md#provideuikit)                                        |
+| Rule in your design system             | Where it goes                                                                                              |
+| -------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| Messages show in another corner        | [`toastPosition`](../../components/feedback/toast.md#position)                                             |
+| A panel has sizes with a name          | A splitter's [`presets`](../../components/layout/splitter.md#sizes-with-a-name)                            |
+| A step-by-step page has its own footer | The wizard's [`[frame-moves]`](../../components/layout/page-layouts.md#wizard-frame)                       |
+| A click next to a dialog keeps it open | A dialog's [`closeOnOutsideClick`](../../components/overlays/dialog.md#a-dialog-that-keeps-what-was-typed) |
+| A field shows all its errors           | A field's [`allErrors`](../../components/forms/field.md#several-errors)                                    |
+| Your own wording, or another language  | [`words`](translate.md)                                                                                    |
+| Your own icons                         | [`glyphs`](../usage/recipes.md#use-your-own-icons)                                                         |
+| A class on everything that floats      | [`looks.floating`](customize.md#provideuikit)                                                              |
 
 ## In an app that has other styles
 
@@ -164,5 +166,7 @@ You can move an app to the kit one page at a time. Three things matter while old
   one they use `--nas-z-menu` and `--nas-z-popover`, which you can set above or below your old overlays.
 - **Dialogs.** A kit dialog or side panel is a modal `<dialog>`, and nothing outside it can be clicked while it's open. An old dropdown
   that draws its list at the end of the page stops working inside one. Move a dialog and everything in it together.
+- **Clicks outside.** An old dropdown inside a kit popover draws its list outside it, so a click in the list closes the popover. Mark the list
+  with [`data-nas-overlay`](../../components/utilities/utilities.md#overlays-from-another-library).
 - **When the kit changes.** `contracts/hooks.txt` in the package lists every hook your stylesheet can use. A hook that is removed or
   renamed is a **Breaking** line in the changelog.

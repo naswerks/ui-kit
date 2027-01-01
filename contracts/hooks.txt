@@ -128,6 +128,7 @@ message-text
 mobile-menu
 modal-band
 money-box
+multi-select-fix
 multi-select-list
 multi-select-remove
 multi-select-search

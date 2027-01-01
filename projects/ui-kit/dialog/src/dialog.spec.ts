@@ -13,6 +13,7 @@ import { NasSidePanel, type NasSidePanelWidth } from '@naswerks/ui-kit/side-pane
       testId="rename"
       [busy]="busy()"
       [closable]="closable()"
+      [closeOnOutsideClick]="closeOnOutsideClick()"
       (opened)="events.push('opened')"
       (closed)="events.push('closed')"
     >
@@ -34,6 +35,7 @@ class Host {
   readonly inner = viewChild.required<NasDialog>('inner');
   readonly busy = signal(false);
   readonly closable = signal(true);
+  readonly closeOnOutsideClick = signal(true);
   readonly modal = signal(true);
   readonly width = signal<NasSidePanelWidth>('md');
   readonly events: string[] = [];
@@ -171,6 +173,25 @@ describe('nas-dialog', () => {
     await settle();
     expect(host.dialog().open(), "the page's own close").toBe(false);
     expect(host.events).toEqual(['opened', 'closed']);
+  });
+
+  it('with closeOnOutsideClick off, the backdrop is refused alone: Escape and the close mark still close it', async () => {
+    const { host, el, settle, dialog } = await render();
+    host.closeOnOutsideClick.set(false);
+    for (const door of ['escape', 'close'] as const) {
+      host.dialog().show();
+      await settle();
+      const backdrop = dialog.querySelector<HTMLButtonElement>('[data-part="dialog-backdrop"] button')!;
+      expect(backdrop.disabled, door).toBe(true);
+      const press = new MouseEvent('click', { bubbles: true, cancelable: true });
+      backdrop.dispatchEvent(press);
+      await settle();
+      expect(host.dialog().open(), `${door}: the backdrop was refused`).toBe(true);
+      if (door === 'escape') escape(dialog);
+      else el.querySelector<HTMLButtonElement>('[data-testid="rename-close"]')!.click();
+      await settle();
+      expect(host.dialog().open(), door).toBe(false);
+    }
   });
 
   it('closable again, its three doors open; busy still holds a dialog that is closable', async () => {

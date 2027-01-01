@@ -75,4 +75,24 @@
     </div>
   </ng-template>
   <div id="note" popover class="m-auto rounded-box border bg-base-100 p-4 text-base-content" data-testid="note">Exports older than a year.</div>
+
+  <!-- A dialog a click outside leaves open, a panel beside the page with sizes to pick, and a list of another library's in a popover -->
+  <div class="flex flex-wrap items-start gap-2">
+    <button type="button" class="btn btn-sm" data-testid="open-typed" (click)="typed.show()">A dialog that keeps what is typed</button>
+    <button type="button" class="btn btn-sm" data-testid="open-sized" (click)="sized.show()">A panel with sizes</button>
+    <button type="button" class="btn btn-sm" data-testid="open-foreign" [nasPopover]="foreign">A popover with another library's list</button>
+    <nas-field label="Past plans" class="w-64"><nas-multi-select [options]="plans" [value]="['plus', 'legacy']" testId="stale-plans" /></nas-field>
+  </div>
+  <nas-dialog #typed heading="A note" testId="typed" [closeOnOutsideClick]="false">
+    <label class="fieldset-legend" for="typed-box">Note</label>
+    <input id="typed-box" type="text" class="input" data-testid="typed-box" />
+  </nas-dialog>
+  <nas-side-panel #sized heading="Notes" testId="sized" [modal]="false" resizable [presets]="sizes">
+    <p class="m-0">The page stays usable.</p>
+  </nas-side-panel>
+  <ng-template #foreign>
+    <div class="p-2" data-testid="foreign">
+      <button type="button" class="btn btn-sm" data-testid="foreign-open" (click)="openForeign()">Choose a color</button>
+    </div>
+  </ng-template>
 </article>

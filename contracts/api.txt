@@ -159,6 +159,7 @@ class NasDialog
   input busy: boolean from unknown
   input busyReason: string | null
   input closable: boolean from unknown
+  input closeOnOutsideClick: boolean from unknown
   input context: string | null
   input contextKind: 'mono' | 'text'
   input heading: string, required
@@ -797,6 +798,7 @@ interface NasDateRangeValue { readonly from: string | null; readonly to: string 
 # @naswerks/ui-kit/forms/field
 class NasField implements NasFieldFrame, AfterViewChecked
   selector nas-field
+  input allErrors: boolean from unknown
   input clearable: boolean from unknown
   input fieldControl: NasFieldControl | null
   input hint: string | null

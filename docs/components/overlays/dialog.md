@@ -43,7 +43,7 @@ parts:
   - name: 'dialog-actions'
     desc: 'The buttons at the bottom.'
   - name: 'dialog-backdrop'
-    desc: 'The area behind the dialog. Clicking it closes the dialog.'
+    desc: 'The area behind the dialog. Clicking it closes the dialog, unless `closeOnOutsideClick` is off.'
   - name: 'live-region'
     desc: 'Where messages are announced while the dialog is open.'
   - name: 'modal-band'
@@ -101,6 +101,15 @@ outside it do nothing. Only your own buttons close it, so give it one for each a
 
 ```example
 dialog-answer
+```
+
+### A dialog that keeps what was typed
+
+Set `[closeOnOutsideClick]="false"` on a dialog with a form in it, so that a click next to it doesn't lose the user's work. Escape and the
+close button still close it.
+
+```html
+<nas-dialog heading="Add a customer" [closeOnOutsideClick]="false">…</nas-dialog>
 ```
 
 ### Buttons in the header

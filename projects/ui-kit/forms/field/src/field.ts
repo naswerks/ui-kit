@@ -121,7 +121,8 @@ const FIELD_ERRORS: Readonly<Record<string, string>> = {
  * element's description without replacing its own. Around several boxes the label names their list or their group: native radio
  * buttons make the frame their group (`role="radiogroup"`), named, described, required and invalid as one. The required mark
  * follows the label; the control says `aria-required` itself. The error shows once a person has been in the field and changed it, or
- * once the form has been submitted (`submitted`): the error's own words, else the kit's word for its kind. A text box may carry a
+ * once the form has been submitted (`submitted`): the error's own words, else the kit's word for its kind. It is the
+ * first of the control's errors, or each of them on a line of its own with `allErrors`. A text box may carry a
  * leading glyph (`[field-leading]`) and a clear button (`clearable`). In preview and read-only the value is drawn as text, its line
  * breaks kept.
  */
@@ -141,6 +142,8 @@ export class NasField implements NasFieldFrame, AfterViewChecked {
   readonly state = input<NasFieldState>('editable');
   /** Whether the form was submitted, so errors show right away. @default false */
   readonly submitted = input(false, { transform: booleanAttribute });
+  /** Shows every error, each on its own line, instead of only the first. @default false */
+  readonly allErrors = input(false, { transform: booleanAttribute });
   /** Shows a clear button in a text input. @default false */
   readonly clearable = input(false, { transform: booleanAttribute });
   /** The size. @default 'md' */
@@ -197,10 +200,14 @@ export class NasField implements NasFieldFrame, AfterViewChecked {
     const status = this.status();
     return !!status?.invalid && this.state() === 'editable' && ((status.touched && status.dirty) || this.submitted());
   });
-  /** The error, in words; null while none shows, or when the control says it is invalid and not why. */
+  /**
+   * The error, in words: the first, or with `allErrors` each on a line of its own; null while none shows, or when the control says it is
+   * invalid and not why.
+   */
   protected readonly error = computed(() => {
-    const first = this.errorShown() ? this.status()?.errors[0] : undefined;
-    return first ? first.message || this.words.error(first.kind) : null;
+    const errors = this.errorShown() ? (this.status()?.errors ?? []) : [];
+    const shown = this.allErrors() ? errors : errors.slice(0, 1);
+    return shown.map((error) => error.message || this.words.error(error.kind)).join('\n') || null;
   });
   protected readonly reasons = computed(() => {
     const status = this.status();

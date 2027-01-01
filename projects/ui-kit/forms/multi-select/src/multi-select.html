@@ -25,6 +25,9 @@
   </span>
   <nas-glyph name="chevronDown" class="h-4 w-4 opacity-70 transition-transform duration-150 motion-reduce:transition-none" [class.rotate-180]="open()" />
 </button>
+@if (fixable()) {
+  <button type="button" class="btn btn-ghost btn-sm shrink-0" [nasTestId]="fixId()" data-part="multi-select-fix" (click)="fix()">{{ fixWords }}</button>
+}
 
 <!-- A chip's remove control, written once for a pick and for a value that is no longer an option. The trigger is a button, which
      may hold no button and nothing with a tabindex: the control is a span with the button role, reached by a pointer and by a

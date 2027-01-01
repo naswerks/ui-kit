@@ -31,9 +31,12 @@ interface Open extends Layer {
   readonly stop: AbortController;
 }
 
-/** What a browser or the CDK draws over the page; what of it is open; and what of that the browser closes, on Escape or a press outside. */
-const DRAWN = '[popover], dialog, .cdk-overlay-container > *';
-const DRAWN_NOW = ':is(:popover-open, dialog[open], .cdk-overlay-container > *)';
+/**
+ * What a browser, the CDK or another library, whose overlays a host marks with `data-nas-overlay`, draws over the page; what of it is
+ * open; and what of that the browser closes, on Escape or a press outside.
+ */
+const DRAWN = '[popover], dialog, .cdk-overlay-container > *, [data-nas-overlay]';
+const DRAWN_NOW = ':is(:popover-open, dialog[open], .cdk-overlay-container > *, [data-nas-overlay]:not([hidden]))';
 const CLOSED_BY_BROWSER = ':is(dialog:modal, :popover-open:not([popover="manual"]), select:open)';
 /** What belongs to no layer: a press on it is outside none. */
 const APART = 'nas-toast-host, [role="tooltip"]';

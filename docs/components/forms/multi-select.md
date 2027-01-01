@@ -23,6 +23,8 @@ parts:
     desc: 'The search input.'
   - name: 'multi-select-stale'
     desc: 'A selected value that is no longer an option.'
+  - name: 'multi-select-fix'
+    desc: 'The Fix button next to values that are no longer options.'
   - name: 'multi-select-summary'
     desc: 'The number of selected options.'
   - name: 'multi-select-remove'
@@ -50,6 +52,8 @@ testIds:
     desc: 'The search input.'
   - name: '{id}-all'
     desc: 'The Select all option.'
+  - name: '{id}-fix'
+    desc: 'The Fix button.'
   - name: '{id}-remove-{key}'
     desc: 'The remove button of a selected option, by its key.'
   - name: '{id}-retry'
@@ -104,6 +108,11 @@ multi-select-server
 If you load the options yourself, set `loading` while you wait and `failed` if it doesn't work, and load them again when `retry` fires. Selected
 values that aren't in the list any more
 are kept and marked, until the user removes them.
+
+## Missing options
+
+If a selected value isn't in the list any more, it still shows, with a Fix button that opens the list. The value is the first option there, so
+the user can clear it. This doesn't work with `suggest`, or before the options have loaded.
 
 ## Keyboard
 

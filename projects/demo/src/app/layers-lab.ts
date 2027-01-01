@@ -1,11 +1,12 @@
 import { NgTemplateOutlet } from '@angular/common';
-import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DOCUMENT, inject, signal } from '@angular/core';
 import { OverlayModule, type CdkOverlayOrigin } from '@angular/cdk/overlay';
 import { NasAutoClose } from '@naswerks/ui-kit/auto-close';
 import { NasConfirm } from '@naswerks/ui-kit/confirm';
 import { NasDialog } from '@naswerks/ui-kit/dialog';
 import { NasCombobox } from '@naswerks/ui-kit/forms/combobox';
 import type { NasMenuItem, NasOption } from '@naswerks/ui-kit/forms/common';
+import { NasField } from '@naswerks/ui-kit/forms/field';
 import { NasContextMenu, NasMenu } from '@naswerks/ui-kit/forms/menu';
 import { NasMultiSelect } from '@naswerks/ui-kit/forms/multi-select';
 import { NasPopover } from '@naswerks/ui-kit/forms/popover';
@@ -26,6 +27,7 @@ import { NasToast } from '@naswerks/ui-kit/toast';
     NasCombobox,
     NasContextMenu,
     NasDialog,
+    NasField,
     NasMenu,
     NasMultiSelect,
     NasPopover,
@@ -54,6 +56,26 @@ export class LayersLab {
     { id: 'wrap', label: 'Wrap lines', mark: 'checkbox' },
     { id: 'remove', label: 'Remove' },
   ];
+
+  protected readonly sizes = [
+    { label: 'Narrow', width: 320 },
+    { label: 'Wide', width: 640 },
+  ];
+  private readonly doc = inject(DOCUMENT);
+
+  /** Draws a list at the end of the page as another library does, in no top layer, and marks it for the kit. */
+  protected openForeign(): void {
+    const list = this.doc.createElement('div');
+    list.setAttribute('data-nas-overlay', '');
+    list.setAttribute('data-testid', 'foreign-list');
+    list.style.cssText = 'position:fixed;right:1rem;bottom:1rem;z-index:1000';
+    const row = this.doc.createElement('button');
+    row.type = 'button';
+    row.textContent = 'Blue';
+    row.addEventListener('click', () => list.remove());
+    list.append(row);
+    this.doc.body.append(list);
+  }
 
   protected ask(): void {
     void this.confirm.ask({ heading: 'Are you sure?', act: 'Yes', testId: 'sure' });

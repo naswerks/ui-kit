@@ -14,7 +14,7 @@
   </div>
   <!-- The backdrop is the pointer's way out; the keyboard has the close mark and Escape, so it is no Tab stop and no second Close -->
   <form method="dialog" class="modal-backdrop" data-part="dialog-backdrop">
-    <button type="submit" tabindex="-1" aria-hidden="true" [disabled]="held()" (click)="onBackdrop($event)">{{ words.close }}</button>
+    <button type="submit" tabindex="-1" aria-hidden="true" [disabled]="backdropHeld()" (click)="onBackdrop($event)">{{ words.close }}</button>
   </form>
   <nas-live-region />
 </dialog>

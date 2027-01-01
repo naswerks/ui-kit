@@ -264,6 +264,35 @@ describe('NasMultiSelect (pick several)', () => {
     expect(trigger.querySelector('[data-part="multi-select-stale"]')).toBeNull();
   });
 
+  it('a pick that is no longer an option has a Fix beside the trigger, which opens the list with that pick first in it', async () => {
+    const { fixture, trigger, changes } = await render({ value: ['Admin', 'Retired'], testId: 'roles' });
+    const fix = () => (fixture.nativeElement as HTMLElement).querySelector<HTMLButtonElement>('[data-part="multi-select-fix"]');
+    expect(fix()!.textContent?.trim()).toBe('Fix');
+    expect(fix()!.getAttribute('data-testid')).toBe('roles-fix');
+    fix()!.click();
+    await settle(fixture);
+    expect(trigger.getAttribute('aria-expanded')).toBe('true');
+    expect(document.activeElement).toBe(trigger);
+    expect(rows()[0]!.textContent).toContain('Retired');
+    rows()[0]!.click();
+    await settle(fixture);
+    expect(changes).toEqual([['Admin']]);
+    expect(fix(), 'nothing is left to fix').toBeNull();
+  });
+
+  it('no Fix where there is nothing a person can fix: every pick an option, a control that cannot change, or a locked pick', async () => {
+    for (const inputs of [
+      { value: ['Admin'] },
+      { value: ['Retired'], disabled: true },
+      { value: ['Retired'], readonly: true },
+      { value: ['Retired'], loading: true },
+      { value: ['Retired'], pickedOptions: [{ value: 'Retired', label: 'Retired', disabled: true }] },
+    ]) {
+      const { fixture } = await render(inputs);
+      expect((fixture.nativeElement as HTMLElement).querySelector('[data-part="multi-select-fix"]'), JSON.stringify(inputs)).toBeNull();
+    }
+  });
+
   it('no remove control without removable, on a disabled or a read-only control, or where the trigger shows a count', async () => {
     for (const inputs of [
       {},

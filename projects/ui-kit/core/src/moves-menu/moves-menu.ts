@@ -197,7 +197,8 @@ export function injectMovesMenu(): MovesMenu {
       request = next;
       const menu = doc.createElement('div');
       panel = menu;
-      menu.className = ['nas-float', kit.looks.listPanel, kit.looks.floating].filter(Boolean).join(' ');
+      // A side panel beside the page lets presses through to the page, and all in it with them: the menu takes its own.
+      menu.className = ['nas-float pointer-events-auto', kit.looks.listPanel, kit.looks.floating].filter(Boolean).join(' ');
       menu.style.cssText = `position:fixed;inset:auto;margin:0;width:max-content;min-width:11rem;max-width:calc(100vw - ${2 * MARGIN_PX}px);z-index:var(--nas-z-menu, 80)`;
       menu.setAttribute('role', 'menu');
       menu.setAttribute('data-part', next.part);

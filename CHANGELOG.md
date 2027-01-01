@@ -3,6 +3,21 @@
 Every change a host can see is listed here, under the version that ships it. Under `0.x`, a removed or changed name is a minor
 release with a **Breaking** line, an addition is a minor release, and a fix is a patch.
 
+## Unreleased
+
+### Added
+
+- **Dialog:** with `closeOnOutsideClick` off, a click outside the dialog leaves it open. Escape and the close button still close it.
+- **Field:** `allErrors` shows every error of the control, each on its own line, instead of only the first.
+- **Multi-select:** a selected value that is no longer an option now comes with a Fix button that opens the list, as in the select. It's
+  `data-part="multi-select-fix"`, its test ID is `{id}-fix`, and its text is the select's `fix`.
+- **Overlays from another library:** add `data-nas-overlay` to a list that another library draws at the end of the page. A click in it no
+  longer closes the kit's popover it was opened from, and Escape goes to it first.
+
+### Fixed
+
+- **Side panel:** with `[modal]="false"` and `resizable`, a click in the menu of widths picks the width. It used to go through to the page.
+
 ## 0.14.0 — 2026-12-30
 
 Six additions to the table, each a setting or a helper you add: totals for groups, a table's whole view as one value, a range in
